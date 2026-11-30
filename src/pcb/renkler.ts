@@ -25,6 +25,9 @@ export const RENK_3D = {
   krem: '#F3EBDD',
   /** öğe çipinin krem etiketindeki yazı (--kutu-metin) */
   etiketYazi: '#0F2E22',
+  /** panodaki ikincil yazı (--metin-2) ve pano ekranının zemini (koyu maske yeşili) */
+  kremSoluk: '#C9D2BC',
+  ekran: '#0F3427',
   /** büyük turuncu yazı (--turuncu-yazi, koyu tema) */
   turuncuYazi: '#FF8A3D',
   /** ufkun üstündeki silüetler (sisin içinde, ışıksız): gökyüzüne (zemin) yakın, hafif sıcak yeşiller ve kararmış

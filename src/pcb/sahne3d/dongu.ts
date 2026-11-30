@@ -4,7 +4,8 @@
 // M2: yalnızca ana hat (sapaklara giriş M3'te, kamera durum makinesiyle).
 import type { Object3D, PerspectiveCamera } from 'three';
 import { oturdu, SERTLIK, yay } from '../../hareket/yay';
-import { KAMERA } from '../lens';
+import { egikPoz } from '../bakis';
+import { panelOpakligi, panoYaziOpakligi } from '../hakkimda';
 import {
   ataletAdim,
   dokunmaBasla,
@@ -18,10 +19,6 @@ import {
 } from '../kaydirma';
 import { noktaAl, type Yol } from '../yol';
 
-/** Hakkımda paneli kameranın bu aralığında söner (s, birim): çip z = 10'da, kamera onun üstünden geçerken biter. */
-const PANEL_SONUM = { bas: 1.5, son: 7 };
-/** İleri bakış: kamera yolun bu kadar ilerisine bakar (düz yolda yön değişmez; M3 virajlarında yumuşatır). */
-const ILERI_BAKIS = 10;
 
 export interface DonguSecenekleri {
   kamera: PerspectiveCamera;
@@ -31,6 +28,8 @@ export interface DonguSecenekleri {
   takipciler: Object3D[];
   /** Hakkımda paneli (HTML): kamera ilerledikçe söner */
   panel: HTMLElement | null;
+  /** 3D Hakkımda panosunun yazısı: panel tamamen söndükten sonra belirir (hakkimda.ts; ikisi asla aynı anda değil) */
+  panoYazisi?: (o: number) => void;
   /** kamera her yeni yere konduğunda: konum ve ileri yön (ışık kamerayı izler) */
   kameraDegisti?: (x: number, z: number, tx: number, tz: number) => void;
   /** kamera hareket ederken her karenin süresi (ms): kalite kademesi bunlara bakar */
@@ -53,25 +52,28 @@ export function donguKur(sec: DonguSecenekleri) {
   let calisiyor = false;
   let onceki = 0;
   let panelOpaklik = -1;
+  let panoOpaklik = -1;
   /** Kare başına JS süresi (ms; mantık + çizim komutlarının hazırlanması, §2.2 bütçesi ≤ 4 ms). Durunca yazılır. */
   let jsToplam = 0;
   let jsEnCok = 0;
   let jsKare = 0;
 
-  /** Kamerayı yolun s noktasına koyar: yükseklik 1,6, yolun ilerisine bakar (eğim yok, yuvarlanma yok). */
+  /** Kamerayı yolun s noktasına göre eğik konuma koyar (bakis.ts: 9 geride, 6,2 yukarıda, 12 ileriye bakar). */
   const kameraKoy = () => {
     const p = noktaAl(yol, s);
-    const ileri = noktaAl(yol, s + ILERI_BAKIS);
-    kamera.position.set(p.x, KAMERA.yukseklik, p.z);
-    // Yolun ucunda ileri bakış noktası kameraya yaklaşır: teğet yönünde uzat
-    const kalan = Math.hypot(ileri.x - p.x, ileri.z - p.z);
-    const uzat = ILERI_BAKIS - kalan;
-    kamera.lookAt(ileri.x + ileri.tx * uzat, KAMERA.yukseklik, ileri.z + ileri.tz * uzat);
+    const poz = egikPoz(p);
+    kamera.position.set(poz.konum.x, poz.konum.y, poz.konum.z);
+    kamera.lookAt(poz.hedef.x, poz.hedef.y, poz.hedef.z);
     for (const t of takipciler) t.position.z = p.z;
     sec.kameraDegisti?.(p.x, p.z, p.tx, p.tz);
-    // Hakkımda paneli: opaklık = 1 − (s − baş)/(son − baş), [0, 1]
+    // Hakkımda: önce HTML panel söner, ancak sonra 3D panonun yazısı belirir (hakkimda.ts)
+    const yo = panoYaziOpakligi(s);
+    if (yo !== panoOpaklik) {
+      panoOpaklik = yo;
+      sec.panoYazisi?.(yo);
+    }
     if (panel) {
-      const o = Math.min(1, Math.max(0, 1 - (s - PANEL_SONUM.bas) / (PANEL_SONUM.son - PANEL_SONUM.bas)));
+      const o = panelOpakligi(s);
       if (o !== panelOpaklik) {
         panelOpaklik = o;
         panel.style.opacity = String(o);
@@ -114,6 +116,7 @@ export function donguKur(sec: DonguSecenekleri) {
       calisiyor = false;
       onceki = 0;
       kok.dataset.s = s.toFixed(2);
+      kok.dataset.panoYazi = String(panoOpaklik);
       delete kok.dataset.hareket;
       kok.dataset.kareJs = `${(jsToplam / jsKare).toFixed(2)}/${jsEnCok.toFixed(2)}`; // ortalama / en çok
       jsToplam = jsEnCok = jsKare = 0;
@@ -197,6 +200,7 @@ export function donguKur(sec: DonguSecenekleri) {
 
   kameraKoy();
   kok.dataset.s = s.toFixed(2);
+  kok.dataset.panoYazi = String(panoOpaklik);
 
   return {
     /** bir kare çizdirir (boyut değişince, dokular hazır olunca) */
@@ -217,6 +221,7 @@ export function donguKur(sec: DonguSecenekleri) {
       delete kok.dataset.s;
       delete kok.dataset.hareket;
       delete kok.dataset.kareJs;
+      delete kok.dataset.panoYazi;
     },
   };
 }

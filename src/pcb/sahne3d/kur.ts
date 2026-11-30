@@ -2,7 +2,8 @@
 // Three.js yalnızca src/pcb/sahne3d/ altında içe aktarılır; yerleşim, kamera yolu, kaydırma ve renkler saf modüllerden.
 //
 // Sahnenin parçaları: tahta.ts (tahta, ızgara, dağınık via) · yollar.ts (bakır yollar, kavşak via'ları) ·
-// cipler.ts (Hakkımda, bölüm, öğe, konnektör) · tabelalar.ts · siluetler.ts (ufkun üstü) · dongu.ts (kaydırma).
+// cipler.ts (bölüm ve öğe çip gövdeleri) · panolar.ts (dik Hakkımda / İletişim panoları) · etiketler.ts (tabelalar ve
+// kameraya bakan çip adları) · siluetler.ts (ufkun üstü) · dongu.ts (kaydırma). Kamera eğik, yukarıdan (bakis.ts).
 // isik.ts (kamerayı izleyen güneş, gölge haritası) · leke.ts (hazır gölge lekeleri) · kalite kademesi (../kalite.ts).
 import {
   Color,
@@ -21,17 +22,18 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { duzenKur, OLCU } from '../duzen';
 import type { Sahne3d } from '../giris';
 import { baslangicKademesi, KADEMELER, kademeKarari, OLCUM, type Kademe } from '../kalite';
-import { KAMERA, lensKaydirma } from '../lens';
+import { BAKIS } from '../bakis';
 import { RENK_3D } from '../renkler';
 import type { PcbVerisi } from '../veri';
 import { yolKur } from '../yol';
 import { ciplerKur } from './cipler';
+import { etiketlerKur } from './etiketler';
 import { donguKur } from './dongu';
 import { isikKur } from './isik';
 import { lekelerKur } from './leke';
 import { malzemelerKur } from './malzeme';
+import { panolarKur } from './panolar';
 import { siluetlerKur } from './siluetler';
-import { tabelalarKur } from './tabelalar';
 import { tahtaKur } from './tahta';
 import { yollarKur } from './yollar';
 import { fontlariBekle } from './yazi';
@@ -50,7 +52,6 @@ export interface KurSecenekleri {
 export async function kur({ tuval, veri, panel, kok, kayboldu }: KurSecenekleri): Promise<Sahne3d> {
   const dil = document.documentElement.lang || 'tr';
   const duzen = duzenKur({ sapaklar: veri.sapaklar });
-  const lens = lensKaydirma(KAMERA.gorunenFov, KAMERA.ufuk);
   // Serigrafi dokuları sitenin fontlarıyla çizilsin (en fazla 1,5 sn beklenir)
   await fontlariBekle();
 
@@ -60,7 +61,8 @@ export async function kur({ tuval, veri, panel, kok, kayboldu }: KurSecenekleri)
 
   const sahne = new Scene();
   sahne.background = new Color(RENK_3D.zemin);
-  sahne.fog = new Fog(RENK_3D.zemin, 30, 95);
+  // Sis kamera yüksekliğiyle uzar (prototip: yakın 30 + y, uzak 95 + 1,6·y): eğik bakışta uzak sapaklar da seçilir
+  sahne.fog = new Fog(RENK_3D.zemin, 30 + BAKIS.yukseklik, 95 + 1.6 * BAKIS.yukseklik);
   // Ortam ışığı: kodla kurulan bir "oda"nın yumuşak yansıması (indirilen doku yok). Yarı metal bakır onsuz kararıyor,
   // fazlasıyla beyaza dönüyordu; 0,28 prototipte ölçülen dengedir (§4.2).
   const pmrem = new PMREMGenerator(renderer);
@@ -69,7 +71,7 @@ export async function kur({ tuval, veri, panel, kok, kayboldu }: KurSecenekleri)
   sahne.environment = ortam;
   sahne.environmentIntensity = 0.28;
 
-  const kamera = new PerspectiveCamera(lens.tamFov, 1, KAMERA.yakin, KAMERA.uzak);
+  const kamera = new PerspectiveCamera(BAKIS.fov, 1, BAKIS.yakin, BAKIS.uzak);
   const m = malzemelerKur();
   const dokular: Texture[] = [ortam];
 
@@ -78,10 +80,11 @@ export async function kur({ tuval, veri, panel, kok, kayboldu }: KurSecenekleri)
   sahne.add(yollarKur(duzen, m));
   const lekeler = lekelerKur(duzen);
   sahne.add(lekeler.mesh);
-  const cipler = ciplerKur(duzen, veri, m, renderer, dil);
-  const tabelalar = tabelalarKur(duzen, veri, m, renderer, dil);
-  sahne.add(cipler.grup, tabelalar.grup);
-  dokular.push(...cipler.dokular, ...tabelalar.dokular);
+  sahne.add(ciplerKur(duzen, m));
+  const panolar = panolarKur(duzen, veri, m, renderer);
+  const etiketler = etiketlerKur(duzen, veri, m, renderer, dil);
+  sahne.add(panolar.grup, etiketler.grup);
+  dokular.push(...panolar.dokular, ...etiketler.dokular);
   const siluetler = siluetlerKur(m);
   sahne.add(siluetler);
 
@@ -123,8 +126,7 @@ export async function kur({ tuval, veri, panel, kok, kayboldu }: KurSecenekleri)
     const W = tuval.clientWidth || window.innerWidth;
     const H = tuval.clientHeight || window.innerHeight;
     renderer.setSize(W, H, false);
-    kamera.aspect = W / (H * lens.tamOran);
-    kamera.setViewOffset(W, H * lens.tamOran, 0, H * lens.ofsetOran, W, H);
+    kamera.aspect = W / H;
     kamera.updateProjectionMatrix();
   };
   const ciz = () => renderer.render(sahne, kamera);
@@ -136,6 +138,7 @@ export async function kur({ tuval, veri, panel, kok, kayboldu }: KurSecenekleri)
     ciz,
     takipciler: [siluetler],
     panel,
+    panoYazisi: panolar.hakkimdaYazisi,
     kok,
     kameraDegisti: isik.guncelle,
     kareOlctu,
@@ -186,6 +189,8 @@ export async function kur({ tuval, veri, panel, kok, kayboldu }: KurSecenekleri)
       });
       m.yokEt();
       lekeler.yokEt();
+      panolar.yokEt();
+      etiketler.yokEt();
       isik.yokEt();
       for (const d of dokular) d.dispose();
       for (const ad of ['kademe', 'cizim', 'ucgen', 'duzOner', 'dokuMb']) delete kok.dataset[ad];

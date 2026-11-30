@@ -36,10 +36,14 @@ describe('duzenKur: sapaklar', () => {
     expect(d.sapaklar.map((s) => s.isaret)).toEqual([1, -1, 1, -1]);
   });
 
-  it('prototip ölçüleri: kavşaklar z = 26 / 44 / 62 / 80, Hakkımda z = 10', () => {
+  it('prototip ölçüleri: kavşaklar z = 26 / 44 / 62 / 80; Hakkımda dik pano yolun sağ kenarında', () => {
     const d = duzenKur(SITE);
     expect(d.sapaklar.map((s) => s.kavsak.z)).toEqual([26, 44, 62, 80]);
-    expect(d.cipler.find((c) => c.id === 'hakkimda')?.merkez).toEqual(nokta(0, 10));
+    const hakkimda = d.panolar.find((p) => p.id === 'hakkimda')!;
+    expect(hakkimda.merkez).toEqual(nokta(OLCU.hakkimdaX, OLCU.hakkimdaZ));
+    // sağ kenarda (x < 0), yan yolla arasında boşluk var; yerde yatık Hakkımda/konnektör çipi yok
+    expect(hakkimda.merkez.x + hakkimda.yariX).toBeLessThan(-OLCU.yanOfset - OLCU.yanGenislik / 2);
+    expect(d.cipler.every((c) => c.tur === 'bolum' || c.tur === 'oge')).toBe(true);
     expect(d.anaHat.sonZ).toBe(98);
   });
 
@@ -148,12 +152,14 @@ describe('duzenKur: determinizm', () => {
 });
 
 describe('duzenKur: kamera yolları', () => {
-  it('ana hat: kamera z = 0\'dan konnektöre 6 birim kalaya', () => {
+  it('ana hat: kamera z = 0\'dan İletişim panosuna 6 birim kalaya', () => {
     const d = duzenKur(SITE);
     const [bas, son] = d.anaHat.kameraNoktalari;
     expect(bas).toEqual(nokta(0, 0));
-    const konnektor = d.cipler.find((c) => c.id === 'konnektor')!;
-    expect(konnektor.merkez.z - konnektor.yariZ - son.z).toBeCloseTo(OLCU.kameraDurmaPayi, 12);
+    // İletişim panosu hattın sonunda: hat panonun tabanında biter, kamera 6 birim kala durur
+    const iletisim = d.panolar.find((p) => p.id === 'iletisim')!;
+    expect(iletisim.merkez.z - iletisim.yariZ - son.z).toBeCloseTo(OLCU.kameraDurmaPayi, 12);
+    expect(iletisim.merkez.z - iletisim.yariZ).toBeCloseTo(d.anaHat.sonZ, 12);
     // kavşağın ana hattaki s'i = kavşak z'si (kamera z = 0'dan başlar)
     expect(d.sapaklar.map((s) => s.anaS)).toEqual([26, 44, 62, 80]);
   });

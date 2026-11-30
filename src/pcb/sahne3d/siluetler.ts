@@ -5,8 +5,10 @@
 import { BoxGeometry, CylinderGeometry, Group, InstancedMesh, Object3D, type Material } from 'three';
 import type { Malzemeler } from './malzeme';
 
-/** Silüet şeridinin kameradan uzaklığı (sisin bitişinden — 95 — ötede) */
-const UZAKLIK = 120;
+/** Silüet şeridinin yoldaki noktadan uzaklığı (sisin bitişinden — ~105 — ötede) ve ölçeği. Eğik kamerada (2026-11-23
+ *  akşam) tam boyda kule gibi göründüler: %40 küçültülüp biraz uzaklaştırıldı. */
+const UZAKLIK = 150;
+const OLCEK = 0.6;
 
 interface Parca {
   /** kameraya göre: x yana, z ileri; y tabandan */
@@ -44,6 +46,8 @@ const HEADER = { x: -16, z: 14, adim: 0.9 };
 
 export function siluetlerKur(m: Malzemeler): Group {
   const grup = new Group();
+  // Bütün parçalar tek ölçekle küçülür; grubun kendisi kameranın z'sine taşınır (dongu.ts), z = 0 yol noktası.
+  grup.scale.setScalar(OLCEK);
   const o = new Object3D();
   const ornekler = (geo: CylinderGeometry | BoxGeometry, malzeme: Material, liste: Parca[], yerlestir: (p: Parca) => void) => {
     const mesh = new InstancedMesh(geo, malzeme, liste.length);
@@ -58,21 +62,21 @@ export function siluetlerKur(m: Malzemeler): Group {
 
   // Kondansatör gövdesi (açık yeşil) + üst kapak (kararmış bakır, ince)
   ornekler(new CylinderGeometry(1, 1, 1, 24), m.siluetAcik, KONDANSATOR, (p) => {
-    o.position.set(p.x, p.boy / 2, UZAKLIK + p.z);
+    o.position.set(p.x, p.boy / 2, UZAKLIK / OLCEK + p.z);
     o.scale.set(p.en, p.boy, p.en);
   });
   ornekler(new CylinderGeometry(1, 1, 1, 24), m.siluetBakir, KONDANSATOR, (p) => {
-    o.position.set(p.x, p.boy + 0.15, UZAKLIK + p.z);
+    o.position.set(p.x, p.boy + 0.15, UZAKLIK / OLCEK + p.z);
     o.scale.set(p.en * 0.92, 0.3, p.en * 0.92);
   });
   // QFP çipler ve USB-C (koyu)
   ornekler(new BoxGeometry(1, 1, 1), m.siluetKoyu, [...QFP, ...USB_C], (p) => {
-    o.position.set(p.x, p.boy / 2, UZAKLIK + p.z);
+    o.position.set(p.x, p.boy / 2, UZAKLIK / OLCEK + p.z);
     o.scale.set(p.en, p.boy, p.derin ?? p.en);
   });
   // Dirençler: yatık silindirler (kararmış bakır)
   ornekler(new CylinderGeometry(1, 1, 1, 16), m.siluetBakir, DIRENC, (p) => {
-    o.position.set(p.x, p.en + 0.4, UZAKLIK + p.z);
+    o.position.set(p.x, p.en + 0.4, UZAKLIK / OLCEK + p.z);
     o.rotation.set(0, 0, Math.PI / 2);
     o.scale.set(p.en, p.boy, p.en);
   });
@@ -82,11 +86,11 @@ export function siluetlerKur(m: Malzemeler): Group {
     for (let k = 0; k < 8; k++) pimler.push({ x: HEADER.x + (k - 3.5) * HEADER.adim, z: HEADER.z + sira * HEADER.adim, en: 0.18, boy: 4.4 });
   }
   ornekler(new BoxGeometry(1, 1, 1), m.siluetKoyu, [{ x: HEADER.x, z: HEADER.z + HEADER.adim / 2, en: 8 * HEADER.adim, boy: 1.6, derin: 2 * HEADER.adim + 0.4 }], (p) => {
-    o.position.set(p.x, p.boy / 2, UZAKLIK + p.z);
+    o.position.set(p.x, p.boy / 2, UZAKLIK / OLCEK + p.z);
     o.scale.set(p.en, p.boy, p.derin ?? p.en);
   });
   ornekler(new BoxGeometry(1, 1, 1), m.siluetBakir, pimler, (p) => {
-    o.position.set(p.x, p.boy / 2, UZAKLIK + p.z);
+    o.position.set(p.x, p.boy / 2, UZAKLIK / OLCEK + p.z);
     o.scale.set(p.en, p.boy, p.en);
   });
   return grup;

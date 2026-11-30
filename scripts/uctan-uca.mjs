@@ -222,6 +222,10 @@ const git_s = async (hedefS) => {
   return sOku();
 };
 denetle((await sOku()) === 0, 'kamera ana hattın başında (s = 0)');
+denetle(
+  (await d(`${kok}.panoYazi`)) === '0' && (await d(`getComputedStyle(document.getElementById('hakkimda')).visibility`)) === 'visible',
+  'başta HTML Hakkımda paneli görünür, 3D panonun yazısı kapalı (üst üste binmez)',
+);
 await tekerlek(100);
 await tekerlek(100);
 await tekerlek(100);
@@ -231,6 +235,7 @@ denetle(
   await d(`getComputedStyle(document.getElementById('hakkimda')).visibility === 'hidden' && document.getElementById('hakkimda').inert`),
   'kamera ilerleyince Hakkımda paneli söner (gizli, inert)',
 );
+denetle((await d(`${kok}.panoYazi`)) === '1', 'panel söndükten sonra 3D Hakkımda panosunun yazısı açık', await d(`${kok}.panoYazi`));
 await tekerlek(1e6);
 const sDev = await otur();
 denetle(sDev - s3 <= 8.1, 'tek dev tekerlek olayı kamerayı ışınlamıyor (olay başına ≤ 240 px)', `${s3} → ${sDev}`);

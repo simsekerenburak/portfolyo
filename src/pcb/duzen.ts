@@ -6,7 +6,8 @@
 // bu yüzden "sol" sapak +x'e (isaret = +1), "sağ" sapak −x'e (isaret = −1) gider.
 //
 // Ana hat:   z = anaBasZ ... sonZ boyunca 0,9 genişlikte bakır yol, iki yanında (x = ±0,9) 0,35'lik koyu yollar.
-//            Başında Hakkımda çipi (z = 10, yolun üstünde), sonunda konnektör (İletişim).
+//            Başında yolun sağ kenarında dik Hakkımda panosu (z = 18), sonunda hattın bittiği dik İletişim panosu
+//            (Burak, 2026-11-23 akşam: yere yatık yazılı çipler yerine dik panolar).
 // Sapak k:   kavşak K = (0, z_k). K'den 45° ile 3 birim çapraz → D, sonra 90° (ana hatta dik) düz → E.
 //            Öğeler düz kısımda her 6 birimde bir, sırayla iki yana kısa bir yolla bağlı küçük çipler.
 //            Düz kısmın ucunda bölüm çipi; kavşakta turuncu via; kavşağın 3 birim yanında tabela.
@@ -36,9 +37,14 @@ export const OLCU = {
   /** ana hat kameranın arkasından başlar (kamera z = 0'da) */
   anaBasZ: -12,
   kameraBasZ: 0,
-  hakkimdaZ: 10,
-  hakkimdaYariX: 3.4,
-  hakkimdaYariZ: 2.0,
+  /** Hakkımda panosu: yolun sağ kenarında (x < 0; kamera +z'ye bakarken ekranın sağı), yüzü kameraya (−z) dönük.
+   *  HTML Hakkımda paneli ekranın solunda durduğu için ikisi ekranda üst üste binmez. */
+  hakkimdaX: -6.4,
+  hakkimdaZ: 18,
+  /** pano: yarı en, yarı derinlik (gövde + bacaklar), üst kenarın yüksekliği */
+  hakkimdaYariX: 3.0,
+  panoYariZ: 0.3,
+  hakkimdaYukseklik: 4.4,
   ilkKavsakZ: 26,
   kavsakAralik: 18,
   /** kavşaktaki turuncu via (prototipte 0,62; yan yolla arasında boşluk kalsın diye 0,55) */
@@ -68,8 +74,10 @@ export const OLCU = {
   tabelaYaricap: 1,
   tabelaYukseklik: 1.9,
   /** konnektör (İletişim): yarı boyutlar; son kavşaktan uzaklığı */
-  konnektorYariX: 3.0,
-  konnektorYariZ: 1.6,
+  /** İletişim panosu: hattın sonunda, hattın üstünde (yol panonun tabanına girer) */
+  iletisimYariX: 3.6,
+  iletisimYukseklik: 4.6,
+  /** son kavşaktan hattın sonuna */
   konnektorAralik: 18,
   /** kamera, yolun ucundaki çipe bu kadar kala durur (ana hatta konnektör, sapakta bölüm çipi) */
   kameraDurmaPayi: 6,
@@ -104,10 +112,19 @@ export interface Iz {
 
 export interface Cip {
   id: string;
-  tur: 'hakkimda' | 'bolum' | 'oge' | 'konnektor';
+  tur: 'bolum' | 'oge';
   merkez: Nokta;
   yariX: number;
   yariZ: number;
+}
+
+/** Dik pano: yerde kapladığı kutu (merkez, yarı en, yarı derinlik) ve üst kenarın yüksekliği. Yüzü −z'ye bakar. */
+export interface Pano {
+  id: 'hakkimda' | 'iletisim';
+  merkez: Nokta;
+  yariX: number;
+  yariZ: number;
+  yukseklik: number;
 }
 
 /** Tabela: direğin yerdeki noktası; levha +z'ye dik durur, yüzü ana hattaki kameraya (−z) bakar. */
@@ -159,8 +176,10 @@ export interface Duzen {
   sapaklar: SapakDuzeni[];
   /** bütün bakır yollar (ana hat, yan yollar, sapaklar, öğe bağları) */
   izler: Iz[];
-  /** bütün çipler (Hakkımda, bölüm, öğe, konnektör) */
+  /** bütün çipler (bölüm ve öğe çipleri; yazıları kameraya bakan etiketlerde) */
   cipler: Cip[];
+  /** dik panolar: Hakkımda (yolun kenarında) ve İletişim (hattın sonunda) */
+  panolar: Pano[];
   tabelalar: Tabela[];
   /** kavşak via'ları + dağınık via'lar */
   vialar: Via[];
@@ -209,10 +228,17 @@ const cipElemani = (c: Cip): Eleman => ({ id: c.id, sekil: { tur: 'kutu', k: kut
 const viaElemani = (v: Via): Eleman => ({ id: v.id, sekil: { tur: 'daire', m: v.merkez, r: v.yaricap } });
 /** Tabelanın yerdeki izdüşümü: x'te levha çapı kadar, z'de ince bir şerit (levha +z'ye dik). */
 const tabelaElemani = (t: Tabela): Eleman => ({ id: t.id, sekil: { tur: 'kutu', k: kutu(t.direk, t.yaricap, 0.06) } });
+const panoElemani = (p: Pano): Eleman => ({ id: p.id, sekil: { tur: 'kutu', k: kutu(p.merkez, p.yariX, p.yariZ) } });
 
 /** Yerleşimdeki bütün parçalar, çakışma ölçümü için. */
-export function elemanlar(d: Pick<Duzen, 'izler' | 'cipler' | 'tabelalar' | 'vialar'>): Eleman[] {
-  return [...d.izler.map(izElemani), ...d.cipler.map(cipElemani), ...d.tabelalar.map(tabelaElemani), ...d.vialar.map(viaElemani)];
+export function elemanlar(d: Pick<Duzen, 'izler' | 'cipler' | 'tabelalar' | 'vialar'> & { panolar?: readonly Pano[] }): Eleman[] {
+  return [
+    ...d.izler.map(izElemani),
+    ...d.cipler.map(cipElemani),
+    ...(d.panolar ?? []).map(panoElemani),
+    ...d.tabelalar.map(tabelaElemani),
+    ...d.vialar.map(viaElemani),
+  ];
 }
 
 const ciftAnahtari = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
@@ -364,17 +390,17 @@ export function duzenKur(girdi: DuzenGirdisi, olcuDegisikligi: Partial<Olcu> = {
     }
   }
 
-  const hakkimda: Cip = {
+  const hakkimda: Pano = {
     id: 'hakkimda',
-    tur: 'hakkimda',
-    merkez: nokta(0, o.hakkimdaZ),
+    merkez: nokta(o.hakkimdaX, o.hakkimdaZ),
     yariX: o.hakkimdaYariX,
-    yariZ: o.hakkimdaYariZ,
+    yariZ: o.panoYariZ,
+    yukseklik: o.hakkimdaYukseklik,
   };
 
   // Sapaklar sırayla; her biri öncekilerin 18 ilerisinde, çakışırsa 1'er birim daha ileride
   const parcalar: SapakParcalari[] = [];
-  const onceki: Eleman[] = [cipElemani(hakkimda)];
+  const onceki: Eleman[] = [panoElemani(hakkimda)];
   let z = o.ilkKavsakZ;
   girdi.sapaklar.forEach((g, k) => {
     if (k > 0) z = parcalar[k - 1]!.sapak.kavsak.z + o.kavsakAralik;
@@ -390,19 +416,19 @@ export function duzenKur(girdi: DuzenGirdisi, olcuDegisikligi: Partial<Olcu> = {
 
   const sonKavsak = parcalar.at(-1)?.sapak.kavsak.z ?? o.hakkimdaZ;
   const sonZ = sonKavsak + o.konnektorAralik;
-  const konnektor: Cip = {
-    id: 'konnektor',
-    tur: 'konnektor',
-    merkez: nokta(0, sonZ + o.konnektorYariZ - o.gomulu),
-    yariX: o.konnektorYariX,
-    yariZ: o.konnektorYariZ,
+  // Yol, panonun tabanına girer: pano kutusunun ön yüzü tam hattın sonunda (z = sonZ)
+  const konnektor: Pano = {
+    id: 'iletisim',
+    merkez: nokta(0, sonZ + o.panoYariZ),
+    yariX: o.iletisimYariX,
+    yariZ: o.panoYariZ,
+    yukseklik: o.iletisimYukseklik,
   };
 
   // Ana hat ve yan yollar (yan yol, sapağın çıktığı tarafta kavşak yakınında kesilir)
   const ana: Iz = { id: 'ana', tur: 'ana', a: nokta(0, o.anaBasZ), b: nokta(0, sonZ), genislik: o.anaGenislik };
   const izler: Iz[] = [ana];
   const temaslar: [string, string][] = [
-    ['ana', hakkimda.id],
     ['ana', konnektor.id],
   ];
   for (const isaret of [1, -1] as const) {
@@ -418,9 +444,9 @@ export function duzenKur(girdi: DuzenGirdisi, olcuDegisikligi: Partial<Olcu> = {
     araliklar.forEach(([z0, z1], i) => {
       const iz: Iz = { id: `yan-${ad}-${i}`, tur: 'yan', a: nokta(isaret * o.yanOfset, z0), b: nokta(isaret * o.yanOfset, z1), genislik: o.yanGenislik };
       izler.push(iz);
-      // yan yollar Hakkımda çipinin ve konnektörün altından geçer (yalnızca o çipe uzanan parça değer)
-      for (const c of [hakkimda, konnektor]) {
-        if (sekilBoslugu(izElemani(iz).sekil, cipElemani(c).sekil) <= 0) temaslar.push([iz.id, c.id]);
+      // yan yollar da İletişim panosunun tabanına girer (yalnızca ona uzanan son parça değer)
+      for (const c of [konnektor]) {
+        if (sekilBoslugu(izElemani(iz).sekil, panoElemani(c).sekil) <= 0) temaslar.push([iz.id, c.id]);
       }
     });
   }
@@ -429,12 +455,13 @@ export function duzenKur(girdi: DuzenGirdisi, olcuDegisikligi: Partial<Olcu> = {
     izler.push(...p.izler);
     temaslar.push(...p.temaslar);
   }
-  const cipler = [hakkimda, ...parcalar.flatMap((p) => p.cipler), konnektor];
+  const cipler = parcalar.flatMap((p) => p.cipler);
+  const panolar = [hakkimda, konnektor];
   const tabelalar = parcalar.map((p) => p.sapak.tabela);
   const kavsakVialari = parcalar.map((p) => p.sapak.via);
 
   // Her şeyi içeren kutu
-  const hepsi = elemanlar({ izler, cipler, tabelalar, vialar: kavsakVialari });
+  const hepsi = elemanlar({ izler, cipler, panolar, tabelalar, vialar: kavsakVialari });
   const sinir: Kutu = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity };
   for (const e of hepsi) {
     const s = e.sekil;
@@ -468,6 +495,7 @@ export function duzenKur(girdi: DuzenGirdisi, olcuDegisikligi: Partial<Olcu> = {
     sapaklar: parcalar.map((p) => p.sapak),
     izler,
     cipler,
+    panolar,
     tabelalar,
     vialar: [...kavsakVialari, ...dagVialar],
     temaslar,

@@ -22,8 +22,9 @@ export interface PcbMetinleri {
   /** Hakkımda çipi: "Burak Eren Şimşek" ve unvan */
   ad: string;
   unvan: string;
-  /** konnektör çipi: "İletişim" */
+  /** İletişim panosu: başlık ("İletişim") ve satırları (e-posta, GitHub, LinkedIn) */
   iletisim: string;
+  iletisimSatirlari: string[];
 }
 
 export interface PcbVerisi {
@@ -42,7 +43,7 @@ export function pcbVerisiKur(
 ): PcbVerisi {
   return {
     surum: 1,
-    metinler: { ad: metinler.ad, unvan: metinler.unvan, iletisim: metinler.iletisim },
+    metinler: { ad: metinler.ad, unvan: metinler.unvan, iletisim: metinler.iletisim, iletisimSatirlari: [...metinler.iletisimSatirlari] },
     sapaklar: bolumler.map((b) => ({
       id: b.id,
       ad: b.ad,
@@ -80,6 +81,7 @@ export function pcbVerisiOku(json: string | null | undefined): PcbVerisi | null 
   if (v.surum !== 1 || !Array.isArray(v.sapaklar)) return null;
   const mt = v.metinler as Partial<Record<keyof PcbMetinleri, unknown>> | null | undefined;
   if (typeof mt !== 'object' || mt === null || !metin(mt.ad) || !metin(mt.unvan) || !metin(mt.iletisim)) return null;
+  if (!Array.isArray(mt.iletisimSatirlari) || mt.iletisimSatirlari.length > 4 || !mt.iletisimSatirlari.every(metin)) return null;
   for (const s of v.sapaklar as unknown[]) {
     if (typeof s !== 'object' || s === null) return null;
     const sp = s as Partial<Record<keyof PcbSapagi, unknown>>;
