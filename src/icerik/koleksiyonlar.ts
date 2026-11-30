@@ -1,14 +1,11 @@
 // Koleksiyonları okuyan ince katman. `astro:content` yalnızca Astro içinde (build/dev) vardır, Vitest'te
-// yoktur; bu yüzden okuma burada, dönüştürme saf modüllerde (src/pafta/*.ts) durur.
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+// yoktur; bu yüzden okuma burada, dönüştürme saf modüllerde (site.ts, ../cv/veri.ts) durur.
 import { getCollection, getEntry } from 'astro:content';
 import type { Dil } from '../i18n';
 import { METINLER } from '../i18n';
-import { kimlikCoz, siraliProjeler, type ProjeKaydi } from '../pafta/projeler';
-import type { BelgelerDosyasi, StajlarDosyasi, YetkinliklerDosyasi } from './sema';
+import { kimlikCoz, siraliProjeler, siteVerisiKur, type ProjeKaydi, type SiteGirdisi } from './site';
 
-/** Bir dilin projeleri, destedeki sırayla. */
+/** Bir dilin projeleri, sapaktaki sırayla. */
 export async function projeKayitlari(dil: Dil): Promise<ProjeKaydi[]> {
   const kayitlar = (await getCollection('projeler')).flatMap((kayit) => {
     const { dil: kayitDili, slug } = kimlikCoz(kayit.id);
@@ -17,45 +14,25 @@ export async function projeKayitlari(dil: Dil): Promise<ProjeKaydi[]> {
   return siraliProjeler(kayitlar);
 }
 
-/** Bir dilin stajlar dosyası (src/content/stajlar/<dil>.json). Dosya yoksa build durur. */
-export async function stajlarDosyasi(dil: Dil): Promise<StajlarDosyasi> {
-  const kayit = await getEntry('stajlar', dil);
-  if (!kayit) throw new Error(`src/content/stajlar/${dil}.json bulunamadı`);
-  return kayit.data;
+/** JSON koleksiyonunun bir dil dosyası (src/content/<ad>/<dil>.json). Dosya yoksa build durur. */
+function zorunlu<T>(kayit: T | undefined, ad: string, dil: Dil): T {
+  if (!kayit) throw new Error(`src/content/${ad}/${dil}.json bulunamadı`);
+  return kayit;
 }
 
-/** Bir dilin yetkinlikler dosyası (src/content/yetkinlikler/<dil>.json). */
-export async function yetkinliklerDosyasi(dil: Dil): Promise<YetkinliklerDosyasi> {
-  const kayit = await getEntry('yetkinlikler', dil);
-  if (!kayit) throw new Error(`src/content/yetkinlikler/${dil}.json bulunamadı`);
-  return kayit.data;
-}
-
-/** Bir dilin belgeler dosyası (src/content/belgeler/<dil>.json). */
-export async function belgelerDosyasi(dil: Dil): Promise<BelgelerDosyasi> {
-  const kayit = await getEntry('belgeler', dil);
-  if (!kayit) throw new Error(`src/content/belgeler/${dil}.json bulunamadı`);
-  return kayit.data;
-}
-
-/**
- * public/ altında dosya var mı? ("/cv/burak-eren-simsek-cv-tr.pdf" → public/cv/burak-eren-simsek-cv-tr.pdf)
- * Build proje kökünden çalışır (npm betikleri), bu yüzden kök process.cwd(). Yalnızca build sırasında çağrılır;
- * sonuç statik HTML'e yazılır, tarayıcıda dosya sistemi erişimi yoktur.
- */
-export function publicDosyasiVar(yol: string): boolean {
-  return existsSync(join(process.cwd(), 'public', yol));
-}
-
-/** Ana sayfanın bütün içeriği, tek yerden. Sayfa ve paftalar aynı veriyi kullanır. */
-export async function sayfaVerisi(dil: Dil) {
-  const [projeler, stajlar, yetkinlikler, belgeler] = await Promise.all([
+/** Bir dilin bütün içeriği (ham, şemadan geçmiş) + sayfanın taslak bayrağı. */
+export async function sayfaVerisi(dil: Dil): Promise<SiteGirdisi & { taslak: boolean }> {
+  const [projeler, s, y, b] = await Promise.all([
     projeKayitlari(dil),
-    stajlarDosyasi(dil),
-    yetkinliklerDosyasi(dil),
-    belgelerDosyasi(dil),
+    getEntry('stajlar', dil),
+    getEntry('yetkinlikler', dil),
+    getEntry('belgeler', dil),
   ]);
+  const stajlar = zorunlu(s, 'stajlar', dil).data;
+  const yetkinlikler = zorunlu(y, 'yetkinlikler', dil).data;
+  const belgeler = zorunlu(b, 'belgeler', dil).data;
   return {
+    dil,
     projeler,
     stajlar: stajlar.stajlar,
     alanlar: yetkinlikler.alanlar,
@@ -70,5 +47,8 @@ export async function sayfaVerisi(dil: Dil) {
   };
 }
 
-/** sayfaVerisi'nin döndürdüğü veri (YedekSayfa bütün bölümlere bunu dağıtır). */
-export type SayfaVerisi = Awaited<ReturnType<typeof sayfaVerisi>>;
+/** Sayfanın tek veri yapısı (şema görünümü + 3D adası). */
+export async function siteVerisi(dil: Dil) {
+  const v = await sayfaVerisi(dil);
+  return { site: siteVerisiKur(v), taslak: v.taslak };
+}

@@ -134,7 +134,9 @@ export function girisiCalistir(): void {
     pcb.hidden = true;
     if (ucDugmesi) {
       ucDugmesi.hidden = !geriAcilabilir(neden);
-      ucDugmesi.textContent = (neden === 'hareket-azalt' ? ucDugmesi.dataset.metinHareket : ucDugmesi.dataset.metinDuz) ?? '';
+      // Hareket azaltmada düğme "3D'yi yine de aç" der; aksi hâlde şemadaki "PCB görünümü" işareti kalır
+      const metin = ucDugmesi.querySelector<HTMLElement>('[data-3d-metin]');
+      if (neden === 'hareket-azalt' && metin) metin.textContent = ucDugmesi.dataset.metinHareket ?? '';
     }
   };
 

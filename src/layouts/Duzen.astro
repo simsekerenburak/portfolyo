@@ -12,8 +12,6 @@ import baslikLatin from '@fontsource/inter-tight/files/inter-tight-latin-600-nor
 import baslikLatinExt from '@fontsource/inter-tight/files/inter-tight-latin-ext-600-normal.woff2?url';
 // Ölçüsü ayarlı yedek fontlar: build sırasında @capsizecss/metrics ölçülerinden hesaplanır.
 import { yedekFontCss } from '../styles/yedekFontlar';
-// Kayıtlı tema seçimini sayfa boyanmadan önce uygulayan satır içi betik (src/tema/tema.ts).
-import { ILK_BETIK } from '../tema/tema';
 
 interface Props {
   lang: 'tr' | 'en';
@@ -34,11 +32,10 @@ const { lang, baslik, aciklama, taslak = false } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- CSS yüklenmeden önce de tarayıcı koyu/açık zemini doğru seçsin (beyaz parlama olmasın) -->
-    <meta name="color-scheme" content="light dark" />
-    <!-- Kayıtlı tema seçimi (varsa) ilk boyamadan önce: is:inline → Astro dokunmaz, ayrı istek yok -->
-    <script is:inline set:html={ILK_BETIK} />
+    <!-- Şema görünümü açık kâğıt teması; 3D katmanı kendi kabında koyu (tokens.css) -->
+    <meta name="color-scheme" content="light" />
     <title>{baslik}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {aciklama && <meta name="description" content={aciklama} />}
     <link rel="preload" href={baslikLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={baslikLatinExt} as="font" type="font/woff2" crossorigin />

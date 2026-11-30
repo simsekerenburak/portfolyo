@@ -1,15 +1,13 @@
 // src/pcb/veri.ts: 3D katmanının JSON adası (CLAUDE.md §3.3).
 import { describe, expect, it } from 'vitest';
-import type { Ozet, PaftaOgesi } from '../src/pafta/tipler';
 import { adaMetni, pcbVerisiKur, pcbVerisiOku } from '../src/pcb/veri';
 
-const oge = (id: string, kisaAd: string): PaftaOgesi => ({ id, kisaAd, ustSatir: '2026', baslik: kisaAd, altSatir: '', haplar: ['C'] });
-const ozet = (sayi: number, etiket: string): Ozet => ({ sayi, etiket, gruplar: [] });
+const oge = (id: string, kisaAd: string) => ({ id, kisaAd });
 
 const METINLER = { ad: 'Burak Eren Şimşek', unvan: 'Öğrenci', iletisim: 'İletişim', iletisimSatirlari: ['ornek@ornek.dev', 'github.com/ornek'] };
 const ORNEK = pcbVerisiKur(METINLER, [
-  { id: 'projeler', ad: 'Projeler', ogeler: [oge('projeler-simsek', 'Şimşek'), oge('projeler-meditrack', 'MediTrack')], ozet: ozet(2, 'proje') },
-  { id: 'stajlar', ad: 'Stajlar', ogeler: [oge('stajlar-dogaka', 'DOĞAKA')], ozet: ozet(1, 'staj') },
+  { id: 'projeler', ad: 'Projeler', ogeler: [oge('projeler-simsek', 'Şimşek'), oge('projeler-meditrack', 'MediTrack')], birim: 'proje' },
+  { id: 'stajlar', ad: 'Stajlar', ogeler: [oge('stajlar-dogaka', 'DOĞAKA')], birim: 'staj' },
 ]);
 
 describe('pcbVerisiKur', () => {
@@ -31,7 +29,7 @@ describe('adaMetni / pcbVerisiOku', () => {
   });
 
   it('"</script>" içeren metin etiketi kapatamaz', () => {
-    const tehlikeli = pcbVerisiKur(METINLER, [{ id: 'a', ad: '</script><b>', ogeler: [], ozet: ozet(0, 'x') }]);
+    const tehlikeli = pcbVerisiKur(METINLER, [{ id: 'a', ad: '</script><b>', ogeler: [], birim: 'x' }]);
     const metin = adaMetni(tehlikeli);
     expect(metin).not.toContain('<');
     expect(pcbVerisiOku(metin)?.sapaklar[0]?.ad).toBe('</script><b>');

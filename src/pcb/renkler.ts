@@ -1,46 +1,59 @@
-// 3D sahnenin paleti (CLAUDE.md §4.2 "3D sahne renkleri"). Bütün 3D renkleri yalnızca burada.
-// tests/renk.test.ts "mavi ve soğuk gri yok" kuralını bu değerlere de uygular. Işıklar da sıcak.
-// Değerler #RRGGBB metni: Three.js `new Color('#D9893F')` okur, renk testi de aynı metni ölçer.
+// 3D sahnenin paleti (CLAUDE.md §4.2 "3D sahne renkleri"; M3 2026-11-30: prototip-pcb.html'in renkleri).
+// Bütün 3D malzeme ve ışık renkleri yalnızca burada. tests/renk.test.ts "mavi ve soğuk gri yok" kuralını bu
+// değerlere de uygular (prototipteki #17191A ve #050806 gibi mavimsi koyu griler sıcak karşılıklarıyla değişti).
+// Değerler #RRGGBB metni: Three.js `new Color('#C77A36')` okur, renk testi de aynı metni ölçer.
 
 export const RENK_3D = {
-  /** gökyüzü ve sis: koyu zemin yeşili (--zemin) */
-  zemin: '#0B241B',
-  /** lehim maskesi (tahta) */
-  maske: '#12392B',
-  /** tabela levhası: açık maske yeşili */
-  tabela: '#18503C',
-  /** bakır yol (ton ~29°); mat malzemeyle çizilir (§4.2) */
-  bakir: '#D9893F',
-  /** ana hattın iki yanındaki koyu yollar */
-  bakirKoyu: '#7A4E26',
+  /** lehim maskesi (tahta), prototip: 0x1A5A3C */
+  tahta: '#1A5A3C',
+  /** arka plan ve sis, prototip: 0x1B3D2E */
+  zemin: '#1B3D2E',
+  /** açılışta güç verilmeden önceki karanlık (saf siyah değil: sıcak) */
+  karanlik: '#050403',
+  /** serigrafi ızgarası (5 birim) */
+  izgara: '#1F4E39',
+  /** bakır yollar: ana hat ve sapaklar; yanlardaki koyu yollar; dekor yolları */
+  bakir: '#C77A36',
+  bakirKoyu: '#6E4220',
+  bakirInce: '#6E4724',
   /** çip gövdesi: sıcak grafit (R > B) */
-  grafit: '#1F1C1A',
-  /** çip bacakları: kalaylı, sıcak gümüş */
-  kalay: '#C9B79C',
-  /** dağınık via'lar ve pad'ler */
-  altin: '#C9A55A',
-  /** tabela çerçevesi, kavşak via'sı (--turuncu) */
+  cip: '#1A1917',
+  cipNokta: '#2E2D2A',
+  /** çip bacakları, konnektör, USB-C: kalaylı sıcak gümüş */
+  bacak: '#B8AE98',
+  via: '#C9A04A',
+  delik: '#060805',
+  pad: '#B08A3E',
+  pin: '#D9B45A',
+  kristal: '#8E877A',
+  serigrafi: '#6F8A79',
+  siluet: '#173D2D',
+  kondansator: '#1D2620',
+  direnc: '#2A2620',
+  smd: '#7A5C3A',
+  /** etkileşim ve sinyal */
   turuncu: '#FF7A1A',
-  /** serigrafi (krem) */
-  krem: '#F3EBDD',
-  /** öğe çipinin krem etiketindeki yazı (--kutu-metin) */
-  etiketYazi: '#0F2E22',
-  /** panodaki ikincil yazı (--metin-2) ve pano ekranının zemini (koyu maske yeşili) */
-  kremSoluk: '#C9D2BC',
-  ekran: '#0F3427',
-  /** büyük turuncu yazı (--turuncu-yazi, koyu tema) */
-  turuncuYazi: '#FF8A3D',
-  /** ufkun üstündeki silüetler (sisin içinde, ışıksız): gökyüzüne (zemin) yakın, hafif sıcak yeşiller ve kararmış
-   *  bakır. Sisin içinde kalsınlar diye gökyüzünden yalnızca biraz açık (ilk denemede #21463A fazla parlak ve
-   *  camgöbeğine kaçıyordu). */
-  siluetKoyu: '#0F2D20',
-  siluetAcik: '#14362A',
-  siluetBakir: '#33291E',
-  /** gölge lekesi (Orta/Düşük kademede çiplerin altı): siyah değil, çok koyu yeşil */
+  turuncuAcik: '#FF9A4A',
+  parlama: '#FFF3E0',
+  /** etiketler ve panolar */
+  krem: '#F4EBDD',
+  kremSoluk: '#C9D6C4',
+  etiketYazi: '#2A2418',
+  panoZemin: '#1B5A40',
+  tabelaZemin: '#123A29',
+  ekranZemin: '#0B1410',
+  ekranCerceve: '#2E6A50',
+  ledYesil: '#9FD86A',
+  ledSari: '#FFD166',
+  ledSonuk: '#2A2A22',
+  soluk: '#8FA898',
+  /** gölge lekesi (Orta/Düşük kademede çiplerin altı) */
   golge: '#06120D',
-  /** ışıklar: gökyüzü (yarı küre) ve tek yönlü "güneş" */
-  isikGok: '#FFE9C9',
-  isikGunes: '#FFE2B8',
+  /** ışıklar: gökyüzü / yer (yarı küre), güneş, fener */
+  isikGok: '#F4EBDD',
+  isikYer: '#0B1F17',
+  isikGunes: '#FFE2C2',
+  fener: '#FFD7A8',
 } as const;
 
 export type Renk3d = keyof typeof RENK_3D;

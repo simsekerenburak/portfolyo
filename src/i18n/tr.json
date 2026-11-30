@@ -5,61 +5,57 @@
     "aciklama": "Burak Eren Şimşek: bilgisayar mühendisliği öğrencisi. STM32 ve ESP32 ile gömülü sistemler ve yapay zekâ projeleri."
   },
   "dil": {
-    "ad": "Türkçe"
-  },
-  "tema": {
-    "degistir": "Temayı değiştir",
-    "acigaGec": "Açık temaya geç",
-    "koyuyaGec": "Koyu temaya geç"
+    "ad": "Türkçe",
+    "kisa": "TR",
+    "degistir": "English version"
   },
   "hakkimda": {
+    "baslik": "Hakkımda",
     "unvan": "Bilgisayar Mühendisliği Öğrencisi",
-    "tanitim": "Sivas Cumhuriyet Üniversitesi’nde 4. sınıftayım. STM32 ve ESP32 ile gömülü sistemler geliştiriyor, bunları yapay zekâyla buluşturan projeler üzerinde çalışıyorum. Şu an Kapsam Elektromekanik’te stajyerim.",
-    "iletisimDugmesi": "İletişime geç",
-    "iletisimEtiketi": "İletişim bağlantıları"
+    "satirlar": [
+      "Sivas Cumhuriyet Üniversitesi, 4. sınıf.",
+      "STM32 ve ESP32 ile gömülü sistemler,",
+      "yapay zekâyla buluşan projeler."
+    ],
+    "ek": "Şu an Kapsam Elektromekanik’te uzun dönem stajdayım.",
+    "iletisimDugmesi": "İletişime geç"
   },
-  "pafta": {
-    "onceki": "Önceki",
-    "sonraki": "Sonraki"
+  "bolumler": {
+    "projeler": {
+      "ad": "Projeler",
+      "birim": "proje",
+      "alt": "Gömülü sistemler, mobil ve web; her biri baştan sona benim ya da takımımın elinden çıktı."
+    },
+    "stajlar": {
+      "ad": "Stajlar",
+      "birim": "staj",
+      "alt": "Elektrik taahhüt sahasından kamu kurumuna, oradan gömülü sistemlere."
+    },
+    "yetkinlikler": {
+      "ad": "Yetkinlikler",
+      "birim": "alan",
+      "alt": "Her alanın seviyesi ve onu gösteren işler."
+    },
+    "belgeler": {
+      "ad": "Belgeler",
+      "birim": "belge",
+      "alt": "Sertifikalar ve özgeçmiş. Doğrulama numarası olanlar doğrulanabilir."
+    }
   },
-  "sahne": {
-    "sekmeEtiketi": "Paftalar",
-    "hakkimda": "Hakkımda"
+  "seviyeler": [
+    "Temel",
+    "Orta",
+    "İleri"
+  ],
+  "etiketler": {
+    "seviye": "Seviye",
+    "kanit": "Kanıt",
+    "dogrulama": "Doğrulama"
   },
-  "pcb": {
-    "duzGorunum": "Düz görünüm",
-    "ucGorunum": "3D görünüm",
-    "ucYineDe": "3D’yi yine de aç",
-    "yukleniyor": "Devre kartı yükleniyor",
-    "ustEtiketi": "Görünüm ve dil",
-    "iletisim": "İletişim"
-  },
-  "projeler": {
-    "baslik": "Projeler",
-    "giris": "Beş proje var, biri hâlâ yapım aşamasında.",
-    "desteEtiketi": "Proje kartları",
-    "bantEtiketi": "Proje kutuları",
-    "ozet": {
-      "bir": "proje",
-      "cok": "proje"
-    },
-    "durum": {
-      "tamamlandi": "tamamlanan",
-      "yapim-asamasinda": "yapım aşamasında"
-    },
-    "etiket": {
-      "yapim-asamasinda": "Yapım aşamasında"
-    },
-    "tur": {
-      "takim": "takım projesi",
-      "tek-kisilik": "tek kişilik"
-    },
-    "turKisa": {
-      "takim": "takım",
-      "tek-kisilik": "tek kişilik"
-    },
-    "rol": "Rolüm",
-    "demo": "Canlı demo"
+  "stajTarihi": {
+    "devamAy": "uzun",
+    "devam": "→",
+    "cvDevam": "– devam"
   },
   "aylar": {
     "uzun": [
@@ -91,66 +87,169 @@
       "Ara"
     ]
   },
-  "stajlar": {
-    "baslik": "Stajlar",
-    "giris": "Elektrik taahhüt sahasından kamu kurumuna, oradan gömülü sistemlere.",
-    "desteEtiketi": "Staj kartları",
-    "bantEtiketi": "Staj kutuları",
-    "ozet": {
-      "bir": "staj",
-      "cok": "staj"
+  "sema": {
+    "ad": "Şema görünümü",
+    "aciklama": "Tek sayfa · CV indir",
+    "etiket": "Şema görünümü: tüm içerik tek sayfada",
+    "gezinme": "Bölümler",
+    "ustHakkimda": "HAKKIMDA",
+    "ustIletisim": "İLETİŞİM",
+    "iletisim": "İletişim",
+    "sayilar": {
+      "proje": "proje",
+      "staj": "staj",
+      "sertifika": "sertifika",
+      "hackathon": "hackathon"
     },
-    "sehir": {
-      "bir": "şehir",
-      "cok": "şehir"
-    },
-    "devamEden": "devam eden",
-    "devamEdiyor": "Devam ediyor"
+    "kopyala": "Kopyala",
+    "kopyalandi": "Kopyalandı",
+    "kopyalanamadi": "Kopyalanamadı",
+    "cvDil": "CV dili",
+    "pdf": "PDF indir",
+    "word": "Word indir",
+    "hazirlaniyor": "Hazırlanıyor…",
+    "indirilemedi": "İndirilemedi",
+    "pcb": "PCB görünümü",
+    "pcbKisa": "PCB",
+    "pcbHareket": "3D’yi yine de aç",
+    "sonBaslik": "Birlikte çalışalım",
+    "sonMetin": "Gömülü sistemler ve yapay zekâ alanında staj ve yeni mezun fırsatlarına açığım.",
+    "epostaGonder": "E-posta gönder",
+    "cipEtiketi": "Bakır yollarla bağlı bir mikrodenetleyici çizimi"
   },
-  "yetkinlikler": {
-    "baslik": "Yetkinlikler",
-    "giris": "Her araç, onu gerçekten kullandığım projeyle birlikte.",
-    "desteEtiketi": "Yetkinlik kartları",
-    "bantEtiketi": "Yetkinlik kutuları",
-    "ozet": {
-      "bir": "alan",
-      "cok": "alan"
-    },
-    "arac": {
-      "bir": "araç",
-      "cok": "araç"
-    },
-    "egitim": "eğitimler"
+  "pcb": {
+    "baslik": "Devre kartı: Burak Eren Şimşek’in portfolyosu",
+    "yukleniyor": "Devre kartı yükleniyor",
+    "boot": "BES-PCB rev 1.0 · güç veriliyor…",
+    "atla": "Atlamak için tıkla",
+    "ustEtiketi": "Araçlar",
+    "rehber": "Rehber",
+    "rehberEtiket": "Nasıl gezilir",
+    "terminal": "Terminal",
+    "muhendis": "Mühendis",
+    "fener": "Fener",
+    "kus": "Kuş bakışı",
+    "yolaDon": "↓ Yola dön",
+    "kusCik": "Kuş bakışından çık, yola dön",
+    "anaHat": "Ana hat",
+    "geri": "← Ana hatta dön",
+    "ipucuAna": "Kaydır ve ilerle · tabelaya tıkla, sapağa gir · çipe tıkla, kol getirsin",
+    "ipucuSapak": "İleri kaydır, öğeleri gez · geri kaydır, ana hatta dön · çipe tıkla, kol getirsin",
+    "ipucuKus": "Tabelaya ya da çipe tıkla, oraya in",
+    "sapakEtiketi": "{ad} sapağı, {sayi} {birim}",
+    "kartKapat": "Kartı kapat",
+    "kartIpucuSapak": "← → diğer kart · Esc ya da ✕ kapat",
+    "kartIpucu": "Esc ya da ✕ kapat",
+    "panoUst": "Hakkımda",
+    "panoIletisimUst": "Konnektör",
+    "duzOner": "Bu cihazda 3D yavaş çalışıyor; şema görünümü daha rahat olabilir."
   },
-  "belgeler": {
-    "baslik": "Belgeler",
-    "giris": "Sertifikalar ve özgeçmiş. Doğrulama numarası olanlar doğrulanabilir.",
-    "desteEtiketi": "Belge kartları",
-    "bantEtiketi": "Belge kutuları",
-    "ozet": {
-      "bir": "belge",
-      "cok": "belge"
+  "tur": {
+    "etiket": "Site tanıtımı",
+    "atla": "Atla",
+    "geri": "Geri",
+    "ileri": "İleri",
+    "basla": "Başla",
+    "adimlar": [
+      {
+        "baslik": "Hoş geldin! Burası bir devre kartı",
+        "metin": "Bu site benim portfolyom. Sen de kartın bakır yollarında ilerleyen bir sinyalsin. İlk durak Hakkımda paneli."
+      },
+      {
+        "baslik": "Kaydırarak ilerle",
+        "metin": "Fare tekerleği, klavyede ↑ ↓ ya da telefonda parmağınla ana hat boyunca ileri geri gidebilirsin."
+      },
+      {
+        "baslik": "Turuncu tabelalar bölümleri gösterir",
+        "metin": "Projeler, Stajlar, Yetkinlikler ve Belgeler ana hattan sapaklarla ayrılır. Tabelaya tıklayınca o sapağa girersin; geri kaydırınca ana hatta dönersin."
+      },
+      {
+        "baslik": "Çipe tıkla, kol getirsin",
+        "metin": "Her proje, staj ya da belge küçük bir çiptir. Tıklayınca robot kol detay kartını önüne getirir. Kart açıkken ← → ile diğerlerine geçebilirsin."
+      },
+      {
+        "baslik": "Kaybolursan",
+        "metin": "Kuş bakışı tüm kartı tepeden gösterir. Sade bir liste istersen sol alttaki Şema görünümünü aç: tüm içerik tek sayfada, CV’yi de oradan PDF ya da Word olarak indirebilirsin. Bu tanıtıma Rehber düğmesiyle tekrar ulaşabilirsin. Meraklıysan ~ tuşuna bas ya da Terminal düğmesine tıkla."
+      }
+    ]
+  },
+  "terminal": {
+    "etiket": "Terminal",
+    "komutEtiketi": "Komut",
+    "istem": "burak@bes-pcb:~$",
+    "baslik": "BES-PCB terminal · rev 1.0",
+    "ipucu": "‘help’ yaz ve Enter’a bas.",
+    "yardim": "komutlar:\n  hakkimda              kısa tanıtım\n  projeler | stajlar | yetkinlikler | belgeler   listeler\n  ac <bolum> [no]       kamerayla oraya git (ör. ac projeler 3)\n  demo kol | demo yildiz   canlı demolar\n  muhendis              mühendis modunu aç/kapat\n  kus | sema            kuş bakışı / şema görünümü\n  iletisim              e-posta ve bağlantılar\n  clear | exit",
+    "yardimKisa": "komutlar:\n hakkimda · iletisim\n projeler · stajlar\n yetkinlikler · belgeler\n ac projeler 3  (detaya git)\n demo kol · demo yildiz\n muhendis · kus · sema\n clear · exit",
+    "bulunamadi": "komut bulunamadı: {k} · ‘help’ yaz",
+    "bolumYok": "bölüm yok. dene: ac projeler",
+    "demoKullanim": "kullanım: demo kol | demo yildiz",
+    "yeniSekme": "yeni sekmede açılıyor…",
+    "sudo": "burak bu olayı raporlayacak. (yetkin yok)",
+    "muhendisAcik": "mühendis modu açık",
+    "muhendisKapali": "mühendis modu kapalı",
+    "detay": "→ ac {bolum} <no> ile detaya git",
+    "iletisim": "e-posta   {eposta}\ngithub    {github}\nlinkedin  {linkedin}"
+  },
+  "muhendis": {
+    "baslik": "MÜHENDİS MODU",
+    "durum": "kol durumu",
+    "omuz": "θ1 omuz",
+    "dirsek": "θ2 dirsek",
+    "mast": "mast uzama",
+    "araba": "araba x",
+    "erisim": "erişim",
+    "evet": "evet",
+    "sinir": "sınır",
+    "kamera": "kamera",
+    "konum": "konum s",
+    "sinyal": "sinyal",
+    "fps": "FPS",
+    "cizim": "çizim çağrı",
+    "ucgen": "üçgen",
+    "modlar": {
+      "ana": "ana hat",
+      "sapak": "sapak",
+      "kus": "kuş bakışı"
+    }
+  },
+  "demo": {
+    "etiket": "Robot kol deneme alanı",
+    "baslik": "Robot Kol · deneme alanı",
+    "uc": "Uç",
+    "tutucu": "Tutucu",
+    "kalem": "Kalem",
+    "dirsek": "Dirsek",
+    "dirsekYukari": "Dirsek yukarı",
+    "dirsekAsagi": "Dirsek aşağı",
+    "temizle": "Temizle",
+    "kapat": "Kapat",
+    "not": "Fareyle ya da parmağınla bir hedef göster, kol ters kinematikle oraya uzanır. Tutucu ucunda kutuları tutup taşı, kalem ucunda basılı tutarak çiz. Bitirme projemdeki uç değiştirebilen kolun basit bir ikizi.",
+    "omuz": "θ1 omuz",
+    "dirsekAci": "θ2 dirsek",
+    "mesafe": "mesafe",
+    "erisim": "erişim",
+    "evet": "evet",
+    "sinirDisi": "sınır dışı",
+    "ucAdi": "uç"
+  },
+  "cv": {
+    "baslik": "Özgeçmiş",
+    "basliklar": {
+      "profil": "Profil",
+      "egitim": "Eğitim",
+      "deneyim": "Deneyim",
+      "proje": "Projeler",
+      "yet": "Yetkinlikler",
+      "belge": "Sertifikalar ve etkinlikler"
     },
-    "sertifika": {
-      "bir": "sertifika",
-      "cok": "sertifika"
+    "profil": "Sivas Cumhuriyet Üniversitesi Bilgisayar Mühendisliği 4. sınıf öğrencisiyim. STM32 ve ESP32 ile gömülü sistemler geliştiriyor, bunları yapay zekâ, mobil ve bulut tarafıyla uçtan uca birleştiren projeler yapıyorum.",
+    "egitim": {
+      "okul": "Sivas Cumhuriyet Üniversitesi",
+      "durum": "4. sınıf · devam ediyor",
+      "bolum": "Bilgisayar Mühendisliği lisans"
     },
-    "cvDil": {
-      "bir": "dilde CV",
-      "cok": "dilde CV"
-    },
-    "yakinda": "Yakında",
-    "pdf": "PDF",
-    "diller": {
-      "tr": "Türkçe",
-      "en": "İngilizce"
-    },
-    "belgeTuru": {
-      "sertifika": "Sertifika",
-      "katilim": "Katılım belgesi"
-    },
-    "dogrulanabilir": "Doğrulanabilir",
-    "dogrulamaNo": "Yeterlilik no",
-    "dogrula": "Doğrula"
+    "yer": "Hatay · Sivas",
+    "alt": "Canlı demolar ve güncel sürüm için portfolyo siteme bakabilirsiniz."
   }
 }

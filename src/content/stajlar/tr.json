@@ -6,19 +6,18 @@
       "kisaAd": "Kapsam",
       "ad": "Kapsam Elektromekanik",
       "sehir": "Sivas",
-      "tanim": "uzun dönem staj",
       "baslangic": "2026-09",
+      "aciklama": "Uzun dönem staj: gömülü sistemler ve mobil.",
       "etiketler": ["Gömülü sistemler", "Mobil"]
     },
     {
       "id": "dogaka",
       "kisaAd": "DOĞAKA",
       "ad": "DOĞAKA",
-      "sehir": "Antakya",
-      "tanim": "Doğu Akdeniz Kalkınma Ajansı",
+      "sehir": "Hatay",
       "baslangic": "2026-08",
       "bitis": "2026-09",
-      "aciklama": "İnsan kaynakları birimi için gerçekten kullanılacak bir personel veritabanı web uygulaması geliştirdim.",
+      "aciklama": "İK için personel veritabanı web uygulaması.",
       "etiketler": ["Web", "Veritabanı"]
     },
     {
@@ -26,11 +25,10 @@
       "kisaAd": "Demircan",
       "ad": "Demircan İnşaat Elektrik",
       "sehir": "Antakya",
-      "tanim": "elektrik taahhüt",
       "baslangic": "2026-07",
       "bitis": "2026-08",
-      "aciklama": "Trafo ve kısa devre hesaplarını otomatikleştiren bir Python aracı geliştirdim.",
-      "etiketler": ["Python", "Elektrik hesapları"]
+      "aciklama": "Trafo ve kısa devre hesaplarını otomatikleştiren Python aracı.",
+      "etiketler": ["Python"]
     }
   ]
 }

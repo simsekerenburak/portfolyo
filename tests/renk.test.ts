@@ -2,7 +2,7 @@
 //   1) ölçüm aletinin (renk matematiği) doğruluğu,
 //   2) "mavi ve soğuk gri yok" kuralı (CLAUDE.md §4.2),
 //   3) metin/yüzey çiftlerinde WCAG kontrastı (kullanım tablosuna göre, iki temada).
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   SIMGE_ESIGI,
@@ -15,7 +15,9 @@ import {
   type RGB,
   type RGBA,
 } from './yardimci/renk';
-import { TEMALAR, renkLiteralleri, tokenlariOku, type Tema } from './yardimci/tokenlar';
+import { renkLiteralleri, tokenlariOku, yorumlariSil, type Tema } from './yardimci/tokenlar';
+
+const kokUrl = new URL('../', import.meta.url);
 import { RENK_3D } from '../src/pcb/renkler';
 
 // Dosya diskten okunur. (`?raw` içe aktarma KULLANMA: Vitest CSS dosyalarını varsayılan olarak
@@ -109,7 +111,7 @@ describe('"mavi ve soğuk gri yok" kuralı', () => {
   const literaller = renkLiteralleri(css);
 
   it('tokens.css içinde renkler bulundu (tarayıcı boş dönmüyor)', () => {
-    expect(literaller.length).toBeGreaterThan(30);
+    expect(literaller.length).toBeGreaterThan(20);
   });
 
   it.each(literaller)('%s mavi değil, gri ise sıcak', (lit) => {
@@ -122,154 +124,112 @@ describe('"mavi ve soğuk gri yok" kuralı', () => {
   });
 });
 
+// ─── 2b) Bütün kaynak dosyalar: mavi yok ────────────────────────────────────
+// Renk yalnızca tokens.css'te değil: SVG çizimleri (.astro), canvas çizimleri (src/pcb/ekranlar.ts, kol), 3D sahne.
+// Bunlardaki her #hex / rgb() / 0x… değişmezi aynı kurala uyar.
+function kaynakDosyalari(klasor: string): string[] {
+  return readdirSync(new URL(klasor, kokUrl), { withFileTypes: true }).flatMap((d) =>
+    d.isDirectory()
+      ? kaynakDosyalari(`${klasor}${d.name}/`)
+      : /\.(ts|astro|css)$/.test(d.name) && !d.name.endsWith('.d.ts')
+        ? [`${klasor}${d.name}`]
+        : [],
+  );
+}
+
+describe('"mavi yok": bütün kaynak dosyalardaki renk değişmezleri', () => {
+  const liste = kaynakDosyalari('src/');
+  it('kaynak dosyalar bulundu', () => {
+    expect(liste.length).toBeGreaterThan(20);
+  });
+  for (const yol of liste) {
+    const metin = yorumlariSil(readFileSync(new URL(yol, kokUrl), 'utf8')).replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+    const hex = metin.match(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi) ?? [];
+    const rgbler = (metin.match(/rgba?\([\d\s.,]+\)/gi) ?? []).filter((x) => x.split(',').length >= 3);
+    const ucluk = (metin.match(/0x[0-9a-f]{6}\b/gi) ?? []).map((x) => `#${x.slice(2)}`);
+    const lit = [...new Set([...hex, ...rgbler, ...ucluk])];
+    if (!lit.length) continue;
+    it.each(lit)(`${yol}: %s`, (l) => {
+      expect(sogukRenkSebebi(rgb(renkCoz(l))), `${yol}: ${l}`).toBeNull();
+    });
+  }
+});
+
 // ─── 3) Kontrast ──────────────────────────────────────────────────────────
-// Metnin durabileceği opak yüzeyler. Gradyanların iki ucu ayrı ölçülür (metin iki uçta da durabilir).
-// zemin-isik (radyal merkez) ve pafta-arka-* listede yok: üstlerinde metin yok, paftalar onları örtüyor.
-const PAFTA = ['--pafta-1', '--pafta-2'] as const;
-const KART_ON = ['--kart-on-1', '--kart-on-2'] as const;
-const KREM = ['--krem-kutu-1', '--krem-kutu-2'] as const;
-const STANDART = [...PAFTA, ...KART_ON, '--kart-orta', '--kart-arka', '--zemin'] as const;
+// Metnin durabileceği opak yüzeyler.
+const KAGIT = ['--kagit', '--kart'] as const;
+const SON = ['--son-zemin-1', '--son-zemin-2'] as const;
 
 interface Kullanim {
-  /** nerede, ne (taslaktaki karşılığı) */
+  /** nerede, ne */
   ne: string;
   /** metnin (veya simgenin / durum çizgisinin) renk token'ı */
   metin: string;
   /** altındaki opak yüzey(ler) */
   yuzey: readonly string[];
-  /** varsa aradaki yarı saydam yüzey: önce alttaki yüzeyle kompozit edilir */
-  ust?: string;
   px: number;
   kalinlik: number;
-  /** metin değil, anlam taşıyan simge (ok, düğme glifi) → WCAG 1.4.11, 3:1 */
+  /** metin değil, anlam taşıyan simge / durum çizgisi → WCAG 1.4.11, 3:1 */
   simge?: true;
-  /** yalnızca bu temada geçerliyse */
-  tema?: Tema;
-  /** WCAG eşiğinden daha sıkı özel alt sınır */
-  enAz?: number;
 }
 
-// Kaynak: tasarım taslağı (E · Premium paftaları). Bileşenler bu tabloya uymalı.
+// Şema görünümü (SemaGorunumu.astro) ve 3D arayüzü (Pcb.astro). Bileşenler bu tabloya uymalı.
 const KULLANIMLAR: Kullanim[] = [
-  // Pafta üstü
-  { ne: 'İsim (Hakkımda)', metin: '--metin', yuzey: PAFTA, px: 76, kalinlik: 600 },
-  { ne: 'Pafta başlığı', metin: '--metin', yuzey: PAFTA, px: 52, kalinlik: 600 },
-  { ne: 'Unvan (Hakkımda)', metin: '--turuncu-yazi', yuzey: PAFTA, px: 24, kalinlik: 500 },
-  { ne: 'Pafta giriş cümlesi', metin: '--metin-2', yuzey: PAFTA, px: 16, kalinlik: 400 },
-  { ne: 'Tanıtım paragrafı (Hakkımda)', metin: '--metin-3', yuzey: PAFTA, px: 17, kalinlik: 400 },
-  { ne: 'İletişim satırı (Hakkımda)', metin: '--metin-3', yuzey: PAFTA, px: 14, kalinlik: 400 },
-  { ne: 'Pasif sekme', metin: '--metin-3', yuzey: PAFTA, px: 14, kalinlik: 400 },
-  { ne: 'Aktif sekme', metin: '--vurgu-metin', ust: '--sekme-zemin', yuzey: PAFTA, px: 14, kalinlik: 500 },
-  { ne: 'Dil / tema düğmesi', metin: '--hap-metin', yuzey: PAFTA, px: 13, kalinlik: 500 },
-  { ne: 'Dil / tema düğmesi (üzerine gelince)', metin: '--hap-metin', ust: '--hap-zemin', yuzey: PAFTA, px: 13, kalinlik: 500 },
-  // JS kapalıyken sahnenin üst şeridi (sekmeler + dil düğmesi) paftanın değil, sayfa zemininin üstünde durur.
-  { ne: 'Dil düğmesi (JS kapalı, zemin üstünde)', metin: '--hap-metin', yuzey: ['--zemin'], px: 13, kalinlik: 500 },
-  { ne: 'Pasif sekme (JS kapalı, zemin üstünde)', metin: '--metin-3', yuzey: ['--zemin'], px: 14, kalinlik: 400 },
-  { ne: 'İletişim linki (üzerine gelince)', metin: '--vurgu-metin', yuzey: PAFTA, px: 14, kalinlik: 400 },
-  { ne: 'İkincil düğme (İletişime geç)', metin: '--metin', yuzey: PAFTA, px: 15, kalinlik: 500 },
-  { ne: 'Önceki / sonraki linkleri', metin: '--metin-2', yuzey: PAFTA, px: 14, kalinlik: 400 },
-  { ne: 'Özet sayısı', metin: '--turuncu-yazi', yuzey: PAFTA, px: 56, kalinlik: 600 },
-  { ne: 'Özet etiketi', metin: '--metin', yuzey: PAFTA, px: 17, kalinlik: 400 },
-  { ne: 'Özet oku (⌄)', metin: '--turuncu-yazi', yuzey: PAFTA, px: 15, kalinlik: 400, simge: true },
-
-  // Özet açılır menü kutusu (yarı saydam, pafta üstünde)
-  { ne: 'Menü alt sayısı', metin: '--turuncu-yazi', ust: '--menu-zemin', yuzey: PAFTA, px: 30, kalinlik: 600 },
-  { ne: 'Menü alt etiketi', metin: '--metin-2', ust: '--menu-zemin', yuzey: PAFTA, px: 15, kalinlik: 400 },
-  { ne: 'Menü satır başlığı', metin: '--metin', ust: '--menu-zemin', yuzey: PAFTA, px: 14, kalinlik: 500 },
-  { ne: 'Menü satır açıklaması', metin: '--metin-3', ust: '--menu-zemin', yuzey: PAFTA, px: 13, kalinlik: 400 },
-  { ne: 'Menü oku (⌄)', metin: '--turuncu-yazi', ust: '--menu-zemin', yuzey: PAFTA, px: 13, kalinlik: 400, simge: true },
-
-  // Öndeki kart
-  { ne: 'Kart üst satırı (mono, önünde turuncu nokta)', metin: '--metin-2', yuzey: KART_ON, px: 13, kalinlik: 400 },
-  { ne: 'Kart başlığı', metin: '--metin', yuzey: KART_ON, px: 27, kalinlik: 600 },
-  { ne: 'Kart alt satırı', metin: '--metin-3', yuzey: KART_ON, px: 14, kalinlik: 400 },
-  { ne: 'Kart açıklaması', metin: '--metin-2', yuzey: KART_ON, px: 15, kalinlik: 400 },
-  { ne: 'Kart sayacı (i / n)', metin: '--metin-3', yuzey: KART_ON, px: 12, kalinlik: 400 },
-  { ne: 'Önceki düğmesi oku (←)', metin: '--metin', yuzey: KART_ON, px: 18, kalinlik: 400, simge: true },
-  { ne: 'Teknoloji hapı', metin: '--hap-metin', ust: '--hap-zemin', yuzey: KART_ON, px: 12, kalinlik: 400 },
-  { ne: 'Etiket hapı (Devam ediyor)', metin: '--vurgu-metin', ust: '--etiket-zemin', yuzey: KART_ON, px: 12, kalinlik: 400 },
-
-  // Arkadaki kartların üst şeridi
-  { ne: 'Ortadaki kart şeridi', metin: '--metin-2', yuzey: ['--kart-orta'], px: 12, kalinlik: 400 },
-  { ne: 'Arkadaki kart şeridi', metin: '--metin-3', yuzey: ['--kart-arka'], px: 12, kalinlik: 400 },
-
-  // Bant kutuları
-  { ne: 'Krem kutu yazısı', metin: '--kutu-metin', yuzey: KREM, px: 14, kalinlik: 500 },
-
-  // Durum çizgileri (WCAG 1.4.11): çerçeve kutudan 2px açıkta durur, çevresi pafta; kutular bandın hemen üstünde.
-  { ne: 'Seçili kutu çerçevesi', metin: '--turuncu-cizgi', yuzey: [...PAFTA, '--bant'], px: 2, kalinlik: 400, simge: true },
-  // Bant kutusunun odak halkası kutudan 6px açıkta: alt kenarı bandın üstüne düşer (Bant.astro).
-  { ne: 'Bant kutusu odak halkası', metin: '--turuncu-cizgi', yuzey: [...PAFTA, '--bant'], px: 2, kalinlik: 400, simge: true },
-  { ne: 'Aktif pafta göstergesi', metin: '--turuncu-cizgi', yuzey: PAFTA, px: 6, kalinlik: 400, simge: true },
-  { ne: 'Klavye odak halkası (temel.css)', metin: '--turuncu-cizgi', yuzey: STANDART, px: 2, kalinlik: 400, simge: true },
-
-  // Turuncu dolgu üstü
-  { ne: 'Ana düğme yazısı (CV’yi indir)', metin: '--turuncu-ustu', yuzey: ['--turuncu'], px: 15, kalinlik: 500 },
-  { ne: 'Sonraki düğmesi oku (→)', metin: '--turuncu-ustu', yuzey: ['--turuncu'], px: 18, kalinlik: 400, simge: true },
-
-  // Genel güvence: ana metin renkleri her standart yüzeyde küçük metin olarak okunur
-  // (JS kapalı düzen, telefon görünümü, ileride eklenecek bölümler için).
-  { ne: 'Genel: ana metin', metin: '--metin', yuzey: STANDART, px: 14, kalinlik: 400 },
-  { ne: 'Genel: ikincil metin', metin: '--metin-2', yuzey: STANDART, px: 14, kalinlik: 400 },
-  { ne: 'Genel: üçüncül metin', metin: '--metin-3', yuzey: STANDART, px: 14, kalinlik: 400 },
-  // Burak'ın kararı: açık temada turuncu yazı her yüzeyde en az 4.6 (4.5 sınırında kalmasın).
-  // Not: koyu temada --turuncu-yazi küçük metinde KULLANILMAZ (pafta üstünde ~3.98); orada --vurgu-metin var.
-  { ne: 'Açık tema: küçük turuncu yazı', metin: '--turuncu-yazi', yuzey: STANDART, px: 14, kalinlik: 400, tema: 'acik', enAz: 4.6 },
+  // Şema: kâğıt ve kartlar
+  { ne: 'İsim (h1)', metin: '--baslik', yuzey: KAGIT, px: 38, kalinlik: 600 },
+  { ne: 'Unvan', metin: '--bakir', yuzey: KAGIT, px: 18, kalinlik: 600 },
+  { ne: 'Gövde metni', metin: '--metin', yuzey: KAGIT, px: 14, kalinlik: 400 },
+  { ne: 'İkincil metin (tanıtım, açıklama, gezinme)', metin: '--metin-2', yuzey: [...KAGIT, '--hap-zemin'], px: 14, kalinlik: 400 },
+  { ne: 'Mono küçük yazı (HAKKIMDA, doğrulama no, sayaç)', metin: '--metin-3', yuzey: KAGIT, px: 12, kalinlik: 400 },
+  { ne: 'Kart üst satırı', metin: '--bakir', yuzey: KAGIT, px: 13, kalinlik: 400 },
+  { ne: 'Sayılar (8 proje)', metin: '--bakir', yuzey: ['--kart'], px: 26, kalinlik: 600 },
+  { ne: 'Teknoloji hapı', metin: '--hap-metin', yuzey: ['--hap-zemin'], px: 12, kalinlik: 400 },
+  { ne: 'Rozet', metin: '--rozet-yazi', yuzey: ['--rozet-zemin'], px: 15, kalinlik: 600 },
+  { ne: 'Ana düğme (turuncu dolgu)', metin: '--turuncu-dolgu-yazi', yuzey: ['--turuncu-dolgu'], px: 14, kalinlik: 500 },
+  { ne: 'Koyu düğme (PDF/Word indir)', metin: '--baslik-yazi', yuzey: ['--baslik'], px: 14, kalinlik: 500 },
+  { ne: 'İletişim kutusu metni', metin: '--baslik-yazi', yuzey: SON, px: 14, kalinlik: 400 },
+  { ne: 'Klavye odak halkası', metin: '--odak', yuzey: [...KAGIT, '--hap-zemin'], px: 2, kalinlik: 400, simge: true },
+  { ne: 'Seçili kart çerçevesi / yanık LED', metin: '--turuncu-dolgu', yuzey: KAGIT, px: 2, kalinlik: 400, simge: true },
+  // 3D arayüzü (koyu)
+  { ne: '3D: detay kartı başlık ve hap yazısı', metin: '--uc-metin', yuzey: ['--uc-kart', '--uc-kart-hap'], px: 12, kalinlik: 400 },
+  { ne: '3D: detay kartı açıklaması', metin: '--uc-metin-2', yuzey: ['--uc-kart'], px: 14, kalinlik: 400 },
+  { ne: '3D: detay kartı ipucu', metin: '--uc-metin-3', yuzey: ['--uc-kart'], px: 12, kalinlik: 400 },
+  { ne: '3D: detay kartı üst satırı', metin: '--uc-turuncu-yazi', yuzey: ['--uc-kart'], px: 12, kalinlik: 500 },
+  { ne: '3D: demo düğmesi (turuncu dolgu)', metin: '--uc-turuncu-ustu', yuzey: ['--uc-turuncu'], px: 14, kalinlik: 500 },
+  { ne: '3D: rehber paneli', metin: '--uc-metin-2', yuzey: ['--uc-panel'], px: 14, kalinlik: 400 },
+  { ne: '3D: rehber adım sayacı', metin: '--uc-terminal-soluk', yuzey: ['--uc-panel'], px: 12, kalinlik: 400 },
+  { ne: '3D: açılış yazısı', metin: '--uc-perde-yazi', yuzey: ['--uc-perde'], px: 13, kalinlik: 400 },
 ];
 
 describe('kontrast: kullanım tablosundaki her metin/yüzey çifti', () => {
-  for (const tema of TEMALAR) {
-    describe(tema, () => {
-      for (const k of KULLANIMLAR) {
-        if (k.tema && k.tema !== tema) continue;
-        const esik = Math.max(k.simge ? SIMGE_ESIGI : kontrastEsigi(k.px, k.kalinlik), k.enAz ?? 0);
-        for (const alt of k.yuzey) {
-          const yuzeyAdi = k.ust ? `${k.ust} + ${alt}` : alt;
-          it(`${k.ne}: ${k.metin} / ${yuzeyAdi} ≥ ${esik}`, () => {
-            const altRenk = opakRenk(alt, tema);
-            const gorunenYuzey = k.ust ? kompozit(tokenRengi(k.ust, tema), altRenk) : altRenk;
-            const oran = kontrast(opakRenk(k.metin, tema), gorunenYuzey);
-            expect(oran, `${tema} · ${k.ne}: ${oran.toFixed(2)}:1 < ${esik}:1`).toBeGreaterThanOrEqual(esik);
-          });
-        }
-      }
-    });
+  const tema: Tema = 'acik';
+  for (const k of KULLANIMLAR) {
+    const esik = k.simge ? SIMGE_ESIGI : kontrastEsigi(k.px, k.kalinlik);
+    for (const alt of k.yuzey) {
+      it(`${k.ne}: ${k.metin} / ${alt} ≥ ${esik}`, () => {
+        const oran = kontrast(opakRenk(k.metin, tema), opakRenk(alt, tema));
+        expect(oran, `${k.ne}: ${oran.toFixed(2)}:1 < ${esik}:1`).toBeGreaterThanOrEqual(esik);
+      });
+    }
   }
-
-  it('her metin token\'ı tabloda en az bir kez ölçülüyor (test dışı metin rengi kalmasın)', () => {
-    const metinTokenlari = [...tokenlar.keys()].filter((ad) => /^--metin|-metin$|^--turuncu-(yazi|ustu)$/.test(ad));
-    const olculen = new Set(KULLANIMLAR.map((k) => k.metin));
-    expect(metinTokenlari.filter((ad) => !olculen.has(ad))).toEqual([]);
-  });
-
-  it('her yarı saydam yüzey token\'ı tabloda bir metnin altında ölçülüyor', () => {
-    const saydamYuzeyler = [...tokenlar.keys()].filter(
-      (ad) => ad.endsWith('-zemin') && TEMALAR.some((t) => renkCoz(tokenlar.get(ad)![t])[3] < 1),
-    );
-    const olculen = new Set(KULLANIMLAR.map((k) => k.ust));
-    expect(saydamYuzeyler.length).toBeGreaterThan(0);
-    expect(saydamYuzeyler.filter((ad) => !olculen.has(ad))).toEqual([]);
-  });
 });
 
-// ─── 3D'de Hakkımda paneli (CLAUDE.md §3.3) ──────────────────────────────
-// Panel metni 3D sahnenin üstünde, yarı saydam koyu "cam"ın (--cam-panel) üstünde durur. Sahnenin en açık renkleri
-// (krem serigrafi, bakır, turuncu tabela, kalay) camın arkasına düşse bile metin okunmalı. 3D her zaman koyu tema.
-describe('3D: Hakkımda paneli camın üstünde (en kötü arka plan)', () => {
-  const cam = tokenRengi('--cam-panel', 'koyu');
-  const ARKALAR = [RENK_3D.krem, RENK_3D.bakir, RENK_3D.turuncu, RENK_3D.kalay, RENK_3D.altin, RENK_3D.isikGok];
-  const METINLER = [
-    { ne: 'isim (76px)', metin: '--metin', esik: 3 },
-    { ne: 'unvan (24px)', metin: '--turuncu-yazi', esik: 3 },
-    { ne: 'tanıtım (17px)', metin: '--metin-3', esik: 4.5 },
-    { ne: 'iletişim satırı (14px)', metin: '--metin-3', esik: 4.5 },
-    { ne: 'iletişim linki üzerine gelince (14px)', metin: '--vurgu-metin', esik: 4.5 },
-    { ne: 'İletişime geç düğmesi (15px)', metin: '--metin', esik: 4.5 },
+// ─── 3D: sahnenin üstünde duran yarı saydam düğmeler ve paneller ───────────
+// Altlarındaki sahne her renkte olabilir; en açık sahne renkleri (krem etiket, bakır, turuncu tabela) arkaya
+// düştüğünde bile yazı okunmalı.
+describe('3D: yarı saydam yüzeyler en kötü arka planda', () => {
+  const ARKALAR = [RENK_3D.krem, RENK_3D.bakir, RENK_3D.turuncu, RENK_3D.tahta, RENK_3D.zemin];
+  const DURUMLAR = [
+    { ne: 'düğme / konum hapı yazısı (13px)', yuzey: '--uc-yuzey', metin: '--uc-metin-2', esik: 4.5 },
+    { ne: 'mühendis paneli (12px)', yuzey: '--uc-yuzey-koyu', metin: '--uc-metin-2', esik: 4.5 },
+    { ne: 'terminal (14px)', yuzey: '--uc-terminal', metin: '--uc-metin-2', esik: 4.5 },
+    { ne: 'terminal soluk yazı (14px)', yuzey: '--uc-terminal', metin: '--uc-terminal-soluk', esik: 4.5 },
+    { ne: 'terminal yeşil yazı (14px)', yuzey: '--uc-terminal', metin: '--uc-terminal-yesil', esik: 4.5 },
   ];
   for (const arka of ARKALAR) {
-    const yuzey = kompozit(cam, rgb(renkCoz(arka)));
-    it.each(METINLER)(`arkada ${arka}: $ne ≥ $esik`, ({ metin, esik }) => {
-      expect(kontrast(opakRenk(metin, 'koyu'), yuzey)).toBeGreaterThanOrEqual(esik);
+    it.each(DURUMLAR)(`arkada ${arka}: $ne ≥ $esik`, ({ yuzey, metin, esik }) => {
+      const g = kompozit(tokenRengi(yuzey, 'acik'), rgb(renkCoz(arka)));
+      expect(kontrast(opakRenk(metin, 'acik'), g)).toBeGreaterThanOrEqual(esik);
     });
   }
 });

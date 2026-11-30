@@ -25,11 +25,14 @@ export const TASLAK_HATA = false;
 /**
  * JS bütçesi (CLAUDE.md §2.2), gzip'li bayt. Hedef aşılırsa UYARI, sınır aşılırsa HATA (yayın durur).
  *   yedek:   bir sayfanın hemen indirdiği JS (satır içi betikler + <script src> + statik import zinciri)
- *   ucBoyut: yalnızca dinamik import() ile inen JS (Three.js + sahne kodu)
+ *   ucBoyut: 3D parçası: giriş betiğinin import() ile indirdiği sahne (kur.*.js) ve ondan ulaşılan her şey
+ *   istege:  isteğe bağlı parçalar (M3: CV üreticileri pdfmake + docx; yalnızca "PDF/Word indir"e basılınca iner).
+ *            İlk yüke girmez; yalnızca kazara devleşmesin diye üst sınırı var.
  */
 export const BUTCE = {
   yedek: { hedef: 15 * 1024, sinir: 25 * 1024 },
   ucBoyut: { hedef: 170 * 1024, sinir: 200 * 1024 },
+  istege: { sinir: 1500 * 1024 },
 };
 
 /** 3D katmanının JSON adasının kimliği (src/pcb/veri.ts → PCB_VERI_KIMLIGI ile aynı). */
@@ -112,6 +115,16 @@ export function statikIthalatlar(kod) {
   return sonuc;
 }
 
+/**
+ * JS kodundaki DİNAMİK import("…") hedefleri (yalnızca sabit dizeler). Rolldown şablon tırnağıyla yazar:
+ * import(`./kur.Bn5r7xrS.js`); üç tırnak türü de kabul edilir.
+ * @param {string} kod
+ * @returns {string[]}
+ */
+export function dinamikIthalatlar(kod) {
+  return [...kod.matchAll(/\bimport\(\s*["'`]([^"'`$]+)["'`]\s*\)/g)].map((m) => String(m[1]));
+}
+
 /** Çalıştırılan betik mi (JSON adası, şablon vb. değil)? @param {Record<string, string>} nit */
 const calisanBetik = (nit) => {
   const tur = (nit.type ?? '').toLowerCase();
@@ -131,7 +144,7 @@ const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
  * Her parça ayrı gzip'lenir (ayrı ayrı iner).
  * @param {Dist} dosyalar
  * @param {string} [site]
- * @returns {{ sayfalar: Array<{ yol: string, gz: number }>, dinamik: { dosyalar: string[], gz: number } }}
+ * @returns {{ sayfalar: Array<{ yol: string, gz: number }>, dinamik: { dosyalar: string[], gz: number }, ucBoyut: { dosyalar: string[], gz: number }, istege: { dosyalar: string[], gz: number } }}
  */
 export function jsButcesi(dosyalar, site) {
   /** @type {Set<string>} */
@@ -178,9 +191,52 @@ export function jsButcesi(dosyalar, site) {
     sayfalar.push({ yol, gz });
   }
   const dinamikDosyalar = [...dosyalar.keys()].filter((y) => y.endsWith('.js') && !hemenTum.has(y)).sort();
+  const topla = (/** @type {string[]} */ liste) => liste.reduce((t, y) => t + gzBoyutu(dosyalar.get(y) ?? ''), 0);
+
+  // Dinamik kökler: hemen inen dosyaların import("…") hedefleri. Her kökten ulaşılan (statik + dinamik) dosyalar o
+  // kökün parçasıdır. Kökün adı kur.* ise (src/pcb/sahne3d/kur.ts) 3D parçası, değilse isteğe bağlı (CV).
+  /** @param {string} kok */
+  const kapanis = (kok) => {
+    const gorulen = new Set([kok]);
+    const kuyruk = [kok];
+    while (kuyruk.length > 0) {
+      const d = /** @type {string} */ (kuyruk.shift());
+      const kod = dosyalar.get(d) ?? '';
+      for (const i of [...statikIthalatlar(kod), ...dinamikIthalatlar(kod)]) {
+        const c = adresCoz(i, sunumAdresi(d), site);
+        if (c.tur !== 'ic') continue;
+        const h = hedefBul(c.yol, dosyalar);
+        if ('dosya' in h && h.dosya.endsWith('.js') && !hemenTum.has(h.dosya) && !gorulen.has(h.dosya)) {
+          gorulen.add(h.dosya);
+          kuyruk.push(h.dosya);
+        }
+      }
+    }
+    return gorulen;
+  };
+  /** @type {Set<string>} */
+  const ucBoyut = new Set();
+  /** @type {Set<string>} */
+  const istege = new Set();
+  for (const h of hemenTum) {
+    for (const i of dinamikIthalatlar(dosyalar.get(h) ?? '')) {
+      const c = adresCoz(i, sunumAdresi(h), site);
+      if (c.tur !== 'ic') continue;
+      const hb = hedefBul(c.yol, dosyalar);
+      if (!('dosya' in hb) || !hb.dosya.endsWith('.js') || hemenTum.has(hb.dosya)) continue;
+      const hedefKume = /(^|\/)kur[.-][^/]*\.js$/.test(hb.dosya) ? ucBoyut : istege;
+      for (const d of kapanis(hb.dosya)) hedefKume.add(d);
+    }
+  }
+  // Hiçbir kökten ulaşılamayan dinamik dosya (beklenmez) 3D parçasına sayılır: bütçe sessizce şişmesin
+  for (const d of dinamikDosyalar) if (!ucBoyut.has(d) && !istege.has(d)) ucBoyut.add(d);
+  const ucListe = [...ucBoyut].sort();
+  const istegeListe = [...istege].filter((d) => !ucBoyut.has(d)).sort();
   return {
     sayfalar,
-    dinamik: { dosyalar: dinamikDosyalar, gz: dinamikDosyalar.reduce((t, y) => t + gzBoyutu(dosyalar.get(y) ?? ''), 0) },
+    dinamik: { dosyalar: dinamikDosyalar, gz: topla(dinamikDosyalar) },
+    ucBoyut: { dosyalar: ucListe, gz: topla(ucListe) },
+    istege: { dosyalar: istegeListe, gz: topla(istegeListe) },
   };
 }
 
@@ -433,11 +489,13 @@ export function kontrolEt(dosyalar, { site, taslakHata = TASLAK_HATA } = {}) {
     if (gz > BUTCE.yedek.sinir) hata(`${yol}: hemen inen JS ${kb(gz)} gz > sınır ${kb(BUTCE.yedek.sinir)} (§2.2)`);
     else if (gz > BUTCE.yedek.hedef) sonuc.uyarilar.push(`${yol}: hemen inen JS ${kb(gz)} gz > hedef ${kb(BUTCE.yedek.hedef)}`);
   }
-  const d3 = butce.dinamik.gz;
+  const d3 = butce.ucBoyut.gz;
   if (d3 > BUTCE.ucBoyut.sinir) hata(`3D parçası (dinamik JS) ${kb(d3)} gz > sınır ${kb(BUTCE.ucBoyut.sinir)} (§2.2)`);
   else if (d3 > BUTCE.ucBoyut.hedef) sonuc.uyarilar.push(`3D parçası (dinamik JS) ${kb(d3)} gz > hedef ${kb(BUTCE.ucBoyut.hedef)}`);
+  if (butce.istege.gz > BUTCE.istege.sinir) hata(`isteğe bağlı parçalar (CV) ${kb(butce.istege.gz)} gz > sınır ${kb(BUTCE.istege.sinir)}`);
 
-  // 5) JSON adası: 3D katmanı kart metnini yedek sayfadaki <article>'dan alır; her kimliğin karşılığı olmalı
+  // 5) JSON adası: 3D'deki her bölümün ve öğenin şema görünümünde (yedek sayfa) bir karşılığı olmalı:
+  //    bölüm → id'li öğe, öğe → <article id="<kimlik>"> (derin link iki görünümde de aynı yeri açar)
   for (const [yol, { etiketler }] of htmller) {
     const ada = htmlParcala(dosyalar.get(yol) ?? '').betikler.find((b) => b.nit.id === ADA_KIMLIGI);
     if (!ada) continue;
@@ -449,16 +507,17 @@ export function kontrolEt(dosyalar, { site, taslakHata = TASLAK_HATA } = {}) {
       hata(`${yol}: JSON adası (#${ADA_KIMLIGI}) okunamıyor`);
       continue;
     }
-    if (!Array.isArray(veri?.sapaklar)) {
-      hata(`${yol}: JSON adasında sapaklar listesi yok`);
+    const bolumler = veri?.site?.bolumler ?? veri?.sapaklar;
+    if (!Array.isArray(bolumler)) {
+      hata(`${yol}: JSON adasında bölüm listesi yok`);
       continue;
     }
-    const makaleler = new Set(etiketler.filter((e) => e.ad === 'article').map((e) => e.nit['aria-labelledby']));
-    for (const sapak of veri.sapaklar) {
-      if (typeof sapak?.id !== 'string' || !idler(yol).has(sapak.id)) hata(`${yol}: JSON adasındaki sapak "${String(sapak?.id)}" için sayfada bölüm (id) yok`);
+    const makaleler = new Set(etiketler.filter((e) => e.ad === 'article').map((e) => e.nit.id));
+    for (const sapak of bolumler) {
+      if (typeof sapak?.id !== 'string' || !idler(yol).has(sapak.id)) hata(`${yol}: JSON adasındaki bölüm "${String(sapak?.id)}" için sayfada bölüm (id) yok`);
       for (const oge of Array.isArray(sapak?.ogeler) ? sapak.ogeler : []) {
-        if (typeof oge?.id !== 'string' || !makaleler.has(`${oge.id}-baslik`)) {
-          hata(`${yol}: JSON adasındaki "${String(oge?.id)}" için yedek sayfada <article aria-labelledby="${String(oge?.id)}-baslik"> yok`);
+        if (typeof oge?.id !== 'string' || !makaleler.has(oge.id)) {
+          hata(`${yol}: JSON adasındaki "${String(oge?.id)}" için şema görünümünde <article id="${String(oge?.id)}"> yok`);
         }
       }
     }
@@ -500,7 +559,8 @@ if (import.meta.main) {
     console.log(`kontrol: ${sayfaSayisi} sayfa, ${dosyalar.size} dosya tarandı`);
     const butce = jsButcesi(dosyalar, ayar.site);
     for (const { yol, gz } of butce.sayfalar) console.log(`JS     ${yol}: hemen ${kb(gz)} gz (hedef ${kb(BUTCE.yedek.hedef)}, sınır ${kb(BUTCE.yedek.sinir)})`);
-    console.log(`JS     3D parçası: ${kb(butce.dinamik.gz)} gz, ${butce.dinamik.dosyalar.length} dosya (hedef ${kb(BUTCE.ucBoyut.hedef)}, sınır ${kb(BUTCE.ucBoyut.sinir)})`);
+    console.log(`JS     3D parçası: ${kb(butce.ucBoyut.gz)} gz, ${butce.ucBoyut.dosyalar.length} dosya (hedef ${kb(BUTCE.ucBoyut.hedef)}, sınır ${kb(BUTCE.ucBoyut.sinir)})`);
+    console.log(`JS     isteğe bağlı (CV, tıklanınca): ${kb(butce.istege.gz)} gz, ${butce.istege.dosyalar.length} dosya (sınır ${kb(BUTCE.istege.sinir)})`);
     for (const u of uyarilar) console.log(`UYARI  ${u}`);
     for (const h of hatalar) console.error(`HATA   ${h}`);
     if (hatalar.length > 0) {

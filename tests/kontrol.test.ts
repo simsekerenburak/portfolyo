@@ -3,7 +3,7 @@
 // değişiklikle bozulur ve TAM OLARAK bir hata beklenir. Böylece hem kuralın kırıldığı görülür hem de
 // alakasız yerlerde boşuna hata vermediği. Hiç kırılmayan bir kontrol, kontrol yokluğundan farksızdır.
 import { describe, expect, it } from 'vitest';
-import { adresCoz, hedefBul, htmlParcala, jsButcesi, kontrolEt, statikIthalatlar, sunumAdresi } from '../scripts/kontrol.mjs';
+import { adresCoz, dinamikIthalatlar, hedefBul, htmlParcala, jsButcesi, kontrolEt, statikIthalatlar, sunumAdresi } from '../scripts/kontrol.mjs';
 
 const SITE = 'https://ornek.test';
 const PRELOAD = '<link rel="preload" href="/_astro/f.woff2" as="font" type="font/woff2" crossorigin>';
@@ -178,8 +178,25 @@ describe('jsButcesi: hangi JS hemen, hangisi dinamik iner', () => {
     expect(b.sayfalar.find((s) => s.yol === 'index.html')!.gz).toBeGreaterThan(0);
   });
 
-  it('statikIthalatlar dinamik import()\'u saymaz', () => {
-    expect(statikIthalatlar('import{a}from"./a.js";import "./b.js";export*from"./c.js";const d=import("./d.js")')).toEqual(['./a.js', './b.js', './c.js']);
+  it('statikIthalatlar dinamik import()\'u saymaz; dinamikIthalatlar yalnızca onu sayar', () => {
+    const kod = 'import{a}from"./a.js";import "./b.js";export*from"./c.js";const d=import("./d.js"),e=import(`./e.js`)';
+    expect(statikIthalatlar(kod)).toEqual(['./a.js', './b.js', './c.js']);
+    expect(dinamikIthalatlar(kod)).toEqual(['./d.js', './e.js']);
+  });
+
+  it('3D parçası (kur.* kökü) ile isteğe bağlı CV parçası ayrı ölçülür', () => {
+    const d2 = dist({
+      'index.html': sayfa('tr', '<a href="/en/">EN</a><section id="stajlar"></section><script type="module" src="/_astro/giris.js"></script><script type="module" src="/_astro/sema.js"></script>'),
+      '_astro/giris.js': 'const k=()=>import("./kur.ABC.js");',
+      '_astro/sema.js': 'const c=()=>import("./indir.X.js");',
+      '_astro/kur.ABC.js': 'import{t}from"./three.js";',
+      '_astro/three.js': 'export const t=2;',
+      '_astro/indir.X.js': 'const p=()=>import("./pdfmake.js");',
+      '_astro/pdfmake.js': 'export default 1;',
+    });
+    const b2 = jsButcesi(d2, SITE);
+    expect(b2.ucBoyut.dosyalar).toEqual(['_astro/kur.ABC.js', '_astro/three.js']);
+    expect(b2.istege.dosyalar).toEqual(['_astro/indir.X.js', '_astro/pdfmake.js']);
   });
 
   it('JSON adası (type="application/json") JS sayılmaz', () => {
@@ -214,11 +231,11 @@ describe('kontrolEt: JS bütçesi', () => {
 });
 
 // ── JSON adası (CLAUDE.md §3.3) ────────────────────────────────────────────
-describe('kontrolEt: JSON adası ↔ yedek sayfadaki <article>', () => {
+describe('kontrolEt: JSON adası ↔ şema görünümündeki <article id>', () => {
   const ada = (json: string) => `<script type="application/json" id="pcb-veri">${json}</script>`;
-  const kart = '<li id="stajlar-dogaka"><article aria-labelledby="stajlar-dogaka-baslik"><h3 id="stajlar-dogaka-baslik">D</h3></article></li>';
+  const kart = '<article id="stajlar-dogaka"><h3>D</h3></article>';
   const tr = (govde: string) => dist({ 'index.html': sayfa('tr', `<a href="/en/">EN</a><section id="stajlar">${kart}</section>${govde}`) });
-  const iyi = { surum: 1, sapaklar: [{ id: 'stajlar', ad: 'Stajlar', sayi: 1, birim: 'staj', ogeler: [{ id: 'stajlar-dogaka', kisaAd: 'DOĞAKA' }] }] };
+  const iyi = { surum: 2, site: { bolumler: [{ id: 'stajlar', ad: 'Stajlar', birim: 'staj', ogeler: [{ id: 'stajlar-dogaka', kisaAd: 'DOĞAKA' }] }] } };
 
   it('her kimliğin karşılığı varsa hata yok', () => {
     expect(kontrol(tr(ada(JSON.stringify(iyi))))).toEqual({ hatalar: [], uyarilar: [] });
@@ -226,12 +243,12 @@ describe('kontrolEt: JSON adası ↔ yedek sayfadaki <article>', () => {
 
   it('karşılığı olmayan öğe', () => {
     const kotu = structuredClone(iyi);
-    kotu.sapaklar[0]!.ogeler.push({ id: 'stajlar-yok', kisaAd: 'Yok' });
+    kotu.site.bolumler[0]!.ogeler.push({ id: 'stajlar-yok', kisaAd: 'Yok' });
     tekHata(tr(ada(JSON.stringify(kotu))), '"stajlar-yok"');
   });
 
   it('karşılığı olmayan sapak', () => {
-    tekHata(tr(ada(JSON.stringify({ surum: 1, sapaklar: [{ ...iyi.sapaklar[0], id: 'belgeler', ogeler: [] }] }))), 'sapak "belgeler"');
+    tekHata(tr(ada(JSON.stringify({ surum: 2, site: { bolumler: [{ ...iyi.site.bolumler[0], id: 'belgeler', ogeler: [] }] } }))), 'bölüm "belgeler"');
   });
 
   it('okunamayan ada', () => tekHata(tr(ada('{bozuk')), 'okunamıyor'));

@@ -2,64 +2,60 @@
   "taslak": true,
   "site": {
     "baslik": "Burak Eren Şimşek · Computer Engineering Student",
-    "aciklama": "Burak Eren Şimşek: computer engineering student building embedded systems with STM32 and ESP32, and AI projects."
+    "aciklama": "Burak Eren Şimşek: computer engineering student. Embedded systems with STM32 and ESP32, and AI projects."
   },
   "dil": {
-    "ad": "English"
-  },
-  "tema": {
-    "degistir": "Change theme",
-    "acigaGec": "Switch to light theme",
-    "koyuyaGec": "Switch to dark theme"
+    "ad": "English",
+    "kisa": "EN",
+    "degistir": "Türkçe sürüm"
   },
   "hakkimda": {
+    "baslik": "About",
     "unvan": "Computer Engineering Student",
-    "tanitim": "I’m a fourth-year student at Sivas Cumhuriyet University. I build embedded systems with STM32 and ESP32 and work on projects that bring them together with AI. I’m currently an intern at Kapsam Elektromekanik.",
-    "iletisimDugmesi": "Get in touch",
-    "iletisimEtiketi": "Contact links"
+    "satirlar": [
+      "Sivas Cumhuriyet University, 4th year.",
+      "Embedded systems with STM32 and ESP32,",
+      "projects that meet artificial intelligence."
+    ],
+    "ek": "I am currently a long-term intern at Kapsam Elektromekanik.",
+    "iletisimDugmesi": "Get in touch"
   },
-  "pafta": {
-    "onceki": "Previous",
-    "sonraki": "Next"
+  "bolumler": {
+    "projeler": {
+      "ad": "Projects",
+      "birim": "projects",
+      "alt": "Embedded systems, mobile and web; each one built end to end by me or my team."
+    },
+    "stajlar": {
+      "ad": "Internships",
+      "birim": "internships",
+      "alt": "From electrical contracting sites to a public agency, and on to embedded systems."
+    },
+    "yetkinlikler": {
+      "ad": "Skills",
+      "birim": "areas",
+      "alt": "The level of each area and the work that shows it."
+    },
+    "belgeler": {
+      "ad": "Documents",
+      "birim": "documents",
+      "alt": "Certificates and resume. Those with a verification number can be verified."
+    }
   },
-  "sahne": {
-    "sekmeEtiketi": "Sections",
-    "hakkimda": "About"
+  "seviyeler": [
+    "Basic",
+    "Intermediate",
+    "Advanced"
+  ],
+  "etiketler": {
+    "seviye": "Level",
+    "kanit": "Evidence",
+    "dogrulama": "Verification"
   },
-  "pcb": {
-    "duzGorunum": "Flat view",
-    "ucGorunum": "3D view",
-    "ucYineDe": "Open 3D anyway",
-    "yukleniyor": "Loading the circuit board",
-    "ustEtiketi": "View and language",
-    "iletisim": "Contact"
-  },
-  "projeler": {
-    "baslik": "Projects",
-    "giris": "Five projects, one of them still in progress.",
-    "desteEtiketi": "Project cards",
-    "bantEtiketi": "Project boxes",
-    "ozet": {
-      "bir": "project",
-      "cok": "projects"
-    },
-    "durum": {
-      "tamamlandi": "completed",
-      "yapim-asamasinda": "in progress"
-    },
-    "etiket": {
-      "yapim-asamasinda": "In progress"
-    },
-    "tur": {
-      "takim": "team project",
-      "tek-kisilik": "solo"
-    },
-    "turKisa": {
-      "takim": "team",
-      "tek-kisilik": "solo"
-    },
-    "rol": "My role",
-    "demo": "Live demo"
+  "stajTarihi": {
+    "devamAy": "kisa",
+    "devam": "→",
+    "cvDevam": "– present"
   },
   "aylar": {
     "uzun": [
@@ -91,66 +87,169 @@
       "Dec"
     ]
   },
-  "stajlar": {
-    "baslik": "Internships",
-    "giris": "From an electrical contracting site to a public agency, and on to embedded systems.",
-    "desteEtiketi": "Internship cards",
-    "bantEtiketi": "Internship boxes",
-    "ozet": {
-      "bir": "internship",
-      "cok": "internships"
+  "sema": {
+    "ad": "Schematic view",
+    "aciklama": "One page · download CV",
+    "etiket": "Schematic view: all content on one page",
+    "gezinme": "Sections",
+    "ustHakkimda": "ABOUT",
+    "ustIletisim": "CONTACT",
+    "iletisim": "Contact",
+    "sayilar": {
+      "proje": "projects",
+      "staj": "internships",
+      "sertifika": "certificates",
+      "hackathon": "hackathon"
     },
-    "sehir": {
-      "bir": "city",
-      "cok": "cities"
-    },
-    "devamEden": "ongoing",
-    "devamEdiyor": "Ongoing"
+    "kopyala": "Copy",
+    "kopyalandi": "Copied",
+    "kopyalanamadi": "Could not copy",
+    "cvDil": "CV language",
+    "pdf": "Download PDF",
+    "word": "Download Word",
+    "hazirlaniyor": "Preparing…",
+    "indirilemedi": "Download failed",
+    "pcb": "PCB view",
+    "pcbKisa": "PCB",
+    "pcbHareket": "Open 3D anyway",
+    "sonBaslik": "Let’s work together",
+    "sonMetin": "I am open to internship and new-graduate opportunities in embedded systems and artificial intelligence.",
+    "epostaGonder": "Send an email",
+    "cipEtiketi": "Drawing of a microcontroller connected with copper traces"
   },
-  "yetkinlikler": {
-    "baslik": "Skills",
-    "giris": "Every tool, together with the project I actually used it in.",
-    "desteEtiketi": "Skill cards",
-    "bantEtiketi": "Skill boxes",
-    "ozet": {
-      "bir": "area",
-      "cok": "areas"
-    },
-    "arac": {
-      "bir": "tool",
-      "cok": "tools"
-    },
-    "egitim": "training"
+  "pcb": {
+    "baslik": "Circuit board: the portfolio of Burak Eren Şimşek",
+    "yukleniyor": "Loading the circuit board",
+    "boot": "BES-PCB rev 1.0 · powering up…",
+    "atla": "Click to skip",
+    "ustEtiketi": "Tools",
+    "rehber": "Guide",
+    "rehberEtiket": "How to explore",
+    "terminal": "Terminal",
+    "muhendis": "Engineer",
+    "fener": "Flashlight",
+    "kus": "Bird’s-eye",
+    "yolaDon": "↓ Back to the road",
+    "kusCik": "Leave bird’s-eye view, back to the road",
+    "anaHat": "Main line",
+    "geri": "← Back to the main line",
+    "ipucuAna": "Scroll to move · click a sign to take the branch · click a chip, the arm brings it",
+    "ipucuSapak": "Scroll forward to browse · scroll back to return · click a chip, the arm brings it",
+    "ipucuKus": "Click a sign or a chip to fly down",
+    "sapakEtiketi": "{ad} branch, {sayi} {birim}",
+    "kartKapat": "Close the card",
+    "kartIpucuSapak": "← → other cards · Esc or ✕ to close",
+    "kartIpucu": "Esc or ✕ to close",
+    "panoUst": "About",
+    "panoIletisimUst": "Connector",
+    "duzOner": "3D runs slowly on this device; the schematic view may be more comfortable."
   },
-  "belgeler": {
-    "baslik": "Documents",
-    "giris": "Certificates and résumé. Those with a credential ID can be verified.",
-    "desteEtiketi": "Document cards",
-    "bantEtiketi": "Document boxes",
-    "ozet": {
-      "bir": "document",
-      "cok": "documents"
+  "tur": {
+    "etiket": "Site tour",
+    "atla": "Skip",
+    "geri": "Back",
+    "ileri": "Next",
+    "basla": "Start",
+    "adimlar": [
+      {
+        "baslik": "Welcome! This is a circuit board",
+        "metin": "This site is my portfolio, and you are a signal travelling along the copper traces. The first stop is the About panel."
+      },
+      {
+        "baslik": "Scroll to move",
+        "metin": "Use the mouse wheel, ↑ ↓ on the keyboard or your finger on a phone to move back and forth along the main line."
+      },
+      {
+        "baslik": "Orange signs mark the sections",
+        "metin": "Projects, Internships, Skills and Documents branch off the main line. Click a sign to take that branch; scroll back to return to the main line."
+      },
+      {
+        "baslik": "Click a chip, the arm brings it",
+        "metin": "Every project, internship or document is a small chip. Click it and the robot arm brings its detail card to you. While a card is open, ← → switches between them."
+      },
+      {
+        "baslik": "If you get lost",
+        "metin": "Bird’s-eye view shows the whole board from above. For a plain list, open the Schematic view at the bottom left: all content on one page, and you can download my CV as PDF or Word there. The Guide button brings this tour back. Curious? Press ~ or click Terminal."
+      }
+    ]
+  },
+  "terminal": {
+    "etiket": "Terminal",
+    "komutEtiketi": "Command",
+    "istem": "burak@bes-pcb:~$",
+    "baslik": "BES-PCB terminal · rev 1.0",
+    "ipucu": "Type ‘help’ and press Enter.",
+    "yardim": "commands:\n  about                 short introduction\n  projects | internships | skills | documents   lists\n  open <section> [no]   fly the camera there (e.g. open projects 3)\n  demo arm | demo star  live demos\n  engineer              toggle engineer mode\n  bird | schematic      bird’s-eye / schematic view\n  contact               email and links\n  clear | exit\n  (Turkish commands work too: hakkimda, ac, kus, sema …)",
+    "yardimKisa": "commands:\n about · contact\n projects · internships\n skills · documents\n open projects 3  (details)\n demo arm · demo star\n engineer · bird · schematic\n clear · exit",
+    "bulunamadi": "command not found: {k} · type ‘help’",
+    "bolumYok": "no such section. try: open projects",
+    "demoKullanim": "usage: demo arm | demo star",
+    "yeniSekme": "opening in a new tab…",
+    "sudo": "burak will report this incident. (no permission)",
+    "muhendisAcik": "engineer mode on",
+    "muhendisKapali": "engineer mode off",
+    "detay": "→ open {bolum} <no> for details",
+    "iletisim": "email     {eposta}\ngithub    {github}\nlinkedin  {linkedin}"
+  },
+  "muhendis": {
+    "baslik": "ENGINEER MODE",
+    "durum": "arm state",
+    "omuz": "θ1 shoulder",
+    "dirsek": "θ2 elbow",
+    "mast": "mast length",
+    "araba": "carriage x",
+    "erisim": "reach",
+    "evet": "yes",
+    "sinir": "limit",
+    "kamera": "camera",
+    "konum": "position s",
+    "sinyal": "signals",
+    "fps": "FPS",
+    "cizim": "draw calls",
+    "ucgen": "triangles",
+    "modlar": {
+      "ana": "main line",
+      "sapak": "branch",
+      "kus": "bird’s-eye"
+    }
+  },
+  "demo": {
+    "etiket": "Robot arm playground",
+    "baslik": "Robot Arm · playground",
+    "uc": "Tool",
+    "tutucu": "Gripper",
+    "kalem": "Pen",
+    "dirsek": "Elbow",
+    "dirsekYukari": "Elbow up",
+    "dirsekAsagi": "Elbow down",
+    "temizle": "Clear",
+    "kapat": "Close",
+    "not": "Point at a target with the mouse or your finger and the arm reaches it with inverse kinematics. With the gripper, pick up and carry the boxes; with the pen, hold to draw. A simple twin of the tool-changing arm in my graduation project.",
+    "omuz": "θ1 shoulder",
+    "dirsekAci": "θ2 elbow",
+    "mesafe": "distance",
+    "erisim": "reach",
+    "evet": "yes",
+    "sinirDisi": "out of reach",
+    "ucAdi": "tool"
+  },
+  "cv": {
+    "baslik": "Resume",
+    "basliklar": {
+      "profil": "Profile",
+      "egitim": "Education",
+      "deneyim": "Experience",
+      "proje": "Projects",
+      "yet": "Skills",
+      "belge": "Certificates & events"
     },
-    "sertifika": {
-      "bir": "certificate",
-      "cok": "certificates"
+    "profil": "Fourth-year Computer Engineering student at Sivas Cumhuriyet University. I build embedded systems with STM32 and ESP32 and connect them end to end with AI, mobile and cloud components.",
+    "egitim": {
+      "okul": "Sivas Cumhuriyet University",
+      "durum": "4th year · ongoing",
+      "bolum": "B.Sc. in Computer Engineering"
     },
-    "cvDil": {
-      "bir": "CV language",
-      "cok": "CV languages"
-    },
-    "yakinda": "Coming soon",
-    "pdf": "PDF",
-    "diller": {
-      "tr": "Turkish",
-      "en": "English"
-    },
-    "belgeTuru": {
-      "sertifika": "Certificate",
-      "katilim": "Certificate of participation"
-    },
-    "dogrulanabilir": "Verifiable",
-    "dogrulamaNo": "Credential ID",
-    "dogrula": "Verify"
+    "yer": "Hatay · Sivas",
+    "alt": "Live demos and the latest version are on my portfolio website."
   }
 }

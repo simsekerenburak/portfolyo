@@ -3,25 +3,42 @@
 // `astro:content` gibi sanal modüller Vitest'te yok, şema burada durursa test edilebilir.
 //
 // Zod şeması ne işe yarar? Markdown dosyasının başındaki YAML bloğu (frontmatter) serbest metindir;
-// yazım hatası (ör. `durm:`), eksik alan veya yanlış tür sessizce siteye geçebilir. Astro build sırasında
-// her dosyayı bu şemadan geçirir: uymayan dosya build'i durdurur. Şemadan ayrıca TypeScript tipi
-// çıkar (`Proje`), bileşenler `entry.data.yil`'in sayı olduğunu bilir.
+// yazım hatası (ör. `etiketlr:`), eksik alan veya yanlış tür sessizce siteye geçebilir. Astro build sırasında
+// her dosyayı bu şemadan geçirir: uymayan dosya build'i durdurur. Şemadan ayrıca TypeScript tipi çıkar.
+//
+// M3 (2026-11-30): alanlar Burak'ın onayladığı prototipin verisine (prototip-pcb.html → D, CV_EN) göre sadeleşti.
+// Kartın üst satırı ("2026 · takım projesi") serbest metin: prototipteki gibi aynen yazılır, hesaplanmaz.
 import { z } from 'astro/zod';
 
-/** Proje kimin işi: takım projesi mi, tek kişilik mi. Bilinmiyorsa alan hiç yazılmaz. */
-export const TURLER = ['takim', 'tek-kisilik'] as const;
-export type Tur = (typeof TURLER)[number];
-
-/** Projenin durumu. Özet menüsü projeleri bu alana göre gruplar ("3 tamamlanan", "1 yapım aşamasında"). */
-export const DURUMLAR = ['tamamlandi', 'yapim-asamasinda'] as const;
-export type Durum = (typeof DURUMLAR)[number];
-
-/** Bant kutusuna sığması gereken kısa ad için üst sınır (taslakta en uzunu "AI Business School", 18). */
+/** Kısa ad: 3D'deki çip etiketine ve şema görünümündeki gezinmeye sığmalı ("İK Veritabanı", 13). */
 export const KISA_AD_EN_FAZLA = 20;
+
+/** Proje çipinin canlı mini ekranı (src/pcb/ekranlar.ts'teki çizimler). */
+export const EKRANLAR = ['yildiz', 'ses', 'lcd', 'kol', 'tablo', 'menu', 'bitki', 'grafik'] as const;
+export type EkranTuru = (typeof EKRANLAR)[number];
+
+const metin = z.string().trim().min(1);
+
+/** Sayfa içi kimlikte kullanılacak kısa ad: küçük harf, rakam, tire ("dogaka", "ozgecmis"). */
+const kimlik = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'id yalnızca küçük harf, rakam ve tire içermeli');
+
+/**
+ * Kartın altındaki eylem düğmesi:
+ *   baglanti → yeni sekmede açılan https adresi ("Simülasyonu aç ↗")
+ *   kol      → robot kol deneme alanı ("Kolu sen yönet")
+ *   cv       → şema görünümü, CV indirme ("Özgeçmişi aç")
+ * Adres yalnızca https: `javascript:` gibi adresler href'e hiç ulaşamaz.
+ */
+export const demoSemasi = z.discriminatedUnion('tur', [
+  z.object({ tur: z.literal('baglanti'), ad: metin, adres: z.url({ protocol: /^https$/ }) }).strict(),
+  z.object({ tur: z.literal('kol'), ad: metin }).strict(),
+  z.object({ tur: z.literal('cv'), ad: metin }).strict(),
+]);
+export type Demo = z.output<typeof demoSemasi>;
 
 /**
  * Bir projenin frontmatter'ı. Her proje iki dosyadır: `projeler/tr/<slug>.md` ve `projeler/en/<slug>.md`.
- * Dil klasörden gelir; çevrilmeyen alanlar (yil, tur, durum, sira, demo) iki dosyada aynı olmalı
+ * Dil klasörden gelir; çevrilmeyen alanlar (ekran, demo türü/adresi, sira) iki dosyada aynı olmalı
  * (tests/icerik.test.ts denetler). Markdown gövdesi M6'daki proje detay sayfasının uzun metnidir.
  *
  * `.strict()`: şemada olmayan bir anahtar hata verir. Böylece `etiketlr:` gibi bir yazım hatası
@@ -29,79 +46,60 @@ export const KISA_AD_EN_FAZLA = 20;
  */
 export const projeSemasi = z
   .object({
-    /** Kart başlığı (27px): "Otonom Yıldız Takip Sistemi" */
-    baslik: z.string().trim().min(1),
-    /** Bant kutusu, arkadaki kartın şeridi ve özet satırı için kısa ad: "Yıldız Takip" */
-    kisaAd: z.string().trim().min(1).max(KISA_AD_EN_FAZLA),
-    /** Kartın alt satırı: "Gömülü Sistemler dersi final projesi" */
-    altBaslik: z.string().trim().min(1),
-    /** Karttaki kısa açıklama (kart sabit boyda, uzun metin detay sayfasına). */
-    aciklama: z.string().trim().min(1).max(240),
-    /** Takım projesinde Burak'ın payı: "sensör verilerinin hesaplanması". Kartta "Rolüm: …" diye çıkar. */
-    rol: z.string().trim().min(1).optional(),
-    /** Özet menüsündeki satırın kategorisi: "gömülü", "yapay zekâ", "IoT" */
-    alan: z.string().trim().min(1),
-    /** Tamamlanma (veya teslim) yılı. Sıralama ve iki dil arasındaki eşleşme için sayı. */
-    yil: z.number().int().min(2020).max(2035),
-    /** Yıl yerine gösterilecek metin: "Bahar 2027 teslim". İçinde `yil` geçmek zorunda (aşağıda). */
-    zaman: z.string().trim().min(1).optional(),
-    tur: z.enum(TURLER).optional(),
-    durum: z.enum(DURUMLAR),
+    /** Kart başlığı: "Otonom Yıldız Takip Sistemi" */
+    baslik: metin,
+    /** 3D çip etiketi ve terminal listesi için kısa ad: "Yıldız Takip" */
+    kisaAd: metin.max(KISA_AD_EN_FAZLA),
+    /** Kartın üst satırı, aynen: "2026 · takım projesi", "Bahar 2027 · yapım aşamasında" */
+    ustSatir: metin,
+    /** Kart ve CV açıklaması (uzun metin md gövdesinde) */
+    aciklama: metin.max(600),
     /** Teknoloji hapları: "STM32F401RE", "PyQt6" … */
-    etiketler: z.array(z.string().trim().min(1)).min(1).max(8),
-    /** Canlı demo adresi. Yalnızca https: `javascript:` gibi adresler href'e hiç ulaşamaz. */
-    demo: z.url({ protocol: /^https$/ }).optional(),
-    /** Destedeki sıra (1 = en önde). */
+    etiketler: z.array(metin).min(1).max(8),
+    /** Çipin üstündeki canlı mini ekran (yoksa düz krem etiket) */
+    ekran: z.enum(EKRANLAR).optional(),
+    demo: demoSemasi.optional(),
+    /** Sapaktaki ve şema görünümündeki sıra (1 = ilk). */
     sira: z.number().int().min(1),
     /** Kaba çeviri mi? EN içerik M6'ya kadar `true` (kontrol.mjs sayfa düzeyinde uyarır). */
     taslak: z.boolean().default(false),
   })
-  .strict()
-  .refine((p) => p.zaman === undefined || p.zaman.includes(String(p.yil)), {
-    message: '`zaman` metni `yil` değerini içermeli (ör. yil: 2027 → "Bahar 2027 teslim")',
-    path: ['zaman'],
-  });
+  .strict();
 
 /** Şemadan geçmiş (varsayılanları doldurulmuş) proje verisi. */
 export type Proje = z.output<typeof projeSemasi>;
 
 // ─── Ortak parçalar (JSON koleksiyonları) ──────────────────────────────────
 // Stajlar, Yetkinlikler ve Belgeler dil başına TEK JSON dosyasıdır: src/content/<ad>/{tr,en}.json.
-// Dosya = { taslak, <liste> }; listedeki SIRA destedeki sıradır. Her öğenin `id`'si iki dilde aynıdır
+// Dosya = { taslak, <liste> }; listedeki SIRA sapaktaki sıradır. Her öğenin `id`'si iki dilde aynıdır
 // (sayfa içi kimlik ve TR↔EN eşleşmesi için).
-
-/** Sayfa içi kimlikte kullanılacak kısa ad: küçük harf, rakam, tire ("dogaka", "ozgecmis"). */
-const kimlik = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'id yalnızca küçük harf, rakam ve tire içermeli');
 
 /** Ay hassasiyetinde tarih: "2026-09". Bu biçimde metin karşılaştırması tarih karşılaştırmasıdır. */
 export const ayTarihi = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'tarih "YYYY-AA" biçiminde olmalı (ör. 2026-09)');
 
-const metin = z.string().trim().min(1);
-
 /** Listede aynı id iki kez geçmesin (kart kimlikleri sayfada benzersiz olmalı). */
 const benzersizIdler = (liste: { id: string }[]) => new Set(liste.map((x) => x.id)).size === liste.length;
+const benzersiz = (liste: string[]) => new Set(liste).size === liste.length;
 
 // ─── Stajlar ───────────────────────────────────────────────────────────────
 
 /**
- * Bir staj. Bitiş yoksa staj devam ediyor demektir ("Eylül 2026 →" + "Devam ediyor" etiketi).
- * GİZLİLİK (CLAUDE.md §0.7): Kapsam stajında yalnızca "uzun dönem staj, gömülü sistemler ve mobil"
- * yazar. Açıklama bu yüzden opsiyonel; tests/stajlar.test.ts Kapsam kaydının tam içeriğini sabitler.
+ * Bir staj. Bitiş yoksa staj devam ediyor demektir: üst satır "Eylül 2026 → · Sivas", CV'de "Eylül 2026 – devam".
+ * GİZLİLİK (CLAUDE.md §0.7): Kapsam stajında yalnızca "uzun dönem staj: gömülü sistemler ve mobil" yazar;
+ * tests/site.test.ts Kapsam kaydının tam içeriğini sabitler.
  */
 export const stajSemasi = z
   .object({
     id: kimlik,
-    /** Bant kutusu ve şerit: "Kapsam" */
+    /** 3D çip etiketi: "Kapsam" */
     kisaAd: metin.max(KISA_AD_EN_FAZLA),
     /** Kart başlığı: "Kapsam Elektromekanik" */
     ad: metin,
-    /** Şehir: alt satırın başı ve özet menüsündeki şehir grubu */
+    /** Üst satırda tarihten sonra: "Sivas" */
     sehir: metin,
-    /** Alt satırda şehirden sonra: "uzun dönem staj", "Doğu Akdeniz Kalkınma Ajansı" */
-    tanim: metin,
     baslangic: ayTarihi,
     bitis: ayTarihi.optional(),
-    aciklama: metin.max(240).optional(),
+    aciklama: metin.max(240),
     etiketler: z.array(metin).min(1).max(8),
   })
   .strict()
@@ -122,33 +120,20 @@ export type StajlarDosyasi = z.output<typeof stajlarDosyasiSemasi>;
 
 // ─── Yetkinlikler ──────────────────────────────────────────────────────────
 
-/**
- * Bir yetkinliğin nerede kullanıldığı, serbest metin değil REFERANS olarak:
- *   "proje:<slug>"  → projeler koleksiyonundaki proje (kısa adı yazılır: "Yıldız Takip")
- *   "staj:<id>"     → stajlar dosyasındaki staj ("Demircan")
- *   "egitim"        → eğitimler (sertifikalar)
- * Böylece özet menüsündeki "3 proje" sayısı hesaplanır ve adlar her yerde aynı kalır. Şema yalnızca
- * BİÇİMİ denetler; referansın gerçekten var olduğunu src/pafta/yetkinlikler.ts build sırasında denetler.
- */
-export const KULLANIM_DESENI = /^(?:(?:proje|staj):[a-z0-9]+(?:-[a-z0-9]+)*|egitim)$/;
-
-const benzersiz = (liste: string[]) => new Set(liste).size === liste.length;
+/** Seviye: 1 Temel, 2 Orta, 3 İleri (adları i18n'de). Yüzdelik çubuk YOK; şemada 3 LED'lik gösterge. */
+export const SEVIYELER = [1, 2, 3] as const;
 
 export const yetkinlikSemasi = z
   .object({
     id: kimlik,
-    /** Bant kutusu: "Gömülü" */
+    /** 3D çip etiketi: "Gömülü" */
     kisaAd: metin.max(KISA_AD_EN_FAZLA),
     /** Kart başlığı: "Gömülü sistemler" */
     ad: metin,
-    altBaslik: metin,
-    aciklama: metin.max(240),
-    kullanim: z
-      .array(z.string().regex(KULLANIM_DESENI, 'kullanım "proje:<slug>", "staj:<id>" ya da "egitim" olmalı'))
-      .min(1)
-      .max(4)
-      .refine(benzersiz, 'aynı kullanım iki kez yazılmış'),
-    /** Araçlar (kartta hap olarak). Yüzdelik çubuk YOK (CLAUDE.md §7). */
+    seviye: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+    /** Seviyeyi gösteren işler, serbest metin: "Yıldız Takip, MediTrack ve Robot Kol projeleri · …" */
+    kanit: metin.max(300),
+    /** Araçlar (kartta hap olarak). */
     araclar: z.array(metin).min(1).max(10).refine(benzersiz, 'aynı araç iki kez yazılmış'),
   })
   .strict();
@@ -164,69 +149,34 @@ export type Yetkinlik = z.output<typeof yetkinlikSemasi>;
 export type YetkinliklerDosyasi = z.output<typeof yetkinliklerDosyasiSemasi>;
 
 // ─── Belgeler ──────────────────────────────────────────────────────────────
-// İki tür belge var, `tur` alanı hangisi olduğunu söyler (ayırt edici birleşim / discriminated union):
-// Zod önce `tur`'a bakar, sonra yalnızca o türün şemasını uygular. Hata mesajı da o türe göre çıkar.
 
-/** CV dosyasının public/ altındaki yolu: "/cv/burak-eren-simsek-cv-tr.pdf". ".." gibi kaçışlar desene uymaz. */
-const cvYolu = z.string().regex(/^\/cv\/[a-z0-9]+(?:-[a-z0-9]+)*\.pdf$/, 'CV yolu "/cv/<ad>.pdf" biçiminde olmalı');
+/** Belge türü: özgeçmiş (sitedeki veriden üretilir) ya da sertifika / katılım belgesi. */
+export const BELGE_TURLERI = ['cv', 'sertifika'] as const;
 
-/**
- * Özgeçmiş. PDF'ler M6'da gelecek (public/cv/). Build, dosyanın var olup olmadığına bakar:
- * yoksa kart "Yakında" etiketi ve `yakindaAciklama` ile çıkar, link basılmaz (kırık link olmaz).
- */
-export const cvSemasi = z
+export const belgeSemasi = z
   .object({
     id: kimlik,
-    tur: z.literal('cv'),
-    kisaAd: metin.max(KISA_AD_EN_FAZLA),
-    ad: metin,
-    altBaslik: metin,
-    /** PDF'lerin hepsi varken */
-    aciklama: metin.max(240),
-    /** PDF'lerden biri bile yokken */
-    yakindaAciklama: metin.max(240),
-    dosyalar: z
-      .array(z.object({ dil: z.enum(['tr', 'en']), yol: cvYolu }).strict())
-      .min(1)
-      .max(2)
-      .refine((d) => new Set(d.map((x) => x.dil)).size === d.length, 'aynı dilde iki CV dosyası var'),
-  })
-  .strict();
-
-/** Sertifika ya da katılım belgesi. */
-export const BELGE_TURLERI = ['sertifika', 'katilim'] as const;
-
-export const sertifikaSemasi = z
-  .object({
-    id: kimlik,
-    tur: z.literal('sertifika'),
-    /** Bant kutusu: kurumun adı ("AI Business School") */
+    tur: z.enum(BELGE_TURLERI),
+    /** 3D çip etiketi: "YZ İlk Adım" */
     kisaAd: metin.max(KISA_AD_EN_FAZLA),
     /** Kart başlığı: belgenin adı */
     ad: metin,
-    kurum: metin,
-    tarih: ayTarihi,
-    belgeTuru: z.enum(BELGE_TURLERI),
-    aciklama: metin.max(240),
-    dogrulanabilir: z.boolean(),
-    /** "Yeterlilik no: CERT-094BCBC0" */
-    dogrulamaNo: metin.optional(),
-    /** Doğrulama sayfası; yalnızca https */
-    dogrulamaAdresi: z.url({ protocol: /^https$/ }).optional(),
-    /** Belgenin üstünde yazan unvan, AYNEN ("Galactic Team Member"). Belgede yazmayan unvan yazılmaz. */
-    unvan: metin.optional(),
-    /** Burak'ın etkinlikteki rolü (unvandan ayrı): "Teknik ekip (görevli öğrenci)". Kartta "Rolüm: …" diye çıkar. */
-    rol: metin.optional(),
-    /** Ek haplar: "Hackathon", "Teknik destek" */
-    etiketler: z.array(metin).min(1).max(6).optional(),
+    /** Üst satır, aynen: "AI Business School · Eyl 2026", "Sivas · teknik ekip · 14–15 Kasım 2026" */
+    ustSatir: metin,
+    /** Açıklama. Doğrulama numarası ayrı alanda: kartta "Doğrulama: …" + Kopyala düğmesi. */
+    aciklama: metin.max(240).optional(),
+    /** Yeterlilik / doğrulama numarası: "CERT-094BCBC0", "UC-…" */
+    dogrulamaNo: z.string().regex(/^[A-Za-z0-9-]+$/, 'doğrulama numarası yalnızca harf, rakam ve tire').optional(),
+    /** Şema görünümündeki rozet: "NASA", "CV", "AI" (en fazla 4 karakter) */
+    rozet: metin.max(4),
+    etiketler: z.array(metin).min(1).max(6),
+    demo: demoSemasi.optional(),
   })
   .strict()
-  .refine((s) => s.dogrulanabilir || (s.dogrulamaNo === undefined && s.dogrulamaAdresi === undefined), {
-    message: 'doğrulama numarası/adresi olan belge "dogrulanabilir: true" olmalı',
-    path: ['dogrulanabilir'],
+  .refine((b) => b.aciklama !== undefined || b.dogrulamaNo !== undefined, {
+    message: 'açıklama ya da doğrulama numarasından en az biri olmalı',
+    path: ['aciklama'],
   });
-
-export const belgeSemasi = z.discriminatedUnion('tur', [cvSemasi, sertifikaSemasi]);
 
 export const belgelerDosyasiSemasi = z
   .object({
@@ -236,6 +186,4 @@ export const belgelerDosyasiSemasi = z
   .strict();
 
 export type Belge = z.output<typeof belgeSemasi>;
-export type Cv = z.output<typeof cvSemasi>;
-export type Sertifika = z.output<typeof sertifikaSemasi>;
 export type BelgelerDosyasi = z.output<typeof belgelerDosyasiSemasi>;

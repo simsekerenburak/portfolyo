@@ -12,38 +12,25 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  scroll-padding-top: 80px; /* yapışkan üst şerit #parça hedeflerini örtmesin */
 }
 
 body {
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;
-  background-color: var(--zemin);
-  background-image: var(--zemin-gradyan);
+  background-color: var(--kagit);
+  background-image:
+    linear-gradient(var(--kagit-izgara) 1px, transparent 1px),
+    linear-gradient(90deg, var(--kagit-izgara) 1px, transparent 1px);
+  background-size: 28px 28px;
   color: var(--metin);
   font-family: var(--font-govde);
   font-size: 16px;
   line-height: 1.55;
 }
 
-:root {
-  /* Paftanın iç kenar boşluğu (PaftaCercevesi). */
-  --pafta-bosluk: clamp(24px, 5.5vw, 64px);
-}
-
-/* Sayfa: içerik ekranın ortasında, kenarlarda nefes payı (telefonda 16px). Bölümlerin düzeni YedekSayfa.astro'da. */
-main {
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: grid;
-  /* minmax(0, 1fr): sütun kabı aşamaz. Tanımsız (auto) sütun içeriğin min-content genişliğine açılırdı:
-     telefonda kayan sekme şeridi (beş link yan yana) sayfayı 79px taşırıyordu. */
-  grid-template-columns: minmax(0, 1fr);
-  place-items: center;
-  padding: clamp(16px, 4vw, 48px);
-}
-
-/* Görünmez ama ekran okuyucunun okuduğu metin (ör. deste dönünce "Şimşek · 2 / 4" duyurusu). */
+/* Görünmez ama ekran okuyucunun okuduğu metin. */
 .ekran-okuyucu {
   position: absolute;
   width: 1px;
@@ -74,42 +61,21 @@ samp {
 
 /* Klavye odağı her zaman görünür; renk ölçümü tests/renk.test.ts'te ("Klavye odak halkası"). */
 :focus-visible {
-  outline: 2px solid var(--turuncu-cizgi);
+  outline: 2px solid var(--odak);
   outline-offset: 2px;
 }
 
 /* ── 3D görünüm (src/pcb/giris.ts → <html data-gorunum="3d">, CLAUDE.md §2.2, §3.4) ─────────────────
-   Sayfa kaymaz (kaydırma 3D'de kameranın ilerlemesidir); yedek içerik görsel olarak gizlenir ama DOM'da kalır
-   (giris.ts ayrıca inert yapar: gezilemez, ekran okuyucu okumaz). 3D her zaman koyu: light-dark() token'ları
-   DOM katmanlarında koyu değeri verir. :root[data-gorunum] tokens.css'teki :root[data-theme]'den sonra gelir. */
+   Sayfa kaymaz (kaydırma 3D'de kameranın ilerlemesidir); şema görünümü görsel olarak gizlenir ama DOM'da kalır
+   (giris.ts ayrıca inert yapar: gezilemez, ekran okuyucu okumaz). */
 :root[data-gorunum='3d'] {
   color-scheme: dark;
   overflow: hidden;
   overscroll-behavior: none;
 }
+:root[data-gorunum='3d'] body {
+  background: var(--uc-zemin);
+}
 :root[data-gorunum='3d'] [data-yedek] {
-  visibility: hidden;
-}
-
-/* Hakkımda paneli 3D'de yerinde kalır (§3.3): kutular aynı (CLS yok), yalnızca boyası değişir. Pafta yüzeyi
-   saydamlaşır, arkasında devre kartı belirir; durağan kol çizimi gizlenir (kol M4'te SVG katmanı). Metin sütununun
-   arkasına koyu yeşil "cam" gelir: yayılan box-shadow yerleşimi değiştirmeden kenar payı boyar (§4.2 kontrastı
-   tests/renk.test.ts → "3D: Hakkımda paneli"). Panel canvas'ın (z-index 10) üstünde; boş yerleri tıklamayı geçirir. */
-:root[data-gorunum='3d'] #hakkimda {
-  z-index: 11;
-  visibility: visible;
-  border-color: transparent;
-  background: none;
-  box-shadow: none;
-  pointer-events: none;
-  transition: opacity 0.2s linear;
-}
-:root[data-gorunum='3d'] #hakkimda .metin {
-  border-radius: 6px;
-  background: var(--cam-panel);
-  box-shadow: 0 0 0 28px var(--cam-panel);
-  pointer-events: auto;
-}
-:root[data-gorunum='3d'] #hakkimda .kol-alani {
   visibility: hidden;
 }

@@ -7,57 +7,69 @@
 //
 // Tek dosya, iki dil: Pages istenen adrese en yakın `404.html`'i dizin ağacında yukarı doğru arar,
 // `/en/...` altındaki kırık bir adres de köke, buraya düşer. Linkler "/" ile başlamak zorunda
-// (sayfa her adreste sunulur; kontrol.mjs denetler).
-import PaftaCercevesi from '../components/PaftaCercevesi.astro';
+// (sayfa her adreste sunulur; kontrol.mjs denetler). Görünüş şema görünümünün kâğıt teması.
 import Duzen from '../layouts/Duzen.astro';
 import { TAM_AD } from '../kisi';
 ---
 
 <Duzen lang="tr" baslik={`Sayfa bulunamadı · ${TAM_AD}`}>
   <main>
-    <PaftaCercevesi baslikId="bulunamadi-baslik">
-      <p class="kod">404</p>
+    <div class="kart" aria-labelledby="bulunamadi-baslik">
+      <p class="kod">404 · BES-PCB</p>
       <h1 id="bulunamadi-baslik">Sayfa bulunamadı</h1>
-      <p class="giris">Bu adreste bir pafta yok. Adres yanlış yazılmış ya da sayfa taşınmış olabilir.</p>
+      <p class="giris">Bu adrese giden bir bakır yol yok. Adres yanlış yazılmış ya da sayfa taşınmış olabilir.</p>
       <p><a href="/">Ana sayfaya dön</a></p>
 
       <div class="en" lang="en">
         <h2>Page not found</h2>
-        <p class="giris">There is nothing at this address. The link may be mistyped, or the page may have moved.</p>
+        <p class="giris">No copper trace leads to this address. The link may be mistyped, or the page may have moved.</p>
         <p><a href="/en/">Go to the English home page</a></p>
       </div>
-    </PaftaCercevesi>
+    </div>
   </main>
 </Duzen>
 
 <style>
+  main {
+    display: grid;
+    min-height: 100vh;
+    place-items: center;
+    padding: clamp(16px, 4vw, 48px);
+  }
+  .kart {
+    width: min(100%, 640px);
+    padding: clamp(24px, 5vw, 48px);
+    border: 1px solid var(--kart-cizgi);
+    border-radius: 16px;
+    background: var(--kart);
+    box-shadow: 0 6px 18px -10px var(--kart-golge);
+  }
   .kod {
     margin: 0 0 12px;
-    color: var(--metin-2);
+    color: var(--metin-3);
     font-family: var(--font-mono);
     font-size: 13px;
   }
   h1 {
     margin: 0;
-    font-size: clamp(36px, 8vw, 52px); /* pafta başlığı boyutu (§4.3) */
+    color: var(--baslik);
+    font-size: clamp(36px, 8vw, 52px);
   }
   h2 {
     margin: 0;
     font-size: 27px;
   }
   .giris {
-    margin: 12px 0 0;
     max-width: 52ch;
+    margin: 12px 0 0;
     color: var(--metin-2);
   }
   a {
     display: inline-block;
     padding: 12px 0; /* dokunma hedefi (§8) */
-    color: var(--metin);
+    color: var(--bakir);
+    font-weight: 500;
     text-underline-offset: 3px;
-  }
-  a:hover {
-    color: var(--vurgu-metin);
   }
   p {
     margin: 0;
@@ -65,6 +77,6 @@ import { TAM_AD } from '../kisi';
   .en {
     margin-top: 40px;
     padding-top: 32px;
-    border-top: 1px solid var(--pafta-cizgi);
+    border-top: 1px solid var(--kagit-cizgi);
   }
 </style>

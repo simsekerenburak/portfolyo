@@ -15,7 +15,7 @@ const oteki = otekiDil(Astro.props.lang);
 const taban = anaSayfa(oteki);
 ---
 
-<a class="dil" href={taban} hreflang={oteki} lang={oteki} data-dil-dugmesi data-taban={taban}>{METINLER[oteki].dil.ad}</a>
+<a class="dil" href={taban} hreflang={oteki} lang={oteki} data-dil-dugmesi data-taban={taban} aria-label={METINLER[Astro.props.lang].dil.degistir}>{METINLER[oteki].dil.ad}</a>
 
 <script>
   import { dilAdresi } from '../i18n/adres';
@@ -33,6 +33,7 @@ const taban = anaSayfa(oteki);
 </script>
 
 <style>
+  /* Şema görünümünde açık, 3D üst şeridinde koyu hap (Pcb.astro .uc-hap ile aynı biçim) */
   .dil {
     display: inline-flex;
     align-items: center;
@@ -40,11 +41,27 @@ const taban = anaSayfa(oteki);
     padding: 0 16px;
     border: 1px solid var(--dugme-cizgi);
     border-radius: 999px;
-    color: var(--hap-metin);
-    font: 500 13px/1 var(--font-govde);
+    background: var(--kart);
+    color: var(--metin);
+    font: 500 14px/1 var(--font-govde);
     text-decoration: none;
   }
   .dil:hover {
-    background: var(--hap-zemin);
+    border-color: var(--turuncu-dolgu);
+  }
+  :global(.pcb) .dil {
+    border-color: var(--uc-cizgi);
+    background: var(--uc-yuzey);
+    color: var(--uc-metin);
+  }
+  :global(.pcb) .dil:hover {
+    border-color: var(--uc-turuncu);
+  }
+  @media (max-width: 600px) {
+    .dil {
+      min-height: 38px;
+      padding: 0 11px;
+      font-size: 13px;
+    }
   }
 </style>

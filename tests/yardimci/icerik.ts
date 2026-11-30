@@ -1,9 +1,15 @@
-// Testler için içerik okuyucu: src/content/projeler/<dil>/*.md dosyalarının frontmatter'ı.
+// Testler için içerik okuyucu: src/content/projeler/<dil>/*.md frontmatter'ı ve JSON koleksiyonları.
 // Astro'nun kullandığı aynı YAML ayrıştırıcısı (yaml@2); `astro:content` Vitest'te olmadığı için diskten okunur.
 import { readFileSync, readdirSync } from 'node:fs';
 import { parse } from 'yaml';
-import { projeSemasi, type Proje } from '../../src/icerik/sema';
-import { siraliProjeler, type ProjeKaydi } from '../../src/pafta/projeler';
+import {
+  belgelerDosyasiSemasi,
+  projeSemasi,
+  stajlarDosyasiSemasi,
+  yetkinliklerDosyasiSemasi,
+  type Proje,
+} from '../../src/icerik/sema';
+import { siraliProjeler, type ProjeKaydi, type SiteGirdisi } from '../../src/icerik/site';
 
 const KOK = new URL('../../src/content/projeler/', import.meta.url);
 
@@ -39,7 +45,18 @@ export function jsonIcerik(koleksiyon: string, dil: string): unknown {
   return JSON.parse(readFileSync(new URL(`../../src/content/${koleksiyon}/${dil}.json`, import.meta.url), 'utf8'));
 }
 
-/** Sayfanın kullandığı kayıtlar: src/icerik/koleksiyonlar.ts → projeKayitlari gibi, destedeki sırayla. */
+/** Sayfanın kullandığı kayıtlar, sapaktaki sırayla (src/icerik/koleksiyonlar.ts → projeKayitlari gibi). */
 export function projeKayitlari(dil: string): ProjeKaydi[] {
   return siraliProjeler([...projeler(dil)].map(([slug, veri]) => ({ slug, veri })));
+}
+
+/** Bir dilin bütün içeriği, koleksiyonlar.ts → sayfaVerisi ile aynı biçimde (taslak bayrağı hariç). */
+export function siteGirdisi(dil: 'tr' | 'en'): SiteGirdisi {
+  return {
+    dil,
+    projeler: projeKayitlari(dil),
+    stajlar: stajlarDosyasiSemasi.parse(jsonIcerik('stajlar', dil)).stajlar,
+    alanlar: yetkinliklerDosyasiSemasi.parse(jsonIcerik('yetkinlikler', dil)).alanlar,
+    belgeler: belgelerDosyasiSemasi.parse(jsonIcerik('belgeler', dil)).belgeler,
+  };
 }

@@ -1,0 +1,750 @@
+---
+// Şema görünümü (CLAUDE.md §3.4, M3 2026-11-30): sitenin düz HTML hâli, prototipteki açık kâğıt temasıyla.
+// Her zaman üretilir ve sayfada durur:
+//   - JS kapalıyken, prefers-reduced-motion'da, WebGL yoksa görünen sayfa budur; arama motorları tam içeriği buradan okur,
+//   - 3D'deki sol alttaki "Şema görünümü" düğmesi bunu açar (3D duraklar), "PCB görünümü" 3D'ye geri döner,
+//   - CV burada indirilir: TR | EN seçici + "PDF indir" + "Word indir" (src/cv/, kütüphaneler yalnızca tıklanınca iner).
+// Düzen: yapışkan üst şerit (ad, bölüm linkleri, CV, PCB, dil) · Hakkımda · Projeler · Stajlar · Yetkinlikler ·
+// Belgeler · İletişim. Kimlikler 3D'deki adreslerle aynı (#projeler, #projeler-yildiz-takip).
+import { METINLER } from '../i18n';
+import type { SiteVerisi } from '../icerik/site';
+import DilDugmesi from './DilDugmesi.astro';
+
+interface Props {
+  site: SiteVerisi;
+}
+
+const { site } = Astro.props;
+const dil = site.dil;
+const m = METINLER[dil];
+const s = m.sema;
+const [P, St, Y, B] = site.bolumler as [SiteVerisi['bolumler'][number], SiteVerisi['bolumler'][number], SiteVerisi['bolumler'][number], SiteVerisi['bolumler'][number]];
+const gezinme = [
+  { id: 'hakkimda', ad: m.hakkimda.baslik },
+  ...site.bolumler.map((b) => ({ id: b.id, ad: b.ad })),
+  { id: 'iletisim', ad: s.iletisim },
+];
+// Hero'daki çip çizimi (prototip cipSvg): bakır yollar, pinler, "BEŞ" gövdesi. Yolların üstünde akan kısa çizgiler.
+const yollar = [
+  [200, 60, 200, 0],
+  [200, 340, 200, 400],
+  [60, 200, 0, 200],
+  [340, 200, 400, 200],
+  [140, 60, 140, 20, 60, 20],
+  [260, 60, 260, 30, 360, 30],
+  [140, 340, 140, 370, 40, 370],
+  [260, 340, 260, 380, 370, 380],
+  [60, 140, 30, 140, 30, 40],
+  [340, 260, 370, 260, 370, 360],
+].map((r) => 'M' + r.reduce((a, v, k) => a + (k % 2 ? ',' + v : (k ? ' L' : '') + v), ''));
+const uclar = [
+  [200, 0], [200, 400], [0, 200], [400, 200], [60, 20], [360, 30], [40, 370], [370, 380], [30, 40], [370, 360],
+];
+const pinler = Array.from({ length: 8 }, (_, i) => 78 + i * 35);
+const sayilar = [
+  { n: site.sayilar.proje, ad: s.sayilar.proje },
+  { n: site.sayilar.staj, ad: s.sayilar.staj },
+  { n: site.sayilar.sertifika, ad: s.sayilar.sertifika },
+  { n: site.sayilar.hackathon, ad: s.sayilar.hackathon },
+];
+const yeniSekme = { target: '_blank', rel: 'noopener' };
+---
+
+<div class="sema" data-yedek data-sema data-dil={dil}>
+  <header class="ust">
+    <b class="ad">{site.hakkimda.ad}</b>
+    <nav class="nav" aria-label={s.gezinme}>
+      {gezinme.map((g) => <a href={`#${g.id}`}>{g.ad}</a>)}
+    </nav>
+    <div class="araclar">
+      <span class="cv-dil" role="group" aria-label={s.cvDil} data-cv-dil hidden>
+        <button type="button" data-l="tr" aria-pressed={dil === 'tr' ? 'true' : 'false'}>TR</button>
+        <button type="button" data-l="en" aria-pressed={dil === 'en' ? 'true' : 'false'}>EN</button>
+      </span>
+      <button type="button" class="dugme koyu" data-cv="pdf" hidden>{s.pdf}</button>
+      <button type="button" class="dugme koyu" data-cv="word" hidden>{s.word}</button>
+      {/* 3D açılabiliyorsa giris.ts gösterir: "PCB görünümü" (hareket azaltmada "3D'yi yine de aç") */}
+      <button type="button" class="dugme" data-3d-ac data-metin-duz={s.pcb} data-metin-hareket={s.pcbHareket} hidden
+        ><span data-3d-metin>{s.pcbKisa}<span class="gz"> {s.pcb.replace(s.pcbKisa, '').trim()}</span></span></button
+      >
+      <DilDugmesi lang={dil} />
+    </div>
+  </header>
+
+  <main class="ic">
+    <header class="hero" id="hakkimda">
+      <div>
+        <span class="mono">{s.ustHakkimda}</span>
+        <h1>{site.hakkimda.ad}</h1>
+        <p class="unvan">{site.hakkimda.unvan}</p>
+        <p class="tanitim">{site.hakkimda.tanitim}</p>
+        <div class="sayilar">
+          {sayilar.map((x) => <div><b>{x.n}</b><span>{x.ad}</span></div>)}
+        </div>
+        <div class="dugmeler">
+          <a class="ana" href={`mailto:${site.iletisim.eposta}`}>{m.hakkimda.iletisimDugmesi}</a>
+          <a href={site.iletisim.linkedin}>LinkedIn</a>
+          <a href={site.iletisim.github}>GitHub</a>
+        </div>
+      </div>
+      <div class="cip-cizim">
+        <svg viewBox="0 0 400 400" role="img" aria-label={s.cipEtiketi}>
+          {yollar.map((d, i) => (
+            <>
+              <path d={d} stroke="#C77A36" stroke-width="5" fill="none" stroke-linecap="round" />
+              <path d={d} class="akim" stroke="#FFE2C2" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="6 60" style={`animation-delay:${(-i * 0.37).toFixed(2)}s`} />
+            </>
+          ))}
+          {uclar.map(([x, y]) => <circle cx={x} cy={y} r="9" fill="#F6F0E4" stroke="#C99A4A" stroke-width="4" />)}
+          {pinler.map((t) => (
+            <>
+              <rect x={t} y="52" width="10" height="10" fill="#B8AE98" />
+              <rect x={t} y="338" width="10" height="10" fill="#B8AE98" />
+              <rect x="52" y={t} width="10" height="10" fill="#B8AE98" />
+              <rect x="338" y={t} width="10" height="10" fill="#B8AE98" />
+            </>
+          ))}
+          <rect x="62" y="62" width="276" height="276" rx="14" fill="#1A1917" stroke="#33302B" stroke-width="2" />
+          <circle cx="92" cy="92" r="9" fill="#2E2D2A" />
+          <text x="200" y="192" text-anchor="middle" font-family="Inter Tight,sans-serif" font-weight="600" font-size="46" fill="#F4EBDD">BEŞ</text>
+          <text x="200" y="226" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="15" fill="#B5C7B6">BES-MCU · 2026</text>
+          <rect x="150" y="250" width="100" height="10" rx="3" fill="#FF7A1A" />
+          <circle cx="310" cy="310" r="7" fill="#9FD86A" />
+        </svg>
+      </div>
+    </header>
+
+    <div class="ayrac" aria-hidden="true"></div>
+    <section class="bolum" id="projeler" aria-labelledby="projeler-baslik">
+      <h2 id="projeler-baslik">{P.ad}<span>{P.ogeler.length} {P.birim}</span></h2>
+      <p class="alt">{P.alt}</p>
+      <div class="izgara">
+        {P.ogeler.map((o) => (
+          <article class="kart" id={o.id}>
+            {o.ekran && <canvas class="ekran" width="440" height="200" data-ekran={o.ekran} aria-hidden="true" />}
+            <span class="meta">{o.ustSatir}</span>
+            <h3>{o.baslik}</h3>
+            <p>{o.aciklama}</p>
+            <div class="haplar">{o.etiketler.map((t) => <span>{t}</span>)}</div>
+            {o.demo?.tur === 'baglanti' && (
+              <a class="demo" href={o.demo.adres} {...yeniSekme}>
+                {o.demo.ad}
+              </a>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <div class="ayrac" aria-hidden="true"></div>
+    <section class="bolum" id="stajlar" aria-labelledby="stajlar-baslik">
+      <h2 id="stajlar-baslik">{St.ad}<span>{St.ogeler.length} {St.birim}</span></h2>
+      <p class="alt">{St.alt}</p>
+      <div class="zaman">
+        {St.ogeler.map((o) => (
+          <article class:list={['kart', { devam: o.devam }]} id={o.id}>
+            <span class="meta">{o.ustSatir}</span>
+            <h3>{o.baslik}</h3>
+            <p>{o.aciklama}</p>
+            <div class="haplar">{o.etiketler.map((t) => <span>{t}</span>)}</div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <div class="ayrac" aria-hidden="true"></div>
+    <section class="bolum" id="yetkinlikler" aria-labelledby="yetkinlikler-baslik">
+      <h2 id="yetkinlikler-baslik">{Y.ad}<span>{Y.ogeler.length} {Y.birim}</span></h2>
+      <p class="alt">{Y.alt}</p>
+      <div class="izgara">
+        {Y.ogeler.map((o) => (
+          <article class="kart" id={o.id}>
+            <h3>{o.baslik}</h3>
+            <div class="seviye">
+              <span class="ledler" aria-hidden="true">{[1, 2, 3].map((k) => <i class:list={{ yanik: k <= (o.seviye ?? 0) }} />)}</span>
+              <b>{m.etiketler.seviye}: {o.seviyeAdi}</b>
+            </div>
+            <p>{o.kanit}</p>
+            <div class="haplar">{o.etiketler.map((t) => <span>{t}</span>)}</div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <div class="ayrac" aria-hidden="true"></div>
+    <section class="bolum" id="belgeler" aria-labelledby="belgeler-baslik">
+      <h2 id="belgeler-baslik">{B.ad}<span>{B.ogeler.length} {B.birim}</span></h2>
+      <p class="alt">{B.alt}</p>
+      <div class="belgeler">
+        {B.ogeler.map((o) => (
+          <article class="kart" id={o.id}>
+            <span class="rozet" aria-hidden="true">{o.rozet}</span>
+            <div class="govde">
+              <span class="meta">{o.ustSatir}</span>
+              <h3>{o.baslik}</h3>
+              {o.metin && <p>{o.metin}</p>}
+              {o.dogrulamaNo && (
+                <span class="kod">
+                  {m.etiketler.dogrulama}: <span data-kopyalanan>{o.dogrulamaNo}</span>
+                  <button type="button" data-kopyala={o.dogrulamaNo} hidden>{s.kopyala}</button>
+                </span>
+              )}
+            </div>
+            <div class="haplar">{o.etiketler.map((t) => <span>{t}</span>)}</div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <div class="ayrac" aria-hidden="true"></div>
+    <section class="son" id="iletisim" aria-labelledby="iletisim-baslik">
+      <div>
+        <span class="mono">{s.ustIletisim}</span>
+        <h2 id="iletisim-baslik">{s.sonBaslik}</h2>
+        <p>{s.sonMetin}</p>
+        <p class="kod">
+          {site.iletisim.eposta}
+          <button type="button" data-kopyala={site.iletisim.eposta} hidden>{s.kopyala}</button>
+        </p>
+      </div>
+      <div class="dugmeler">
+        <a class="ana" href={`mailto:${site.iletisim.eposta}`}>{s.epostaGonder}</a>
+        <a href={site.iletisim.linkedin}>LinkedIn</a>
+        <a href={site.iletisim.github}>GitHub</a>
+      </div>
+    </section>
+  </main>
+  <div hidden data-sema-metinler data-kopyalandi={s.kopyalandi} data-kopyalanamadi={s.kopyalanamadi} data-hazirlaniyor={s.hazirlaniyor} data-indirilemedi={s.indirilemedi}></div>
+</div>
+
+<script>
+  import { semayiBaslat } from '../sema/sema';
+
+  semayiBaslat();
+</script>
+
+<style>
+  .sema {
+    min-height: 100vh;
+  }
+  .ust {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 10px max(4vw, 16px);
+    border-bottom: 1px solid var(--kagit-cizgi);
+    background: var(--kagit-ust);
+    backdrop-filter: blur(8px);
+  }
+  .ad {
+    margin-right: auto;
+    font: 600 16px var(--font-baslik);
+    color: var(--metin);
+  }
+  .nav {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav a {
+    flex: none;
+    padding: 8px 12px;
+    border-radius: 999px;
+    color: var(--metin-2);
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .nav a:hover,
+  .nav a:focus-visible {
+    background: var(--hap-zemin);
+    color: var(--metin);
+  }
+  .araclar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .cv-dil {
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--dugme-cizgi);
+    border-radius: 999px;
+    background: var(--kart);
+  }
+  .cv-dil[hidden],
+  .dugme[hidden] {
+    display: none;
+  }
+  .cv-dil button {
+    min-height: 36px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--metin-2);
+    font: 600 13px var(--font-govde);
+    cursor: pointer;
+  }
+  .cv-dil button[aria-pressed='true'] {
+    background: var(--turuncu-dolgu);
+    color: var(--turuncu-dolgu-yazi);
+  }
+  .dugme {
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid var(--dugme-cizgi);
+    border-radius: 999px;
+    background: var(--kart);
+    color: var(--metin);
+    font: 500 14px var(--font-govde);
+    cursor: pointer;
+  }
+  .dugme:hover {
+    border-color: var(--turuncu-dolgu);
+  }
+  .dugme.koyu {
+    border-color: var(--baslik);
+    background: var(--baslik);
+    color: var(--baslik-yazi);
+  }
+  .dugme:disabled {
+    cursor: progress;
+    opacity: 0.8;
+  }
+
+  .ic {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: clamp(28px, 5vw, 56px) max(4vw, 16px) 80px;
+  }
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 24px;
+    align-items: center;
+    padding-bottom: 8px;
+  }
+  .mono {
+    color: var(--metin-3);
+    font: 400 12px var(--font-mono);
+  }
+  h1 {
+    margin: 6px 0 10px;
+    color: var(--baslik);
+    font: 600 clamp(38px, 6vw, 64px) / 1.02 var(--font-baslik);
+    letter-spacing: -0.02em;
+  }
+  .unvan {
+    margin: 0 0 12px;
+    color: var(--bakir);
+    font: 600 clamp(18px, 2.2vw, 22px) var(--font-baslik);
+  }
+  .tanitim {
+    max-width: 60ch;
+    margin: 0;
+    color: var(--metin-2);
+  }
+  .sayilar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 22px 0 0;
+  }
+  .sayilar div {
+    min-width: 92px;
+    padding: 10px 14px;
+    border: 1px solid var(--kagit-cizgi);
+    border-radius: 12px;
+    background: var(--kart);
+    box-shadow: 0 1px 2px var(--kart-golge);
+  }
+  .sayilar b {
+    display: block;
+    color: var(--bakir);
+    font: 600 26px/1 var(--font-baslik);
+  }
+  .sayilar span {
+    color: var(--metin-2);
+    font-size: 12px;
+  }
+  .dugmeler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+  }
+  .dugmeler a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid var(--dugme-cizgi);
+    border-radius: 999px;
+    background: var(--kart);
+    color: var(--metin);
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .dugmeler a.ana {
+    border-color: var(--turuncu-dolgu);
+    background: var(--turuncu-dolgu);
+    color: var(--turuncu-dolgu-yazi);
+    font-weight: 500;
+  }
+  .cip-cizim {
+    justify-self: end;
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 1;
+  }
+  .cip-cizim svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .akim {
+    animation: akim 2.4s linear infinite;
+  }
+  @keyframes akim {
+    to {
+      stroke-dashoffset: -66;
+    }
+  }
+
+  .ayrac {
+    position: relative;
+    height: 22px;
+    margin: 40px 0 0;
+    background: linear-gradient(var(--ayrac), var(--ayrac)) 0 50% / 100% 2px no-repeat;
+  }
+  .ayrac::before,
+  .ayrac::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    border: 3px solid var(--ayrac-nokta);
+    border-radius: 50%;
+    background: var(--kagit);
+    transform: translateY(-50%);
+  }
+  .ayrac::before {
+    left: 0;
+  }
+  .ayrac::after {
+    right: 0;
+  }
+  .bolum {
+    padding-top: 26px;
+  }
+  .bolum h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0 0 4px;
+    font: 600 clamp(26px, 3.4vw, 34px) / 1.05 var(--font-baslik);
+  }
+  .bolum h2 span {
+    color: var(--metin-3);
+    font: 400 14px var(--font-govde);
+    letter-spacing: 0;
+  }
+  .alt {
+    margin: 0 0 18px;
+    color: var(--metin-2);
+    font-size: 15px;
+  }
+  .izgara {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 14px;
+  }
+  .kart {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 18px;
+    border: 1px solid var(--kart-cizgi);
+    border-radius: 14px;
+    background: var(--kart);
+    box-shadow:
+      0 1px 3px var(--kart-golge),
+      0 6px 18px -10px var(--kart-golge);
+    transition:
+      transform 0.2s,
+      border-color 0.2s;
+  }
+  .kart:hover {
+    border-color: var(--turuncu-dolgu);
+    transform: translateY(-3px);
+  }
+  .kart:target {
+    border-color: var(--turuncu-dolgu);
+  }
+  .kart h3 {
+    margin: 0;
+    font: 600 19px/1.2 var(--font-baslik);
+  }
+  .kart p {
+    margin: 0;
+    color: var(--metin-2);
+    font-size: 14px;
+  }
+  .meta {
+    color: var(--bakir);
+    font-size: 13px;
+  }
+  .ekran {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2.2 / 1;
+    margin-bottom: 6px;
+    border: 1px solid var(--uc-cizgi);
+    border-radius: 10px;
+    background: #0B1410;
+  }
+  .haplar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 6px;
+  }
+  .haplar span {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--hap-zemin);
+    color: var(--hap-metin);
+    font-size: 12px;
+  }
+  .demo {
+    align-self: flex-start;
+    margin-top: 4px;
+    color: var(--bakir);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .zaman {
+    position: relative;
+    display: grid;
+    gap: 14px;
+    padding-left: 28px;
+  }
+  .zaman::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: 6px;
+    width: 4px;
+    border-radius: 2px;
+    background: linear-gradient(#FF7A1A, #C77A36 60%, #6E4220);
+  }
+  .zaman .kart {
+    position: relative;
+  }
+  .zaman .kart::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: -29px;
+    width: 14px;
+    height: 14px;
+    border: 3px solid var(--kagit);
+    border-radius: 50%;
+    background: var(--ayrac-nokta);
+    box-shadow: 0 0 0 2px var(--ayrac);
+  }
+  .zaman .kart.devam::before {
+    background: #FF7A1A;
+    box-shadow:
+      0 0 0 2px #FF7A1A,
+      0 0 14px #FF7A1A;
+  }
+
+  .seviye {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .ledler {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .ledler i {
+    display: inline-block;
+    width: 30px;
+    height: 9px;
+    border-radius: 3px;
+    background: var(--led-sonuk);
+  }
+  .ledler i.yanik {
+    background: var(--turuncu-dolgu);
+  }
+  .seviye b {
+    font-weight: 500;
+  }
+
+  .belgeler {
+    display: grid;
+    gap: 10px;
+  }
+  .belgeler .kart {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+  }
+  .govde {
+    display: flex;
+    flex: 1 1 240px;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .belgeler .haplar {
+    margin-top: 0;
+    padding-top: 0;
+  }
+  .rozet {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    background: var(--rozet-zemin);
+    color: var(--rozet-yazi);
+    font: 600 15px var(--font-baslik);
+  }
+  .kod {
+    color: var(--metin-3);
+    font: 400 12px var(--font-mono);
+    overflow-wrap: anywhere;
+  }
+  .kod button {
+    margin-left: 8px;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--hap-zemin);
+    color: var(--hap-metin);
+    font: 500 11px var(--font-govde);
+    cursor: pointer;
+  }
+  .kod button[hidden] {
+    display: none;
+  }
+
+  .son {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 26px;
+    padding: 26px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--son-zemin-1), var(--son-zemin-2));
+    color: var(--baslik-yazi);
+  }
+  .son h2 {
+    margin: 0;
+    font: 600 26px var(--font-baslik);
+  }
+  .son p {
+    margin: 6px 0 0;
+  }
+  .son .mono,
+  .son .kod {
+    color: var(--baslik-yazi);
+  }
+  .son .dugmeler {
+    margin: 0;
+  }
+  .son .dugmeler a {
+    border-color: rgba(246, 240, 228, 0.4);
+    background: transparent;
+    color: var(--baslik-yazi);
+  }
+  .son .dugmeler a.ana {
+    border-color: var(--turuncu-dolgu);
+    background: var(--turuncu-dolgu);
+    color: var(--turuncu-dolgu-yazi);
+  }
+
+  /* Aşağıdan belirme: yalnızca ilk açılışta ekranın altında kalan bölümler (sema.ts işaretler); JS'siz hep görünür */
+  :global(.gel) {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 0.6s,
+      transform 0.6s;
+  }
+  :global(.gel.var) {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .akim {
+      animation: none;
+      opacity: 0;
+    }
+    .kart {
+      transition: none;
+    }
+    :global(.gel) {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (max-width: 700px) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+    .cip-cizim {
+      order: -1;
+      justify-self: center;
+      max-width: 260px;
+    }
+    .ad {
+      display: none;
+    }
+  }
+  @media (max-width: 600px) {
+    /* telefonda üst şerit iki satır tutar: yapışkan olursa ekranın beşte birini kapatırdı */
+    .ust {
+      position: static;
+    }
+    .sayilar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .sayilar div {
+      min-width: 0;
+      padding: 8px 10px;
+    }
+    .ust .dugme {
+      min-height: 38px;
+      padding: 7px 11px;
+      font-size: 13px;
+    }
+    .gz {
+      display: none;
+    }
+    .cv-dil button {
+      min-height: 32px;
+      padding: 6px 10px;
+    }
+  }
+</style>

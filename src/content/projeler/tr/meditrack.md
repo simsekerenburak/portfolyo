@@ -1,13 +1,10 @@
 ---
-baslik: MediTrack
-kisaAd: MediTrack
-altBaslik: IoT ilaç takip sistemi
-aciklama: Arduino tabanlı fiziksel hatırlatıcı (LCD + buzzer), Python/customtkinter masaüstü uygulaması, Render’da FastAPI backend, Firebase/Firestore ve gerçek zamanlı push bildirimli PWA ile uçtan uca ilaç takibi.
-alan: IoT
-yil: 2026
-tur: tek-kisilik
-durum: tamamlandi
-etiketler: [Arduino, Python, FastAPI, Firebase, PWA]
+baslik: "MediTrack"
+kisaAd: "MediTrack"
+ustSatir: "tek kişilik"
+aciklama: "Arduino hatırlatıcı (LCD + buzzer), Python masaüstü uygulaması, Render’da FastAPI, Firebase ve iPhone’a eklenen PWA ile anlık bildirim."
+etiketler: ["Arduino", "Python", "FastAPI", "Firebase", "PWA"]
+ekran: lcd
 sira: 3
 ---
 

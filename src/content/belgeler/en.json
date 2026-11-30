@@ -2,75 +2,70 @@
   "taslak": true,
   "belgeler": [
     {
+      "id": "nasa-space-apps",
+      "tur": "sertifika",
+      "kisaAd": "NASA",
+      "ad": "NASA Space Apps Challenge 2026",
+      "ustSatir": "Sivas · technical team · Nov 14–15, 2026",
+      "aciklama": "Provided technical support to participants. Certificate: Galactic Team Member.",
+      "rozet": "NASA",
+      "etiketler": [
+        "Hackathon",
+        "Technical support"
+      ]
+    },
+    {
       "id": "ozgecmis",
       "tur": "cv",
-      "kisaAd": "Résumé",
-      "ad": "Résumé",
-      "altBaslik": "Current CV",
-      "aciklama": "You can download my current résumé in Turkish or English.",
-      "yakindaAciklama": "My résumé in Turkish and English will be here very soon.",
-      "dosyalar": [
-        {
-          "dil": "tr",
-          "yol": "/cv/burak-eren-simsek-cv-tr.pdf"
-        },
-        {
-          "dil": "en",
-          "yol": "/cv/burak-eren-simsek-cv-en.pdf"
-        }
-      ]
+      "kisaAd": "Resume",
+      "ad": "Resume",
+      "ustSatir": "PDF · Word",
+      "aciklama": "Generated from the information on this site and refreshed with every update. Download it as PDF or Word from the schematic view.",
+      "rozet": "CV",
+      "etiketler": [
+        "PDF",
+        "Word"
+      ],
+      "demo": {
+        "tur": "cv",
+        "ad": "Open the resume"
+      }
     },
     {
       "id": "ai-business-school",
       "tur": "sertifika",
-      "kisaAd": "AI Business School",
-      "ad": "Yapay Zekaya İlk Adım (First Step into AI)",
-      "kurum": "AI Business School",
-      "tarih": "2026-09",
-      "belgeTuru": "sertifika",
-      "aciklama": "An introductory course on the foundations of artificial intelligence.",
-      "dogrulanabilir": true,
-      "dogrulamaNo": "CERT-094BCBC0"
+      "kisaAd": "First Step into AI",
+      "ad": "First Step into AI",
+      "ustSatir": "AI Business School · Sep 2026",
+      "dogrulamaNo": "CERT-094BCBC0",
+      "rozet": "AI",
+      "etiketler": [
+        "Certificate"
+      ]
     },
     {
       "id": "huawei",
       "tur": "sertifika",
       "kisaAd": "Huawei",
-      "ad": "Data Science and Machine Learning Bootcamp",
-      "kurum": "Huawei",
-      "tarih": "2026-08",
-      "belgeTuru": "katilim",
-      "aciklama": "A bootcamp on data science and machine learning.",
-      "dogrulanabilir": false
+      "ad": "Data Science & ML Bootcamp",
+      "ustSatir": "Huawei · Aug 2026",
+      "aciklama": "Certificate of participation.",
+      "rozet": "HW",
+      "etiketler": [
+        "Bootcamp"
+      ]
     },
     {
       "id": "udemy-flutter",
       "tur": "sertifika",
-      "kisaAd": "Udemy",
-      "ad": "Flutter & Dart: Sıfırdan Mobil App Geliştiriciliğine",
-      "kurum": "Udemy",
-      "tarih": "2026-07",
-      "belgeTuru": "sertifika",
-      "aciklama": "Mobile app development course with Flutter and Dart (25.5 hours).",
-      "dogrulanabilir": true,
-      "dogrulamaNo": "UC-593389b9-5056-430c-9ac2-48217381e84d"
-    },
-    {
-      "id": "nasa-space-apps",
-      "tur": "sertifika",
-      "kisaAd": "NASA Space Apps",
-      "ad": "NASA Space Apps Challenge 2026 – Sivas",
-      "kurum": "NASA Space Apps Challenge",
-      "unvan": "Galactic Team Member",
-      "rol": "technical team (student staff), technical support for the participants",
-      "tarih": "2026-11",
-      "belgeTuru": "sertifika",
-      "aciklama": "14–15 November 2026, Sivas Cumhuriyet University (coordinated by the Faculty of Engineering): the first edition in Sivas, a ~30-hour international hackathon with ~300 participants in 60 teams.",
-      "dogrulanabilir": false,
+      "kisaAd": "Flutter",
+      "ad": "Flutter & Dart",
+      "ustSatir": "Udemy · Jul 2026",
+      "aciklama": "25.5-hour course.",
+      "dogrulamaNo": "UC-593389b9-5056-430c-9ac2-48217381e84d",
+      "rozet": "U",
       "etiketler": [
-        "Hackathon",
-        "Technical support",
-        "Organisation"
+        "Course"
       ]
     }
   ]

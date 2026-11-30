@@ -4,7 +4,6 @@
 // Kartların asıl metni burada YOK: 3D katmanı onu yedek sayfadaki <article>'dan alır (tek kaynak, metin kopyalanmaz).
 // scripts/kontrol.mjs, adadaki her öğe kimliğinin sayfada bir <article aria-labelledby="<kimlik>-baslik"> karşılığı
 // olduğunu denetler. Saf: DOM yok (tests/veri.test.ts).
-import type { Ozet, PaftaOgesi } from '../pafta/tipler';
 
 export interface PcbSapagi {
   /** bölümün kimliği ve adresi: "projeler" → /#projeler */
@@ -39,7 +38,7 @@ export const PCB_VERI_KIMLIGI = 'pcb-veri';
 /** Bölümlerin (yedek sayfadaki paftalarla aynı veri) adaya giden kısa hâli. */
 export function pcbVerisiKur(
   metinler: PcbMetinleri,
-  bolumler: readonly { id: string; ad: string; ogeler: readonly PaftaOgesi[]; ozet: Ozet }[],
+  bolumler: readonly { id: string; ad: string; birim: string; ogeler: readonly { id: string; kisaAd: string }[] }[],
 ): PcbVerisi {
   return {
     surum: 1,
@@ -47,8 +46,8 @@ export function pcbVerisiKur(
     sapaklar: bolumler.map((b) => ({
       id: b.id,
       ad: b.ad,
-      sayi: b.ozet.sayi,
-      birim: b.ozet.etiket,
+      sayi: b.ogeler.length,
+      birim: b.birim,
       ogeler: b.ogeler.map((o) => ({ id: o.id, kisaAd: o.kisaAd })),
     })),
   };

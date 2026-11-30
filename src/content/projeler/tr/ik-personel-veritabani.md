@@ -1,15 +1,11 @@
 ---
-baslik: İK Personel Veritabanı
-kisaAd: İK Veritabanı
-altBaslik: DOĞAKA stajı · personel yönetim web uygulaması
-aciklama: Kurumda kullanılmak üzere IT ekibine teslim edilen personel yönetimi uygulaması. Node.js + SQLite, rol tabanlı yetki, denetim kaydı, çalışan talepleri + İK onayı, Excel içe aktarma, PDF/DOCX rapor.
-alan: web
-yil: 2026
-zaman: Ağu – Eyl 2026
-tur: tek-kisilik
-durum: tamamlandi
-etiketler: [Node.js, SQLite, RBAC, KVKK]
-sira: 4
+baslik: "İK Personel Veritabanı"
+kisaAd: "İK Veritabanı"
+ustSatir: "DOĞAKA stajı · Ağu–Eyl 2026"
+aciklama: "Kurumda kullanılmak üzere IT ekibine teslim edilen personel sistemi: rol yetkilendirme, denetim kayıtları, Excel içe aktarma, PDF/DOCX rapor."
+etiketler: ["Node.js", "SQLite", "RBAC", "KVKK"]
+ekran: tablo
+sira: 8
 ---
 
 DOĞAKA (Doğu Akdeniz Kalkınma Ajansı) stajında geliştirdiğim, kurumda gerçekten kullanılmak üzere IT ekibine teslim edilen personel yönetim web uygulaması.
