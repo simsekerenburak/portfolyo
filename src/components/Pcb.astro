@@ -19,10 +19,7 @@ interface Props {
 const { site } = Astro.props;
 const lang = site.dil;
 const m = METINLER[lang];
-const ada = pcbVerisiKur(
-  { ad: site.hakkimda.ad, unvan: site.hakkimda.unvan, iletisim: m.sema.iletisim, iletisimSatirlari: [site.iletisim.eposta, site.iletisim.githubYazi, site.iletisim.linkedinYazi] },
-  site.bolumler,
-);
+const ada = pcbVerisiKur(site, m);
 ---
 
 <div class="pcb" data-pcb hidden>

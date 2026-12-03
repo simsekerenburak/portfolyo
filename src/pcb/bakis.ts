@@ -38,8 +38,11 @@ export const BAKIS = {
   kusPay: 0.06,
 } as const;
 
+/** Bakış ayarlarının biçimi (BAKIS ve sapaktaki değişkeni). */
+export type BakisAyari = { [K in keyof typeof BAKIS]: number };
+
 /** Yolun s noktasından eğik bakış pozu. nokta: yol.ts → noktaAl çıktısı (x, z, tx, tz). */
-export function egikPoz(nokta: { x: number; z: number; tx: number; tz: number }, b: typeof BAKIS = BAKIS): Poz {
+export function egikPoz(nokta: { x: number; z: number; tx: number; tz: number }, b: Pick<BakisAyari, "geri" | "ileri" | "yukseklik"> = BAKIS): Poz {
   return {
     konum: { x: nokta.x - nokta.tx * b.geri, y: b.yukseklik, z: nokta.z - nokta.tz * b.geri },
     hedef: { x: nokta.x + nokta.tx * b.ileri, y: 0, z: nokta.z + nokta.tz * b.ileri },
@@ -47,7 +50,7 @@ export function egikPoz(nokta: { x: number; z: number; tx: number; tz: number },
 }
 
 /** Eğik bakışın aşağı eğimi (derece). */
-export function egimDerece(b: typeof BAKIS = BAKIS): number {
+export function egimDerece(b: BakisAyari = BAKIS): number {
   return (Math.atan(b.yukseklik / (b.geri + b.ileri)) * 180) / Math.PI;
 }
 
@@ -81,7 +84,7 @@ export function ekranKoordinati(poz: Poz, p: Vektor, fovDerece: number, enBoy: n
  * Bakış yönü dikeyden kusEgim kadar +z'ye eğik: konum = merkez + D·(0, cos α, −sin α).
  * D ikili aramayla: her köşe |x|, |y| ≤ 1 − pay olacak en küçük D.
  */
-export function kusPozu(sinir: { x0: number; x1: number; z0: number; z1: number }, enBoy: number, b: typeof BAKIS = BAKIS): Poz {
+export function kusPozu(sinir: { x0: number; x1: number; z0: number; z1: number }, enBoy: number, b: BakisAyari = BAKIS): Poz {
   const merkez: Vektor = { x: (sinir.x0 + sinir.x1) / 2, y: 0, z: (sinir.z0 + sinir.z1) / 2 };
   const a = (b.kusEgim * Math.PI) / 180;
   const poz = (D: number): Poz => ({ konum: { x: merkez.x, y: D * Math.cos(a), z: merkez.z - D * Math.sin(a) }, hedef: merkez });

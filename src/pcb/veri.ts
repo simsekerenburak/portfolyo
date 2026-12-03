@@ -1,55 +1,36 @@
-// 3D katmanının sayfadan okuduğu kısa veri: sayfadaki JSON adası (CLAUDE.md §3.3).
+// 3D katmanının sayfadan okuduğu veri: sayfadaki JSON adası (CLAUDE.md §3.3).
 //   <script type="application/json" id="pcb-veri">{ … }</script>
-// Yerleşim için gereken her şey burada (sapak kimliği, tabeladaki sayı, öğelerin kimliği ve kısa adı).
-// Kartların asıl metni burada YOK: 3D katmanı onu yedek sayfadaki <article>'dan alır (tek kaynak, metin kopyalanmaz).
-// scripts/kontrol.mjs, adadaki her öğe kimliğinin sayfada bir <article aria-labelledby="<kimlik>-baslik"> karşılığı
-// olduğunu denetler. Saf: DOM yok (tests/veri.test.ts).
+// İçeriği şema görünümüyle AYNI dönüşümden gelir (src/icerik/site.ts → SiteVerisi): çip etiketleri, tabelalar,
+// detay kartı, terminal listeleri. Arayüz metinleri (düğmeler, rehber, terminal, deneme alanı) i18n'den.
+// scripts/kontrol.mjs adadaki her öğe kimliğinin şema görünümünde bir <article id> karşılığı olduğunu denetler.
+// Saf: DOM yok (tests/veri.test.ts).
+import type { SiteVerisi } from '../icerik/site';
+import type { Metinler } from '../i18n';
 
-export interface PcbSapagi {
-  /** bölümün kimliği ve adresi: "projeler" → /#projeler */
-  id: string;
-  /** tabeladaki ad: "Projeler" */
-  ad: string;
-  /** tabeladaki büyük sayı ve birimi: 4 · "proje" */
-  sayi: number;
-  birim: string;
-  ogeler: { id: string; kisaAd: string }[];
-}
-
-/** Çiplerin üstündeki serigrafi yazıları (süs; anlamı DOM'da). */
-export interface PcbMetinleri {
-  /** Hakkımda çipi: "Burak Eren Şimşek" ve unvan */
-  ad: string;
-  unvan: string;
-  /** İletişim panosu: başlık ("İletişim") ve satırları (e-posta, GitHub, LinkedIn) */
-  iletisim: string;
-  iletisimSatirlari: string[];
-}
+/** 3D arayüzünün metinleri (i18n'in alt kümesi). */
+export type UcMetinleri = Pick<Metinler, 'pcb' | 'tur' | 'terminal' | 'muhendis' | 'demo'> & { sema: { ad: string; aciklama: string; etiket: string } };
 
 export interface PcbVerisi {
   /** biçim sürümü: ada değişirse eski önbellekteki betik yanlış okumasın */
-  surum: 1;
-  metinler: PcbMetinleri;
-  sapaklar: PcbSapagi[];
+  surum: 2;
+  site: SiteVerisi;
+  metinler: UcMetinleri;
 }
 
 export const PCB_VERI_KIMLIGI = 'pcb-veri';
 
-/** Bölümlerin (yedek sayfadaki paftalarla aynı veri) adaya giden kısa hâli. */
-export function pcbVerisiKur(
-  metinler: PcbMetinleri,
-  bolumler: readonly { id: string; ad: string; birim: string; ogeler: readonly { id: string; kisaAd: string }[] }[],
-): PcbVerisi {
+export function pcbVerisiKur(site: SiteVerisi, m: Metinler): PcbVerisi {
   return {
-    surum: 1,
-    metinler: { ad: metinler.ad, unvan: metinler.unvan, iletisim: metinler.iletisim, iletisimSatirlari: [...metinler.iletisimSatirlari] },
-    sapaklar: bolumler.map((b) => ({
-      id: b.id,
-      ad: b.ad,
-      sayi: b.ogeler.length,
-      birim: b.birim,
-      ogeler: b.ogeler.map((o) => ({ id: o.id, kisaAd: o.kisaAd })),
-    })),
+    surum: 2,
+    site,
+    metinler: {
+      pcb: m.pcb,
+      tur: m.tur,
+      terminal: m.terminal,
+      muhendis: m.muhendis,
+      demo: m.demo,
+      sema: { ad: m.sema.ad, aciklama: m.sema.aciklama, etiket: m.sema.etiket },
+    },
   };
 }
 
@@ -61,35 +42,35 @@ export function adaMetni(veri: PcbVerisi): string {
   return JSON.stringify(veri).replace(/</g, '\\u003c');
 }
 
-const metin = (x: unknown): x is string => typeof x === 'string' && x.length > 0;
+const metin = (x: unknown): x is string => typeof x === 'string' && x.trim().length > 0;
 
 /**
- * Adayı okur ve biçimini denetler. Bozuksa null döner (3D açılmaz, yedek sayfada kalınır); hata fırlatmaz.
- * Tarayıcıda çalışır: Zod yerine elle küçük bir denetim (giriş betiği ≤ 5 KB gz kalsın).
+ * Adayı okur ve biçimini denetler. Bozuksa null (giriş betiği 3D'yi açmaz, şema görünümünde kalınır); hata fırlatmaz.
+ * Denetim yerleşim ve arayüz için gereken alanlarla sınırlı (içerik build'de Zod'dan geçti).
  */
 export function pcbVerisiOku(json: string | null | undefined): PcbVerisi | null {
   if (!json) return null;
-  let ham: unknown;
+  let v: unknown;
   try {
-    ham = JSON.parse(json);
+    v = JSON.parse(json);
   } catch {
     return null;
   }
-  if (typeof ham !== 'object' || ham === null) return null;
-  const v = ham as { surum?: unknown; sapaklar?: unknown; metinler?: unknown };
-  if (v.surum !== 1 || !Array.isArray(v.sapaklar)) return null;
-  const mt = v.metinler as Partial<Record<keyof PcbMetinleri, unknown>> | null | undefined;
-  if (typeof mt !== 'object' || mt === null || !metin(mt.ad) || !metin(mt.unvan) || !metin(mt.iletisim)) return null;
-  if (!Array.isArray(mt.iletisimSatirlari) || mt.iletisimSatirlari.length > 4 || !mt.iletisimSatirlari.every(metin)) return null;
-  for (const s of v.sapaklar as unknown[]) {
-    if (typeof s !== 'object' || s === null) return null;
-    const sp = s as Partial<Record<keyof PcbSapagi, unknown>>;
-    if (!metin(sp.id) || !metin(sp.ad) || !metin(sp.birim) || typeof sp.sayi !== 'number' || !Array.isArray(sp.ogeler)) return null;
-    for (const o of sp.ogeler as unknown[]) {
+  if (typeof v !== 'object' || v === null) return null;
+  const p = v as Partial<PcbVerisi>;
+  if (p.surum !== 2 || typeof p.site !== 'object' || p.site === null || typeof p.metinler !== 'object' || p.metinler === null) return null;
+  const s = p.site;
+  if (!metin(s.hakkimda?.ad) || !Array.isArray(s.bolumler) || s.bolumler.length === 0) return null;
+  for (const b of s.bolumler as unknown[]) {
+    if (typeof b !== 'object' || b === null) return null;
+    const bb = b as Partial<SiteVerisi['bolumler'][number]>;
+    if (!metin(bb.id) || !metin(bb.ad) || !Array.isArray(bb.ogeler)) return null;
+    for (const o of bb.ogeler as unknown[]) {
       if (typeof o !== 'object' || o === null) return null;
-      const og = o as { id?: unknown; kisaAd?: unknown };
-      if (!metin(og.id) || !metin(og.kisaAd)) return null;
+      const oo = o as Record<string, unknown>;
+      if (!metin(oo.id) || !metin(oo.kisaAd) || !metin(oo.baslik) || !Array.isArray(oo.etiketler)) return null;
     }
   }
-  return ham as PcbVerisi;
+  if (typeof p.metinler.pcb !== 'object' || typeof p.metinler.terminal !== 'object') return null;
+  return p as PcbVerisi;
 }

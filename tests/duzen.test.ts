@@ -1,188 +1,159 @@
-// src/pcb/duzen.ts: içerikten PCB yerleşimi (CLAUDE.md §3.1, §10).
+// Yerleşim (src/pcb/duzen.ts) ve dekor (src/pcb/dekor.ts): prototip ölçüleri, çakışmazlık, açılar, determinizm.
 import { describe, expect, it } from 'vitest';
-import { cakismalar, duzenKur, elemanlar, mulberry32, OLCU, sekilBoslugu, type DuzenGirdisi } from '../src/pcb/duzen';
-import { nokta } from '../src/pcb/geometri';
-import { noktaAl, yolKur } from '../src/pcb/yol';
+import { dekorKur, mulberry32 } from '../src/pcb/dekor';
+import { duzenKur, engeldenUzaklik, kavsakZ, OLCU, sapakUzunlugu, type Duzen } from '../src/pcb/duzen';
+import { noktaParcaUzakligi, parcaParcaUzakligi, type Nokta } from '../src/pcb/geometri';
 
-/** Sitenin bugünkü içeriğiyle aynı sayılar: 5 proje, 3 staj, 5 alan, 5 belge (2026-11-23 akşam). */
-const SITE: DuzenGirdisi = {
-  sapaklar: [
-    { id: 'projeler', ogeler: ['yildiz-takip', 'simsek', 'meditrack', 'ik-personel-veritabani', 'robot-kol'].map((s) => ({ id: `projeler-${s}`, kisaAd: s })) },
-    { id: 'stajlar', ogeler: ['kapsam', 'dogaka', 'demircan'].map((s) => ({ id: `stajlar-${s}`, kisaAd: s })) },
-    { id: 'yetkinlikler', ogeler: ['gomulu', 'yazilim', 'backend', 'mobil', 'yapay-zeka'].map((s) => ({ id: `yetkinlikler-${s}`, kisaAd: s })) },
-    { id: 'belgeler', ogeler: ['ozgecmis', 'ai', 'huawei', 'udemy', 'nasa-space-apps'].map((s) => ({ id: `belgeler-${s}`, kisaAd: s })) },
-  ],
-};
+const SITE = [8, 3, 5, 5];
+const D = duzenKur(SITE);
 
-/** n öğeli sahte sapaklar: [3, 0, 12] → üç sapak */
-const sahte = (sayilar: number[]): DuzenGirdisi => ({
-  sapaklar: sayilar.map((n, k) => ({ id: `s${k}`, ogeler: Array.from({ length: n }, (_, i) => ({ id: `s${k}-o${i}`, kisaAd: `Öğe ${i}` })) })),
-});
+/** parçanın açısı 0°, 45° ya da 90° mi (x–z düzleminde) */
+function aciUygun(a: Nokta, b: Nokta): boolean {
+  const dx = Math.abs(b.x - a.x);
+  const dz = Math.abs(b.z - a.z);
+  return dx < 1e-6 || dz < 1e-6 || Math.abs(dx - dz) < 1e-6;
+}
 
-const GIRDILER: [string, DuzenGirdisi][] = [
-  ['site', SITE],
-  ['boş sapaklar', sahte([0, 0, 0, 0])],
-  ['tek öğe', sahte([1, 1, 1, 1])],
-  ['çok öğe', sahte([12, 9, 15, 7])],
-  ['tek sapak', sahte([4])],
-  ['altı sapak', sahte([2, 5, 1, 6, 3, 4])],
-];
-
-describe('duzenKur: sapaklar', () => {
-  it('sıra ve yön: Projeler sol, Stajlar sağ, Yetkinlikler sol, Belgeler sağ (§3.1)', () => {
-    const d = duzenKur(SITE);
-    expect(d.sapaklar.map((s) => `${s.id}:${s.yon}`)).toEqual(['projeler:sol', 'stajlar:sag', 'yetkinlikler:sol', 'belgeler:sag']);
-    // sol = +x (kamera +z'ye bakarken ekranın solu)
-    expect(d.sapaklar.map((s) => s.isaret)).toEqual([1, -1, 1, -1]);
+describe('duzenKur: prototip ölçüleri', () => {
+  it('kavşaklar 26 / 46 / 66 / 86; hat z = 106’da biter (Z0 + 20·4 + 16)', () => {
+    expect(D.sapaklar.map((s) => s.kavsakZ)).toEqual([26, 46, 66, 86]);
+    expect(kavsakZ(0)).toBe(26);
+    expect(D.zSon).toBe(106);
+    expect(D.sMin).toBe(-2);
+    expect(D.sMax).toBe(102);
   });
 
-  it('prototip ölçüleri: kavşaklar z = 26 / 44 / 62 / 80; Hakkımda dik pano yolun sağ kenarında', () => {
-    const d = duzenKur(SITE);
-    expect(d.sapaklar.map((s) => s.kavsak.z)).toEqual([26, 44, 62, 80]);
-    const hakkimda = d.panolar.find((p) => p.id === 'hakkimda')!;
-    expect(hakkimda.merkez).toEqual(nokta(OLCU.hakkimdaX, OLCU.hakkimdaZ));
-    // sağ kenarda (x < 0), yan yolla arasında boşluk var; yerde yatık Hakkımda/konnektör çipi yok
-    expect(hakkimda.merkez.x + hakkimda.yariX).toBeLessThan(-OLCU.yanOfset - OLCU.yanGenislik / 2);
-    expect(d.cipler.every((c) => c.tur === 'bolum' || c.tur === 'oge')).toBe(true);
-    expect(d.anaHat.sonZ).toBe(98);
+  it('sapaklar sol / sağ dönüşümlü; Projeler solda (+x)', () => {
+    expect(D.sapaklar.map((s) => s.isaret)).toEqual([1, -1, 1, -1]);
   });
 
-  it.each(GIRDILER)('%s: her öğenin bir çipi ve bağı var, sıra içerikle aynı', (_ad, g) => {
-    const d = duzenKur(g);
-    g.sapaklar.forEach((s, k) => {
-      const ds = d.sapaklar[k]!;
-      expect(ds.ogeler.map((o) => o.id)).toEqual(s.ogeler.map((o) => o.id));
-      expect(ds.ogeler.map((o) => o.kisaAd)).toEqual(s.ogeler.map((o) => o.kisaAd));
-      // sapak boyunca her 6 birimde bir, iki yana dönüşümlü
-      ds.ogeler.forEach((o, i) => {
-        expect(o.u).toBe(OLCU.ilkOge + OLCU.ogeAralik * i);
-        expect(o.taraf).toBe(i % 2 === 0 ? 1 : -1);
-      });
-    });
-    // her öğe çipi cipler listesinde
-    const cipKimlikleri = new Set(d.cipler.map((c) => c.id));
-    for (const s of g.sapaklar) for (const o of s.ogeler) expect(cipKimlikleri.has(`${o.id}-cip`)).toBe(true);
+  it('sapak uzunluğu öğe sayısından: 7 + 6·n + 3; kamera ucun 2 gerisinde durur', () => {
+    expect(D.sapaklar.map((s) => s.uzunluk)).toEqual([58, 28, 40, 40]);
+    expect(sapakUzunlugu(0)).toBe(sapakUzunlugu(1));
+    expect(D.sapaklar[0]!.uMax).toBe(56);
   });
 
-  it('sapak öğe sayısıyla uzar (6 birim × öğe), en az 11', () => {
-    const d = duzenKur(sahte([0, 1, 4, 10]));
-    const duzBoy = (k: number) => Math.abs(d.sapaklar[k]!.noktalar[2].x - d.sapaklar[k]!.noktalar[1].x);
-    expect(duzBoy(0)).toBe(11);
-    expect(duzBoy(1)).toBe(11);
-    expect(duzBoy(2)).toBe(OLCU.ilkOge + 6 * 3 + OLCU.sonPay);
-    expect(duzBoy(3)).toBe(OLCU.ilkOge + 6 * 9 + OLCU.sonPay);
+  it('öğeler 6 birim arayla, sırayla iki yanda (z = zl ∓ 3,4)', () => {
+    const p = D.sapaklar[0]!;
+    expect(p.ogeler.map((o) => o.merkez.x)).toEqual([7, 13, 19, 25, 31, 37, 43, 49]);
+    p.ogeler.forEach((o, i) => expect(o.merkez.z - p.z).toBeCloseTo(i % 2 ? 3.4 : -3.4, 9));
+    const st = D.sapaklar[1]!;
+    expect(st.ogeler.map((o) => o.merkez.x)).toEqual([-7, -13, -19]);
   });
 
-  it('yinelenen kimlik → hata', () => {
-    expect(() => duzenKur({ sapaklar: [{ id: 'a', ogeler: [{ id: 'x', kisaAd: 'x' }] }, { id: 'b', ogeler: [{ id: 'x', kisaAd: 'y' }] }] })).toThrow(/yinelenen/);
+  it('tahta bütün yerleşimi kapsar (8 projelik uzun sapak tahtadan taşmaz)', () => {
+    for (const s of D.sapaklar) {
+      const uc = s.bolumCipi.merkez.x + s.isaret * s.bolumCipi.yari;
+      expect(uc).toBeGreaterThan(D.tahta.x0);
+      expect(uc).toBeLessThan(D.tahta.x1);
+    }
+    expect(D.tahta.x1).toBe(-D.tahta.x0);
+    expect(D.tahta.x1).toBeGreaterThanOrEqual(OLCU.tahtaYariEnAz);
   });
 });
 
-describe('duzenKur: çakışma yok', () => {
-  it.each(GIRDILER)('%s: kasıtlı değmeler dışında her parça arasında en az boşluk var', (_ad, g) => {
-    expect(cakismalar(duzenKur(g))).toEqual([]);
+describe('duzenKur: kurallar', () => {
+  it('bütün yollar 0° / 45° / 90°', () => {
+    for (const iz of D.izler) expect(aciUygun(iz.a, iz.b), JSON.stringify(iz)).toBe(true);
+    for (const s of D.sapaklar) for (let i = 1; i < s.yol.length; i++) expect(aciUygun(s.yol[i - 1]!, s.yol[i]!)).toBe(true);
   });
 
-  it('kasıtlı değmeler gerçekten değiyor (liste uydurma değil)', () => {
-    const d = duzenKur(SITE);
-    const harita = new Map(elemanlar(d).map((e) => [e.id, e]));
-    for (const [a, b] of d.temaslar) {
-      const ea = harita.get(a);
-      const eb = harita.get(b);
-      expect(ea, a).toBeDefined();
-      expect(eb, b).toBeDefined();
-      expect(sekilBoslugu(ea!.sekil, eb!.sekil), `${a} ↔ ${b}`).toBeLessThanOrEqual(1e-9);
+  it('öğe çipleri birbirine, bölüm çipine, tabelaya ve sapağın yoluna değmez', () => {
+    for (const s of D.sapaklar) {
+      const ogeler = s.ogeler.map((o) => o.merkez);
+      for (let i = 0; i < ogeler.length; i++) {
+        for (let j = i + 1; j < ogeler.length; j++) expect(Math.hypot(ogeler[i]!.x - ogeler[j]!.x, ogeler[i]!.z - ogeler[j]!.z)).toBeGreaterThan(2 * OLCU.padYari);
+        // çip gövdesi sapak ekseninden uzak (bağ yolu kısa ama gövde yolun üstünde değil)
+        expect(noktaParcaUzakligi(ogeler[i]!, s.yol[2]!, s.yol[3]!)).toBeGreaterThan(OLCU.ogeYari + OLCU.sapakGenislik / 2);
+        expect(Math.hypot(ogeler[i]!.x - s.bolumCipi.merkez.x, ogeler[i]!.z - s.bolumCipi.merkez.z)).toBeGreaterThan(OLCU.bolumYari + OLCU.padYari);
+      }
+      // tabela ana hatta ve sapağa değmez
+      expect(Math.abs(s.tabela.x)).toBeGreaterThan(OLCU.anaGenislik / 2 + 1);
+      expect(noktaParcaUzakligi(s.tabela, s.yol[1]!, s.yol[2]!)).toBeGreaterThan(1);
     }
   });
 
-  it('yan yol, sapağın çıktığı tarafta kavşakta kesilir; öteki tarafta kesintisiz', () => {
-    const d = duzenKur(SITE);
-    // sol tarafta 2 sapak (Projeler, Yetkinlikler) → 3 parça; sağda 2 sapak → 3 parça
-    expect(d.izler.filter((i) => i.id.startsWith('yan-sol-'))).toHaveLength(3);
-    expect(d.izler.filter((i) => i.id.startsWith('yan-sag-'))).toHaveLength(3);
-    const tek = duzenKur(sahte([3]));
-    expect(tek.izler.filter((i) => i.id.startsWith('yan-sag-'))).toHaveLength(1);
+  it('farklı sapakların yolları kesişmez', () => {
+    for (let a = 0; a < D.sapaklar.length; a++) {
+      for (let b = a + 1; b < D.sapaklar.length; b++) {
+        const A = D.sapaklar[a]!.yol.slice(1);
+        const B = D.sapaklar[b]!.yol.slice(1);
+        for (let i = 1; i < A.length; i++) for (let j = 1; j < B.length; j++) expect(parcaParcaUzakligi(A[i - 1]!, A[i]!, B[j - 1]!, B[j]!)).toBeGreaterThan(2);
+      }
+    }
   });
 
-  it('parçalar büyürse kavşak aralığı açılır (18 yetmezse)', () => {
-    // Bölüm çipi enine çok genişse aynı taraftaki sapaklar (36 birim arayla) çakışırdı
-    const d = duzenKur(SITE, { bolumYariEn: 20 });
-    expect(cakismalar(d)).toEqual([]);
-    const aralar = d.sapaklar.slice(1).map((s, k) => s.kavsak.z - d.sapaklar[k]!.kavsak.z);
-    expect(Math.max(...aralar)).toBeGreaterThan(18);
-    expect(Math.min(...aralar)).toBeGreaterThanOrEqual(18);
-    // normal ölçülerde aralık 18'de kalır
-    const normal = duzenKur(SITE);
-    expect(normal.sapaklar.slice(1).map((s, k) => s.kavsak.z - normal.sapaklar[k]!.kavsak.z)).toEqual([18, 18, 18]);
+  it('aynı girdi → aynı yerleşim (deterministik)', () => {
+    expect(duzenKur(SITE)).toEqual(D);
+  });
+
+  it('öğe sayısı değişince yerleşim içerikten hesaplanır', () => {
+    const iki = duzenKur([2, 1]);
+    expect(iki.sapaklar).toHaveLength(2);
+    expect(iki.zSon).toBe(10 + 40 + 16);
+    expect(iki.sapaklar[0]!.ogeler).toHaveLength(2);
+  });
+
+  it('engeldenUzaklik: daire ve kalın parça', () => {
+    expect(engeldenUzaklik({ tur: 'daire', m: { x: 0, z: 0 }, r: 1 }, { x: 3, z: 0 })).toBeCloseTo(2);
+    expect(engeldenUzaklik({ tur: 'parca', a: { x: 0, z: 0 }, b: { x: 0, z: 10 }, yari: 0.5 }, { x: 2, z: 5 })).toBeCloseTo(1.5);
+    expect(engeldenUzaklik({ tur: 'parca', a: { x: 0, z: 0 }, b: { x: 0, z: 10 }, yari: 0.5 }, { x: 0, z: 12 })).toBeCloseTo(1.5);
   });
 });
 
-describe('duzenKur: yalnızca 0° / 45° / 90° açılar', () => {
-  it.each(GIRDILER)('%s: her bakır yolun doğrultusu 45°\'nin katı', (_ad, g) => {
-    for (const iz of duzenKur(g).izler) {
-      const aci = (Math.atan2(iz.b.z - iz.a.z, iz.b.x - iz.a.x) * 180) / Math.PI;
-      const kalan = ((aci % 45) + 45) % 45;
-      expect(Math.min(kalan, 45 - kalan), iz.id).toBeLessThan(1e-9);
-    }
-  });
-});
+describe('dekorKur', () => {
+  const dk = dekorKur(D);
+  const icinde = (d: Duzen, p: Nokta) => p.x > d.tahta.x0 && p.x < d.tahta.x1 && p.z > d.tahta.z0 && p.z < d.tahta.z1;
 
-describe('duzenKur: determinizm', () => {
-  it('aynı girdi → aynı yerleşim (kopya girdiyle de)', () => {
-    expect(duzenKur(structuredClone(SITE))).toEqual(duzenKur(SITE));
+  it('mulberry32: aynı tohum aynı dizi, [0, 1)', () => {
+    const a = mulberry32(42);
+    const b = mulberry32(42);
+    const dizi = Array.from({ length: 100 }, () => a());
+    expect(Array.from({ length: 100 }, () => b())).toEqual(dizi);
+    expect(dizi.every((x) => x >= 0 && x < 1)).toBe(true);
   });
 
-  it('dağınık via\'lar her seferinde aynı yerde; yeterince var', () => {
-    const a = duzenKur(SITE).vialar.filter((v) => v.id.startsWith('dag-'));
-    const b = duzenKur(SITE).vialar.filter((v) => v.id.startsWith('dag-'));
-    expect(a).toEqual(b);
-    expect(a.length).toBeGreaterThan(OLCU.dagViaSayi * 0.8);
+  it('kart dolu: büyük çipler, kondansatörler, yollar, yüzlerce SMD, konnektörler, etiketler', () => {
+    expect(dk.buyukCipler.length).toBeGreaterThanOrEqual(8);
+    expect(dk.kondansatorler.length).toBeGreaterThanOrEqual(8);
+    expect(dk.yollar.length).toBeGreaterThanOrEqual(20);
+    expect(dk.smd.length).toBeGreaterThan(300);
+    expect(dk.pinHeaderlar).toHaveLength(2);
+    expect(dk.yazilar.map((y) => y.metin)).toContain('BES-PCB rev 1.0');
+    expect(dk.siluetler).toHaveLength(14);
   });
 
-  it('mulberry32: aynı tohum aynı dizi, [0, 1) aralığında', () => {
-    const r1 = mulberry32(7);
-    const r2 = mulberry32(7);
-    for (let i = 0; i < 1000; i++) {
-      const x = r1();
-      expect(x).toBe(r2());
-      expect(x).toBeGreaterThanOrEqual(0);
-      expect(x).toBeLessThan(1);
-    }
-  });
-});
-
-describe('duzenKur: kamera yolları', () => {
-  it('ana hat: kamera z = 0\'dan İletişim panosuna 6 birim kalaya', () => {
-    const d = duzenKur(SITE);
-    const [bas, son] = d.anaHat.kameraNoktalari;
-    expect(bas).toEqual(nokta(0, 0));
-    // İletişim panosu hattın sonunda: hat panonun tabanında biter, kamera 6 birim kala durur
-    const iletisim = d.panolar.find((p) => p.id === 'iletisim')!;
-    expect(iletisim.merkez.z - iletisim.yariZ - son.z).toBeCloseTo(OLCU.kameraDurmaPayi, 12);
-    expect(iletisim.merkez.z - iletisim.yariZ).toBeCloseTo(d.anaHat.sonZ, 12);
-    // kavşağın ana hattaki s'i = kavşak z'si (kamera z = 0'dan başlar)
-    expect(d.sapaklar.map((s) => s.anaS)).toEqual([26, 44, 62, 80]);
-  });
-
-  it.each(GIRDILER)('%s: sapak kamera yolu yol.ts ile kurulabiliyor; bölüm çipine 6 kala bitiyor', (_ad, g) => {
-    const d = duzenKur(g);
-    for (const s of d.sapaklar) {
-      const yol = yolKur(s.kameraNoktalari, OLCU.kameraYaricap);
-      const son = noktaAl(yol, yol.uzunluk);
-      expect(son.tx).toBeCloseTo(s.isaret, 12); // ana hatta dik, sapak yönünde
-      const yakinKenar = s.bolumCipi.merkez.x - s.isaret * s.bolumCipi.yariX;
-      // öğe yokken düz kısım kısa: durma noktası en az 0,5 birim içeride
-      expect(Math.abs(yakinKenar - son.x)).toBeGreaterThanOrEqual(Math.min(OLCU.kameraDurmaPayi, OLCU.duzEnAz - OLCU.gomulu - 0.5) - 1e-9);
-      expect(Math.abs(yakinKenar - son.x)).toBeLessThanOrEqual(OLCU.kameraDurmaPayi + 1e-9);
+  it('dekor parçaları ana yollara, çiplere, tabelalara değmez (duzen.engeller)', () => {
+    const parcalar: { m: Nokta; r: number }[] = [
+      ...dk.buyukCipler.map((c) => ({ m: c.merkez, r: c.yari })),
+      ...dk.kondansatorler.map((c) => ({ m: c.merkez, r: c.r })),
+      ...dk.smd.map((c) => ({ m: c.merkez, r: 0.35 })),
+    ];
+    for (const p of parcalar) {
+      for (const e of D.engeller) expect(engeldenUzaklik(e, p.m)).toBeGreaterThan(p.r * 0.99 - 1e-9);
     }
   });
 
-  it('site: son öğe, durma noktasından görülecek kadar önde (≥ 3 birim)', () => {
-    const d = duzenKur(SITE);
-    for (const s of d.sapaklar) {
-      const durma = s.kameraNoktalari[2];
-      const sonOge = s.ogeler.at(-1)!;
-      expect(s.isaret * (sonOge.cip.merkez.x - durma.x)).toBeGreaterThanOrEqual(3);
+  it('dekor parçaları birbirine değmez (büyük çipler, kondansatörler, SMD)', () => {
+    const daireler = [...dk.buyukCipler.map((c) => ({ m: c.merkez, r: c.yari * 1.3 })), ...dk.kondansatorler.map((c) => ({ m: c.merkez, r: c.r })), ...dk.smd.map((c) => ({ m: c.merkez, r: 0.3 }))];
+    for (let i = 0; i < daireler.length; i++) {
+      for (let j = i + 1; j < daireler.length; j++) {
+        const a = daireler[i]!;
+        const b = daireler[j]!;
+        expect(Math.hypot(a.m.x - b.m.x, a.m.z - b.m.z)).toBeGreaterThan(a.r + b.r - 1e-9);
+      }
     }
+  });
+
+  it('ikincil yollar yalnızca 0° / 45° / 90° ve tahtanın içinde', () => {
+    for (const y of dk.yollar) {
+      for (let i = 1; i < y.noktalar.length; i++) expect(aciUygun(y.noktalar[i - 1]!, y.noktalar[i]!)).toBe(true);
+      for (const p of y.noktalar) expect(icinde(D, p)).toBe(true);
+    }
+    for (const c of dk.buyukCipler) expect(icinde(D, c.merkez)).toBe(true);
+  });
+
+  it('deterministik: aynı yerleşim → aynı dekor', () => {
+    expect(dekorKur(D)).toEqual(dk);
   });
 });
