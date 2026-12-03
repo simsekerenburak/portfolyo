@@ -38,6 +38,15 @@ export const BAKIS = {
   kusPay: 0.06,
 } as const;
 
+/**
+ * Dikey görüş açısı (derece). Yatay ekranda prototipin 48°'si. Dikey (telefon) ekranda yatay görüş çok daralır
+ * (390 × 844'te 48° dikey → 23° yatay); açı en-boy oranı küçüldükçe doğrusal büyür, en fazla 72°:
+ *   enBoy ≥ 1 → 48;  enBoy < 1 → min(72, 48 + 45·(1 − enBoy))
+ */
+export function dikeyFov(enBoy: number): number {
+  return enBoy >= 1 ? BAKIS.fov : Math.min(72, BAKIS.fov + 45 * (1 - Math.max(0, enBoy)));
+}
+
 /** Bakış ayarlarının biçimi (BAKIS ve sapaktaki değişkeni). */
 export type BakisAyari = { [K in keyof typeof BAKIS]: number };
 

@@ -695,17 +695,33 @@ const ada = pcbVerisiKur(site, m);
   }
 
   @media (max-width: 600px) {
+    /* beş düğme tek satıra sığar (390 px'te ≈ 355 px), konum hapı altında */
     .ust {
-      right: 10px;
-      left: 10px;
-      gap: 6px;
+      right: 8px;
+      left: 8px;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      gap: 4px;
     }
     .ust .dugme {
-      padding: 7px 10px;
+      min-height: 38px;
+      padding: 0 8px;
       font-size: 12px;
+      white-space: nowrap;
     }
     .konum {
       top: calc(clamp(46px, 6vh, 64px) + 46px);
+      left: 8px;
+    }
+    .konum .dugme,
+    .yer {
+      min-height: 38px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+    .yer {
+      display: inline-flex;
+      align-items: center;
     }
     .ipucu {
       bottom: 70px;
@@ -727,13 +743,20 @@ const ada = pcbVerisiKur(site, m);
     .demo-not {
       display: none;
     }
+    /* telefonda bilgi kutusu denetimlerin altında, akışta (tuvalin üstüne binmez) */
     .demo-bilgi {
-      top: 10px;
-      right: 10px;
-      bottom: auto;
-      left: auto;
+      position: static;
+      order: 1;
+      margin: 6px 8px 0;
       padding: 6px 8px;
       font-size: 11px;
+      line-height: 1.45;
+    }
+    .demo-ust {
+      order: 0;
+    }
+    .demo-tuval {
+      order: 2;
     }
     .demo-ust label {
       font-size: 12px;

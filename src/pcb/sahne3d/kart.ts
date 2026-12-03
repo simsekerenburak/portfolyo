@@ -201,7 +201,7 @@ export function kartKur(d: Duzen, dk: Dekor, m: Malzemeler, s: KartSecenekleri):
     ['kap', m.smd],
   ] as const) {
     const liste = dk.smd.filter((x) => x.tur === tur);
-    const mesh = ornekli(kutu, mat, liste.length, (i, o) => (o.position.set(liste[i]!.merkez.x, 0.11, liste[i]!.merkez.z), o.rotation.set(0, liste[i]!.dik ? Math.PI / 2 : 0, 0), o.scale.set(0.7, 0.22, 0.36)), { at: true, al: false });
+    const mesh = ornekli(kutu, mat, liste.length, (i, o) => (o.position.set(liste[i]!.merkez.x, 0.11, liste[i]!.merkez.z), o.rotation.set(0, liste[i]!.dik ? Math.PI / 2 : 0, 0), o.scale.set(0.7, 0.22, 0.36)));
     grup.add(mesh);
     ayrinti.push(mesh);
   }

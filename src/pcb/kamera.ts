@@ -7,7 +7,7 @@
 // Kamera bu hedefe üstel yaklaşır: her karede aradaki farkın a = 1 − e^(−dt·oran) kadarını kapatır. Kare hızından
 // bağımsızdır (a, dt'nin üstel fonksiyonu: iki yarım adım bir tam adımla aynı yeri verir). Bu yüzden ana hattan
 // sapağa geçişte kamera kendiliğinden yumuşak bir kavisle döner (prototipte onaylanan hareket).
-import { BAKIS, egikPoz, karistir, kusPozu, type Poz } from './bakis';
+import { BAKIS, dikeyFov, egikPoz, karistir, kusPozu, type Poz } from './bakis';
 import type { Duzen } from './duzen';
 import type { Gezinti } from './gezinti';
 
@@ -18,7 +18,7 @@ export const KAMERA_ORAN = { normal: 3.5, kus: 2.2, acilis: 1.4 } as const;
 export const SAPAK_BAKIS = { ...BAKIS, geri: 10, ileri: 8 } as const;
 
 export function hedefPoz(g: Pick<Gezinti, 'mod' | 's' | 'u' | 'bi'>, d: Duzen, enBoy: number): Poz {
-  if (g.mod === 'kus') return kusPozu(d.sinir, enBoy);
+  if (g.mod === 'kus') return kusPozu(d.sinir, enBoy, { ...BAKIS, fov: dikeyFov(enBoy) });
   if (g.mod === 'sapak' && g.bi !== null && d.sapaklar[g.bi]) {
     const sp = d.sapaklar[g.bi]!;
     return egikPoz({ x: sp.isaret * (4 + g.u), z: sp.z, tx: sp.isaret, tz: 0 }, SAPAK_BAKIS);

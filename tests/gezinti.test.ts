@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { ACILIS, acilisGoruldu, acilisKaresi, yolParlakligi } from '../src/pcb/acilis';
 import { duzenKur } from '../src/pcb/duzen';
-import { ekranKoordinati } from '../src/pcb/bakis';
+import { dikeyFov, ekranKoordinati } from '../src/pcb/bakis';
 import {
   adrestenDurum,
   adresParcasi,
@@ -143,7 +143,7 @@ describe('kamera', () => {
         [D.sinir.x0, D.sinir.z1],
         [D.sinir.x1, D.sinir.z1],
       ] as const) {
-        const e = ekranKoordinati(p, { x, y: 0, z }, 48, enBoy)!;
+        const e = ekranKoordinati(p, { x, y: 0, z }, dikeyFov(enBoy), enBoy)!;
         expect(Math.abs(e.x)).toBeLessThanOrEqual(1);
         expect(Math.abs(e.y)).toBeLessThanOrEqual(1);
       }
@@ -160,6 +160,13 @@ describe('kamera', () => {
     for (let i = 0; i < 200; i++) p = yaklas(p, b, 1 / 60, KAMERA_ORAN.normal);
     expect(pozFarki(p, b)).toBeLessThan(0.01);
     expect(yaklas(a, b, 0, 3.5)).toEqual(a);
+  });
+
+  it('dikey görüş açısı: yatay ekranda 48°, telefonda genişler (en fazla 72°)', () => {
+    expect(dikeyFov(1440 / 900)).toBe(48);
+    expect(dikeyFov(1)).toBe(48);
+    expect(dikeyFov(390 / 844)).toBeGreaterThan(65);
+    expect(dikeyFov(0.1)).toBe(72);
   });
 
   it('sis kamera yükseldikçe uzar', () => {

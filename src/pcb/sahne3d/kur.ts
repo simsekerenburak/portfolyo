@@ -33,7 +33,7 @@ import { demoKur } from '../../kol/demo';
 import { Kol } from '../../kol/kol';
 import { acilisGoruldu, acilisGorulduYaz, acilisKaresi, ACILIS } from '../acilis';
 import { arayuzKur } from '../arayuz';
-import { BAKIS, type Poz } from '../bakis';
+import { BAKIS, dikeyFov, type Poz } from '../bakis';
 import { dekorKur } from '../dekor';
 import { duzenKur } from '../duzen';
 import { ekranDili } from '../ekranlar';
@@ -156,6 +156,8 @@ export async function kur({ tuval, veri, kok, kayboldu, semayaGec }: KurSecenekl
     H = tuval.clientHeight || window.innerHeight;
     renderer.setSize(W, H, false);
     kamera.aspect = W / H;
+    kamera.fov = dikeyFov(W / H);
+    etiketler.panoyuYerlestir(W / H);
     kamera.updateProjectionMatrix();
     kol.boyut(W, H, window.devicePixelRatio || 1);
   };
@@ -297,6 +299,8 @@ export async function kur({ tuval, veri, kok, kayboldu, semayaGec }: KurSecenekl
     b.type = 'button';
     b.setAttribute('aria-label', h.etiket);
     b.dataset.hedef = h.tur === 'oge' ? site.bolumler[h.bi]!.ogeler[h.i!]!.id : `${h.tur}-${bolumIdleri[h.bi]}`;
+    // üst üste binen düğmelerde (özellikle kuş bakışında) tabela önce, sonra bölüm, sonra öğe
+    b.style.zIndex = h.tur === 'tabela' ? '3' : h.tur === 'bolum' ? '2' : '1';
     b.addEventListener('click', (e) => hedefSecildi(h, e.detail === 0));
     if (h.tur !== 'oge') {
       b.addEventListener('pointerenter', () => (vurgu = g.mod !== 'sapak' && !acilis.surer ? h.bi : null));
@@ -484,11 +488,12 @@ export async function kur({ tuval, veri, kok, kayboldu, semayaGec }: KurSecenekl
     const og = duzen.sapaklar[bi]?.ogeler[i];
     return og ? ekranda(tmp2.set(og.merkez.x, 0.6, og.merkez.z)) : { x: W / 2, y: H / 2 };
   };
-  /** Canlı ekran kameraya yakın ve kadrajda mı (yalnızca onlar güncellenir) */
-  const yakinMi = (s: Sprite) => {
-    if (s.position.distanceTo(kamera.position) > 70 && g.mod !== 'kus') return false;
+  /** Canlı ekranın kameraya uzaklığı; kadraj dışındaysa ya da çok uzaksa null (güncellenmez) */
+  const ekranUzakligi = (s: Sprite) => {
+    const u = s.position.distanceTo(kamera.position);
+    if (u > 70 && g.mod !== 'kus') return null;
     tmp.copy(s.position).project(kamera);
-    return tmp.z < 1 && Math.abs(tmp.x) < 1.2 && Math.abs(tmp.y) < 1.2;
+    return tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1 ? u : null;
   };
   const hedefleriKonumla = () => {
     yukari.set(0, 1, 0).applyQuaternion(kamera.quaternion);
@@ -574,6 +579,10 @@ export async function kur({ tuval, veri, kok, kayboldu, semayaGec }: KurSecenekl
   let onceki = 0;
   let muhZaman = 0;
   let isikOrani = acilis.surer ? 0 : 1;
+  /** ilk karede bütün canlı ekranlar bir kez çizilir (uzaktakiler boş kalmasın) */
+  let ilkEkranlar = true;
+  /** düğmeler yalnızca kamera ya da etiketler değişince yeniden konumlanır */
+  const sonPoz = { k: '' };
 
   const dongu = (simdi: number) => {
     if (durdu) return;
@@ -638,7 +647,8 @@ export async function kur({ tuval, veri, kok, kayboldu, semayaGec }: KurSecenekl
     }
 
     canli.guncelle(dt, simdi, { cephe, vurgu, ledler: ledler && (!acilis.surer || acilis.t > ACILIS.led), hazir: !acilis.surer });
-    etiketler.ekranlariGuncelle(simdi / 1000, yakinMi, azHareket && simdi < 1500);
+    etiketler.ekranlariGuncelle(simdi / 1000, ekranUzakligi, ilkEkranlar);
+    ilkEkranlar = false;
     renderer.render(sahne, kamera);
 
     // Robot kol ve detay kartı
@@ -666,7 +676,11 @@ export async function kur({ tuval, veri, kok, kayboldu, semayaGec }: KurSecenekl
       const th = turHedefi(arayuz.tur.durum.i);
       arayuz.tur.isaretKonumla(th.x, th.y);
     }
-    hedefleriKonumla();
+    const pozAnahtari = `${poz.konum.x.toFixed(3)},${poz.konum.y.toFixed(3)},${poz.konum.z.toFixed(3)},${poz.hedef.x.toFixed(3)},${poz.hedef.z.toFixed(3)},${g.mod},${g.bi},${W},${H},${acilis.surer}`;
+    if (pozAnahtari !== sonPoz.k) {
+      sonPoz.k = pozAnahtari;
+      hedefleriKonumla();
+    }
 
     // Adres (history.replaceState: geçmişe kayıt eklenmez, Geri siteden çıkar)
     const acikOge = tasima?.evre === 'tut' ? site.bolumler[tasima.bi]!.ogeler[tasima.i]!.id : null;
@@ -714,10 +728,14 @@ export async function kur({ tuval, veri, kok, kayboldu, semayaGec }: KurSecenekl
         else if (karar.tur === 'duz-oner') kok.dataset.duzOner = '1';
       }
     }
-    kok.dataset.s = sY.toFixed(2);
-    kok.dataset.cizim = String(renderer.info.render.calls);
-    kok.dataset.ucgen = String(renderer.info.render.triangles);
-    kok.dataset.kart = acikOge ?? '';
+    const yaz = (ad: string, deger: string) => {
+      if (kok.dataset[ad] !== deger) kok.dataset[ad] = deger;
+    };
+    yaz('s', sY.toFixed(2));
+    yaz('cizim', String(renderer.info.render.calls));
+    yaz('ucgen', String(renderer.info.render.triangles));
+    yaz('acikKart', acikOge ?? '');
+    if (acilis.surer) yaz('acilisT', acilis.t.toFixed(1));
     kok.dataset.kareJs = (performance.now() - jsBas).toFixed(2);
   };
 
@@ -750,7 +768,7 @@ export async function kur({ tuval, veri, kok, kayboldu, semayaGec }: KurSecenekl
       ortam.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
-      for (const ad of ['kademe', 's', 'mod', 'cizim', 'ucgen', 'kart', 'acilis', 'kareJs', 'duzOner']) delete kok.dataset[ad];
+      for (const ad of ['kademe', 's', 'mod', 'cizim', 'ucgen', 'acikKart', 'acilis', 'acilisT', 'kareJs', 'duzOner']) delete kok.dataset[ad];
     },
   };
 }

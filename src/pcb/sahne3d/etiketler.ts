@@ -32,6 +32,14 @@ interface Etiket {
   buyut: number;
 }
 
+/** Canlı ekran dokusu: 384 × 255 (çizim 512 × 340 düzeninde, 0,75 ölçekle). Her güncelleme GPU'ya doku yükler. */
+const EKRAN_EN = 384;
+const EKRAN_BOY = 255;
+const EKRAN_OLCEK = EKRAN_EN / 512;
+/** saniyede en fazla bu kadar güncelleme ve aynı anda en fazla bu kadar ekran (en yakınlar) */
+const EKRAN_HZ = 12;
+const EKRAN_EN_FAZLA = 4;
+
 export interface CanliEkran {
   tuval: TuvalDokusu;
   ekran: EkranTuru;
@@ -78,7 +86,7 @@ export function etiketlerKur(d: Duzen, site: SiteVerisi, m: Malzemeler, t: Etike
 
   // ── Hakkımda panosu (prototip: 9 × 4,9, yolun sağında) ──
   const h = site.hakkimda;
-  sprite(
+  const hakkimdaPano = sprite(
     cizilmis(1024, 560, (x, w, hh) => {
       yuvarlakYol(x, 8, 8, w - 16, hh - 16, 40);
       x.fillStyle = R.panoZemin;
@@ -188,7 +196,7 @@ export function etiketlerKur(d: Duzen, site: SiteVerisi, m: Malzemeler, t: Etike
       const cip = new Vector3(og.merkez.x, 0.6, og.merkez.z);
       let s: Sprite;
       if (o.ekran) {
-        const tuval = tuvalDokusu(512, 340);
+        const tuval = tuvalDokusu(EKRAN_EN, EKRAN_BOY);
         s = sprite(tuval.doku, 3.4, 2.26, new Vector3(og.merkez.x, 2.4, og.merkez.z), 2.2);
         canlilar.push({ tuval, ekran: o.ekran, ad: o.kisaAd, sprite: s });
       } else if (o.seviye) {
@@ -265,6 +273,19 @@ export function etiketlerKur(d: Duzen, site: SiteVerisi, m: Malzemeler, t: Etike
     grup,
     hedefler,
     canlilar,
+    /**
+     * Dikey (telefon) ekranda Hakkımda panosu ekrandan taşmasın: yola yaklaşır ve küçülür.
+     * enBoy ≥ 0,9 → prototipin yeri (x = −6,4) ve boyu; daha dar → x = −3,4, boyu %68.
+     */
+    panoyuYerlestir(enBoy: number) {
+      const e = etiketler.find((x) => x.sprite === hakkimdaPano)!;
+      const dar = enBoy < 0.9;
+      e.en = dar ? 9 * 0.68 : 9;
+      e.boy = dar ? 4.9 * 0.68 : 4.9;
+      hakkimdaPano.position.x = dar ? -3.4 : d.ozel.hakkimdaPano.x;
+      hakkimdaPano.position.y = dar ? 2.3 : 2.8;
+      hakkimdaPano.scale.set(e.en, e.boy, 1);
+    },
     /** Kuş bakışında etiketler büyür */
     kusModu(acik: boolean) {
       for (const e of etiketler) {
@@ -289,14 +310,23 @@ export function etiketlerKur(d: Duzen, site: SiteVerisi, m: Malzemeler, t: Etike
      * Canlı mini ekranları çizer (≈ 20 kare/sn; yalnızca kameraya yakın ve kadrajdakiler; doku yükleme pahalı).
      * yakinMi: sprite kadrajda ve yeterince yakın mı.
      */
-    ekranlariGuncelle(s: number, yakinMi: (sp: Sprite) => boolean, zorla = false) {
-      if (!zorla && s - ekranZamani < 0.05) return;
+    ekranlariGuncelle(s: number, uzaklik: (sp: Sprite) => number | null, zorla = false) {
+      if (!zorla && s - ekranZamani < 1 / EKRAN_HZ) return;
       ekranZamani = s;
-      for (const cn of canlilar) {
-        if (!zorla && !yakinMi(cn.sprite)) continue;
-        const { baglam: x, tuval } = cn.tuval;
-        const w = tuval.width;
-        x.clearRect(0, 0, w, tuval.height);
+      // kadrajdaki ekranlar, yakından uzağa; en fazla EKRAN_EN_FAZLA tanesi
+      const secilen = zorla
+        ? canlilar
+        : canlilar
+            .map((cn) => ({ cn, u: uzaklik(cn.sprite) }))
+            .filter((x): x is { cn: CanliEkran; u: number } => x.u !== null)
+            .sort((a, b) => a.u - b.u)
+            .slice(0, EKRAN_EN_FAZLA)
+            .map((x) => x.cn);
+      for (const cn of secilen) {
+        const x = cn.tuval.baglam;
+        const w = 512;
+        x.setTransform(EKRAN_OLCEK, 0, 0, EKRAN_OLCEK, 0, 0);
+        x.clearRect(0, 0, w, 340);
         yuvarlakYol(x, 4, 4, w - 8, 236, 24);
         x.fillStyle = R.ekranZemin;
         x.fill();
