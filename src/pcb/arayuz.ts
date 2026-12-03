@@ -42,6 +42,33 @@ export function arayuzKur(kok: HTMLElement, veri: PcbVerisi, cb: ArayuzGeriCagri
   fenerDugme.addEventListener('click', () => cb.fener());
   sec(kok, '[data-sema-ac]').addEventListener('click', () => cb.sema());
 
+  // ── Telefonda "⋯" menüsü (Rehber, Terminal, Mühendis, Fener) ──
+  const menu = sec(kok, '[data-menu]');
+  const daha = sec<HTMLButtonElement>(kok, '[data-daha]');
+  const menuyuKapat = () => {
+    if (!menu.hasAttribute('data-acik')) return;
+    menu.removeAttribute('data-acik');
+    daha.setAttribute('aria-expanded', 'false');
+  };
+  daha.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const ac = !menu.hasAttribute('data-acik');
+    menu.toggleAttribute('data-acik', ac);
+    daha.setAttribute('aria-expanded', String(ac));
+    if (ac) menu.querySelector<HTMLButtonElement>('button')?.focus();
+  });
+  // menüden bir şey seçilince, dışarı tıklanınca ya da Esc'te kapanır
+  menu.addEventListener('click', () => menuyuKapat());
+  document.addEventListener('click', (e) => {
+    if (!menu.contains(e.target as Node) && e.target !== daha) menuyuKapat();
+  });
+  menu.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    e.stopPropagation();
+    menuyuKapat();
+    daha.focus();
+  });
+
   // ── Konum, ipucu, Kuş bakışı düğmesi ──
   const modGoster = (mod: Mod, bolum: Bolum | null) => {
     yer.textContent = mod === 'kus' ? m.pcb.kus : mod === 'sapak' && bolum ? bolum.ad : m.pcb.anaHat;

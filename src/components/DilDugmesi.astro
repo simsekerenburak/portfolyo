@@ -15,7 +15,9 @@ const oteki = otekiDil(Astro.props.lang);
 const taban = anaSayfa(oteki);
 ---
 
-<a class="dil" href={taban} hreflang={oteki} lang={oteki} data-dil-dugmesi data-taban={taban} aria-label={METINLER[Astro.props.lang].dil.degistir}>{METINLER[oteki].dil.ad}</a>
+<a class="dil" href={taban} hreflang={oteki} lang={oteki} data-dil-dugmesi data-taban={taban} aria-label={METINLER[Astro.props.lang].dil.degistir}
+  ><span class="uzun">{METINLER[oteki].dil.ad}</span><span class="kisa" aria-hidden="true">{METINLER[oteki].dil.kisa}</span></a
+>
 
 <script>
   import { dilAdresi } from '../i18n/adres';
@@ -57,9 +59,18 @@ const taban = anaSayfa(oteki);
   :global(.pcb) .dil:hover {
     border-color: var(--uc-turuncu);
   }
+  .kisa {
+    display: none;
+  }
   @media (max-width: 600px) {
+    .uzun {
+      display: none;
+    }
+    .kisa {
+      display: inline;
+    }
     .dil {
-      min-height: 38px;
+      min-height: 40px;
       padding: 0 11px;
       font-size: 13px;
     }

@@ -8,6 +8,7 @@ import type { EkranTuru } from '../../icerik/sema';
 import type { SiteVerisi } from '../../icerik/site';
 import type { Duzen } from '../duzen';
 import { EKRAN_CIZIMLERI, yuvarlakYol } from '../ekranlar';
+import { ETIKET_OLCU as O, type Etiket3d, type PanoYeri } from '../pano';
 import { RENK_3D as R } from '../renkler';
 import type { Malzemeler } from './malzeme';
 import { FONT, tuvalDokusu, type Cizer, type TuvalDokusu } from './yazi';
@@ -110,9 +111,9 @@ export function etiketlerKur(d: Duzen, site: SiteVerisi, m: Malzemeler, t: Etike
       x.font = `500 30px ${FONT.govde}`;
       x.fillText(`github · linkedin · ${site.iletisim.eposta}`, 70, hh - 50, w - 130);
     }),
-    9,
-    4.9,
-    new Vector3(d.ozel.hakkimdaPano.x, 2.8, d.ozel.hakkimdaPano.z),
+    O.hakkimda.en,
+    O.hakkimda.boy,
+    new Vector3(d.ozel.hakkimdaPano.x, O.hakkimda.y, d.ozel.hakkimdaPano.z),
     1,
   );
 
@@ -136,9 +137,9 @@ export function etiketlerKur(d: Duzen, site: SiteVerisi, m: Malzemeler, t: Etike
       x.fillText(site.iletisim.eposta, 70, 280);
       x.fillText(site.iletisim.githubYazi, 70, 334);
     }),
-    8,
-    3.3,
-    new Vector3(d.ozel.iletisimCip.x, 3.6, d.ozel.iletisimCip.z),
+    O.iletisim.en,
+    O.iletisim.boy,
+    new Vector3(d.ozel.iletisimCip.x, O.iletisim.y, d.ozel.iletisimCip.z),
     1,
   );
 
@@ -168,9 +169,9 @@ export function etiketlerKur(d: Duzen, site: SiteVerisi, m: Malzemeler, t: Etike
         x.font = `400 46px ${FONT.govde}`;
         x.fillText(b.birim, w / 2, 420);
       }),
-      3.4,
-      3.4,
-      new Vector3(sp.tabela.x, 3.2, sp.tabela.z),
+      O.tabela.en,
+      O.tabela.boy,
+      new Vector3(sp.tabela.x, O.tabela.y, sp.tabela.z),
       2,
     );
     tabelalar.push(tabela);
@@ -183,9 +184,9 @@ export function etiketlerKur(d: Duzen, site: SiteVerisi, m: Malzemeler, t: Etike
         sigdir(x, ad, '600', 64, FONT.baslik, w - 24);
         x.fillText(ad, w / 2, hh / 2 + 22);
       }),
-      5,
-      1.46,
-      new Vector3(sp.bolumCipi.merkez.x, 2.6, sp.bolumCipi.merkez.z),
+      O.bolum.en,
+      O.bolum.boy,
+      new Vector3(sp.bolumCipi.merkez.x, O.bolum.y, sp.bolumCipi.merkez.z),
       1.8,
     );
     hedefler.push({ tur: 'bolum', bi, i: null, sprite: bolumEtiketi, cip: new Vector3(sp.bolumCipi.merkez.x, 0.8, sp.bolumCipi.merkez.z), etiket: tabelaAdi });
@@ -197,7 +198,7 @@ export function etiketlerKur(d: Duzen, site: SiteVerisi, m: Malzemeler, t: Etike
       let s: Sprite;
       if (o.ekran) {
         const tuval = tuvalDokusu(EKRAN_EN, EKRAN_BOY);
-        s = sprite(tuval.doku, 3.4, 2.26, new Vector3(og.merkez.x, 2.4, og.merkez.z), 2.2);
+        s = sprite(tuval.doku, O.ekran.en, O.ekran.boy, new Vector3(og.merkez.x, O.ekran.y, og.merkez.z), 2.2);
         canlilar.push({ tuval, ekran: o.ekran, ad: o.kisaAd, sprite: s });
       } else if (o.seviye) {
         const seviye = o.seviye;
@@ -228,9 +229,9 @@ export function etiketlerKur(d: Duzen, site: SiteVerisi, m: Malzemeler, t: Etike
             x.font = `400 18px ${FONT.mono}`;
             x.fillText(sevUst, 92, 232);
           }),
-          3,
-          1.46,
-          new Vector3(og.merkez.x, 2.1, og.merkez.z),
+          O.seviye.en,
+          O.seviye.boy,
+          new Vector3(og.merkez.x, O.seviye.y, og.merkez.z),
           2.4,
         );
       } else {
@@ -244,9 +245,9 @@ export function etiketlerKur(d: Duzen, site: SiteVerisi, m: Malzemeler, t: Etike
             sigdir(x, o.kisaAd, '600', 56, FONT.baslik, w - 60);
             x.fillText(o.kisaAd, w / 2, hh / 2 + 20);
           }),
-          3,
-          0.88,
-          new Vector3(og.merkez.x, 1.9, og.merkez.z),
+          O.duz.en,
+          O.duz.boy,
+          new Vector3(og.merkez.x, O.duz.y, og.merkez.z),
           2.4,
         );
       }
@@ -273,18 +274,24 @@ export function etiketlerKur(d: Duzen, site: SiteVerisi, m: Malzemeler, t: Etike
     grup,
     hedefler,
     canlilar,
-    /**
-     * Dikey (telefon) ekranda Hakkımda panosu ekrandan taşmasın: yola yaklaşır ve küçülür.
-     * enBoy ≥ 0,9 → prototipin yeri (x = −6,4) ve boyu; daha dar → x = −3,4, boyu %68.
-     */
-    panoyuYerlestir(enBoy: number) {
+    hakkimdaPano,
+    /** Hakkımda panosunu src/pcb/pano.ts'in seçtiği yere ve boya koyar (ekran boyutu değişince yeniden seçilir) */
+    panoyuYerlestir(yer: PanoYeri) {
       const e = etiketler.find((x) => x.sprite === hakkimdaPano)!;
-      const dar = enBoy < 0.9;
-      e.en = dar ? 9 * 0.68 : 9;
-      e.boy = dar ? 4.9 * 0.68 : 4.9;
-      hakkimdaPano.position.x = dar ? -3.4 : d.ozel.hakkimdaPano.x;
-      hakkimdaPano.position.y = dar ? 2.3 : 2.8;
+      e.en = O.hakkimda.en * yer.olcek;
+      e.boy = O.hakkimda.boy * yer.olcek;
+      hakkimdaPano.position.set(yer.merkez.x, yer.merkez.y, yer.merkez.z);
       hakkimdaPano.scale.set(e.en, e.boy, 1);
+    },
+    /** Panonun yeri seçilirken kaçınılacak etiketler: Hakkımda dışındaki bütün kameraya dönük yazılar (kuş bakışı büyütmesi olmadan) */
+    etiket3d(): Etiket3d[] {
+      return etiketler
+        .filter((x) => x.sprite !== hakkimdaPano)
+        .map((x) => ({ merkez: { x: x.sprite.position.x, y: x.sprite.position.y, z: x.sprite.position.z }, en: x.en, boy: x.boy }));
+    },
+    /** Panonun opaklığı (bir etiket arkasında kalırsa soluklaşır) */
+    panoOpakligi(o: number) {
+      (hakkimdaPano.material as SpriteMaterial).opacity = o;
     },
     /** Kuş bakışında etiketler büyür */
     kusModu(acik: boolean) {

@@ -12,6 +12,8 @@ import { chromium } from 'playwright-core';
 
 const SITE = (process.argv[2] ?? 'http://localhost:4400').replace(/\/$/, '');
 const GORSEL = process.argv[3];
+/** görüntü adlarının eki (ör. -v2: önceki turun görüntüleri silinmesin) */
+const EK = process.argv[4] ?? '';
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const MAVI_ORAN_SINIR = 0.001; // kroma ≥ 5 piksellerin en fazla %0,1'i 170°–270° bandında (§4.2)
 if (GORSEL) mkdirSync(GORSEL, { recursive: true });
@@ -29,7 +31,7 @@ const tarayici = await chromium.launch({ executablePath: CHROME, args: ['--enabl
 /** @param {import('playwright-core').Page} p */
 async function goruntu(p, ad, en) {
   if (!GORSEL) return null;
-  const yol = join(GORSEL, `m3-${ad}-${en}.png`);
+  const yol = join(GORSEL, `m3-${ad}-${en}${EK}.png`);
   await p.screenshot({ path: yol });
   return yol;
 }
@@ -89,7 +91,8 @@ async function masaustu() {
   // açılışın ortası: sinyal bakır yolları yakarken (t ≈ 1,7 sn)
   await p.waitForFunction(() => Number(document.querySelector('[data-pcb]')?.dataset.acilisT ?? 0) >= 1.7, null, { timeout: 20000 }).catch(() => {});
   await goruntu(p, 'acilis', 1440);
-  denetle((await pcb(p)).acilis === 'surer', 'açılış "Kartı çalıştır" oynuyor');
+  // açılış sürerken her karede data-acilis-t yazılır: değer varsa açılış oynadı (denetim anında bitmiş olabilir)
+  denetle(Number((await pcb(p)).acilisT ?? 0) > 0, 'açılış "Kartı çalıştır" oynadı', (await pcb(p)).acilisT);
   await acilisBitti(p);
   denetle((await pcb(p)).gorunum === '3d', '3D açıldı');
 
@@ -104,6 +107,18 @@ async function masaustu() {
   denetle(await p.evaluate(() => localStorage.getItem('pcbTur')) === '1', 'rehber görüldü olarak kaydedildi (localStorage)');
   await otur(p);
   await goruntu(p, 'ana-hat', 1440);
+  denetle((await pcb(p)).panoOpaklik === '1.00', 'Hakkımda panosu hiçbir tabela/etiketin önüne düşmüyor (soluk değil)', (await pcb(p)).panoOpaklik);
+  // Kol dinlenmede raya katlanır: tabelaların ve panonun önüne düşmez (1,3 sn hareketsizlik)
+  await bekle(2200);
+  const kolPikselleri = await p.evaluate(() => {
+    const c = document.querySelector('[data-kol]');
+    const x = c.getContext('2d').getImageData(0, Math.round(140 * devicePixelRatio), c.width, c.height - Math.round(140 * devicePixelRatio)).data;
+    let n = 0;
+    for (let i = 3; i < x.length; i += 4) if (x[i] > 20) n++;
+    return n;
+  });
+  denetle(kolPikselleri === 0, 'dinlenmede kol rayın içine katlandı (140 px altında kol pikseli yok)', kolPikselleri);
+  await goruntu(p, 'kol-dinlenme', 1440);
   const m1 = await maviOrani(p);
   denetle(m1.oran <= MAVI_ORAN_SINIR, 'ana hat: mavi piksel yok', `${(m1.oran * 100).toFixed(3)}%`);
   denetle(Number((await pcb(p)).cizim) <= 100, 'çizim çağrısı ≤ 100', (await pcb(p)).cizim);
@@ -254,6 +269,14 @@ async function masaustu() {
 }
 
 // ════════════════════════════════════════════════════════════════ TELEFON
+/** Telefonda Rehber/Terminal/Mühendis/Fener "⋯" menüsünde: önce menü açılır */
+async function aracTikla(p, sec) {
+  if (await p.isVisible('[data-daha]')) {
+    if ((await p.getAttribute('[data-daha]', 'aria-expanded')) !== 'true') await p.click('[data-daha]');
+  }
+  await p.click(sec);
+}
+
 async function telefon() {
   console.log('\n── Telefon 390×844 ──');
   const ctx = await tarayici.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, acceptDownloads: true });
@@ -268,6 +291,28 @@ async function telefon() {
   await acilisBitti(p);
   await otur(p);
   await goruntu(p, 'ana-hat', 390);
+  // Üst çubuk tek satır, dokunma hedefleri ≥ 40 px
+  const cubuk = await p.evaluate(() =>
+    [...document.querySelectorAll('.konum > *, .ust > button')]
+      .filter((e) => e.getBoundingClientRect().width > 0)
+      .map((e) => { const r = e.getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width), x0: Math.round(r.left), x1: Math.round(r.right) }; }),
+  );
+  const ustler = cubuk.map((r) => r.t);
+  denetle(Math.max(...ustler) - Math.min(...ustler) <= 4, 'telefon: üst çubuk tek satır', cubuk.map((r) => r.t));
+  denetle(cubuk.every((r) => r.h >= 40 && r.w >= 40), 'telefon: üst çubukta dokunma hedefleri ≥ 40 px', cubuk.map((r) => `${r.w}×${r.h}`));
+  denetle(cubuk.every((r) => r.x0 >= 0 && r.x1 <= 390), 'telefon: üst çubuk ekrana sığıyor', cubuk.map((r) => `${r.x0}-${r.x1}`));
+  denetle((await pcb(p)).panoOpaklik === '1.00', 'telefon: Hakkımda panosu hiçbir etiketi örtmüyor');
+  await bekle(2000);
+  const ustAlt = Math.max(...cubuk.map((r) => r.b));
+  const kolUstte = await p.evaluate((sinir) => {
+    const c = document.querySelector('[data-kol]');
+    const x = c.getContext('2d').getImageData(0, 0, c.width, Math.round(sinir * devicePixelRatio)).data;
+    let n = 0;
+    for (let i = 3; i < x.length; i += 4) if (x[i] > 20) n++;
+    return n;
+  }, ustAlt);
+  denetle(kolUstte === 0, 'telefon: kol ve rayı üst çubuğun altında (üstüne binmiyor)', kolUstte);
+  await goruntu(p, 'kol-dinlenme', 390);
   // Dokunma: parmak aşağı = ileri (CDP dokunma olayları)
   const cdp = await ctx.newCDPSession(p);
   const s0 = Number((await pcb(p)).s);
@@ -291,17 +336,22 @@ async function telefon() {
   await goruntu(p, 'sapak-kart', 390);
   await p.click('[data-kart-kapat]');
   await bekle(1200);
-  await p.click('[data-terminal-ac]');
+  await aracTikla(p, '[data-terminal-ac]');
   await p.fill('[data-terminal-girdi]', 'help');
   await p.press('[data-terminal-girdi]', 'Enter');
   await bekle(300);
   denetle((await p.textContent('[data-terminal-cikti]')).includes('ac projeler 3  (detaya git)'), 'telefon: dar ekranda kısa yardım');
   await goruntu(p, 'terminal', 390);
-  await p.click('[data-terminal-ac]');
+  await p.click('[data-terminal-girdi]');
+  await p.keyboard.press('Escape');
+  await p.click('[data-daha]');
+  await bekle(300);
+  await goruntu(p, 'menu', 390);
+  denetle(await p.isVisible('[data-menu] [data-rehber]'), 'telefon: "⋯" menüsünde Rehber, Terminal, Mühendis, Fener');
   await p.click('[data-muhendis]');
   await bekle(600);
   await goruntu(p, 'muhendis', 390);
-  await p.click('[data-muhendis]');
+  await aracTikla(p, '[data-muhendis]');
   await p.evaluate(() => (location.hash = '#projeler-robot-kol'));
   await p.waitForFunction(() => document.querySelector('[data-pcb]')?.dataset.acikKart === 'projeler-robot-kol', null, { timeout: 10000 }).catch(() => {});
   await p.click('[data-kart-demo] button');

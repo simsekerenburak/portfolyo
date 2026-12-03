@@ -64,6 +64,10 @@ export class Kol {
   private ucY: Eksen = { x: 40, v: 0 };
   private kavrama: Eksen = { x: 1, v: 0 };
   private gorunurluk = 0;
+  /** tavan rayının yüksekliği (piksel). Masaüstünde 34; telefonda üst çubuğun altına iner (kur.ts ayarlar). */
+  rayY = 34;
+  /** imleci izlerken hafif saydam (CLAUDE.md açık karar 1: içeriğin üstünden geçerken 0,85) */
+  private saydamlik = 1;
   private baglam: CanvasRenderingContext2D;
 
   constructor(private tuval: HTMLCanvasElement) {
@@ -88,7 +92,8 @@ export class Kol {
 
   kare(dt: number, g: KolGirdisi): KolCiktisi {
     const { W, H, simdi } = g;
-    const { L1, L2, rayY: RY } = kolOlculeri(W, H);
+    const { L1, L2 } = kolOlculeri(W, H);
+    const RY = this.rayY;
     let gx = g.imlec.x;
     let gy = Math.max(RY + 40, g.imlec.y);
     let acik = 1;
@@ -118,19 +123,27 @@ export class Kol {
       gx = g.rehberHedefi.x;
       gy = Math.max(RY + 60, g.rehberHedefi.y - 40);
     } else if (bosta) {
-      gx = this.tasiyici.x + 30;
-      gy = RY + 60 + nefes * 6;
-      acik = Math.floor(simdi / 2600) % 3 === 0 ? 0.35 : 1;
+      // Dinlenme (Burak, 2026-12-03: tabelaların ve panonun önüne düşmesin): taşıyıcı yerinde kalır, direk kısalır,
+      // kol yukarı, rayın içine katlanır. IK'da dirsek açısı θ1 = yön + δ (δ ≈ 17,6°, iyice katlanmış kolda);
+      // dirsek tam yukarı (θ1 = −90°) baksın diye uç, tabandan −107,6° yönünde 22 px öteye hedeflenir.
+      const d = 22;
+      const yon = (-107.6 * Math.PI) / 180;
+      gx = this.tasiyici.x + Math.cos(yon) * d;
+      gy = RY + 6 + Math.sin(yon) * d;
+      acik = 0.35;
     }
 
     const gh = gantryHedefi(gx, gy, W, H, L1, L2, RY);
-    const direkHedef = g.acilis.surer ? 10 : bosta ? 20 + nefes * 3 : gh.direk;
-    [this.tasiyici.x, this.tasiyici.v] = yay(this.tasiyici.x, this.tasiyici.v, gh.tasiyici, 18, dt);
+    const direkHedef = g.acilis.surer ? 10 : bosta ? 6 + nefes * 2 : gh.direk;
+    const tasiyiciHedef = bosta ? this.tasiyici.x : gh.tasiyici;
+    [this.tasiyici.x, this.tasiyici.v] = yay(this.tasiyici.x, this.tasiyici.v, tasiyiciHedef, 18, dt);
     [this.direk.x, this.direk.v] = yay(this.direk.x, this.direk.v, direkHedef, 30, dt);
     [this.ucX.x, this.ucX.v] = yay(this.ucX.x, this.ucX.v, gx, 70, dt);
     [this.ucY.x, this.ucY.v] = yay(this.ucY.x, this.ucY.v, gy, 70, dt);
     [this.kavrama.x, this.kavrama.v] = yay(this.kavrama.x, this.kavrama.v, acik, 40, dt);
     this.gorunurluk = Math.min(1, this.gorunurluk + dt * (!g.acilis.surer || g.acilis.t > 1.4 ? 1.5 : 0));
+    const takip = !tasima && !g.acilis.surer && !g.rehberHedefi;
+    this.saydamlik += ((takip ? 0.85 : 1) - this.saydamlik) * Math.min(1, dt * 6);
 
     const bx = this.tasiyici.x;
     const by = RY + this.direk.x;
@@ -151,7 +164,12 @@ export class Kol {
   private ciz(W: number, H: number, RY: number, bx: number, by: number, k: IkSonucu, L1: number, L2: number, hedef: { x: number; y: number }, muhendis: boolean, tasima: Tasima | null) {
     const c = this.baglam;
     c.clearRect(0, 0, W, H);
-    c.globalAlpha = this.gorunurluk;
+    c.globalAlpha = this.gorunurluk * this.saydamlik;
+    // Rayın üstü çizilmez: kol katlanınca rayın içine girer; telefonda üst çubuğun üstüne binmez
+    c.save();
+    c.beginPath();
+    c.rect(0, RY - 18, W, H);
+    c.clip();
     // Tavan rayı
     c.fillStyle = RENK.ray;
     c.fillRect(0, RY - 12, W, 14);
@@ -235,6 +253,7 @@ export class Kol {
       c.fillStyle = RENK.cipBacak;
       for (let i = 0; i < 4; i++) c.fillRect(k.fx - 14 + i * 8, k.fy + 38, 3, 4);
     }
+    c.restore();
     c.globalAlpha = 1;
   }
 }

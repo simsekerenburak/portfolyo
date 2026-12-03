@@ -32,15 +32,21 @@ const ada = pcbVerisiKur(site, m);
 
   <div class="konum">
     <DilDugmesi lang={lang} />
-    <button type="button" class="dugme" data-geri hidden>{m.pcb.geri}</button>
+    <button type="button" class="dugme" data-geri hidden aria-label={m.pcb.geri.replace(/^←\s*/, '')}
+      ><span aria-hidden="true" class="kisa">←</span><span class="uzun">{m.pcb.geri}</span></button
+    >
     <span class="yer" data-yer>{m.pcb.anaHat}</span>
   </div>
   <div class="ust" role="group" aria-label={m.pcb.ustEtiketi}>
+    {/* Telefonda Rehber, Terminal, Mühendis ve Fener "⋯" menüsüne girer (üst çubuk tek satır); masaüstünde sıra aynı */}
+    <div class="menu" id="pcb-menu" data-menu>
     <button type="button" class="dugme" data-rehber aria-label={m.pcb.rehberEtiket}>{m.pcb.rehber}</button>
     <button type="button" class="dugme" data-terminal-ac aria-expanded="false">{m.pcb.terminal}</button>
     <button type="button" class="dugme" data-muhendis aria-pressed="false">{m.pcb.muhendis}</button>
     <button type="button" class="dugme" data-fener aria-pressed="false">{m.pcb.fener}</button>
+    </div>
     <button type="button" class="dugme" data-kus aria-pressed="false">{m.pcb.kus}</button>
+    <button type="button" class="dugme daha" data-daha aria-expanded="false" aria-controls="pcb-menu" aria-label={m.pcb.dahaFazla}>⋯</button>
   </div>
   <p class="ipucu" data-ipucu>{m.pcb.ipucuAna}</p>
 
@@ -208,10 +214,15 @@ const ada = pcbVerisiKur(site, m);
     font: 500 14px var(--font-govde);
     cursor: pointer;
   }
-  .dugme:hover,
   .dugme:focus-visible {
     border-color: var(--uc-turuncu);
     outline: none;
+  }
+  /* dokunmatikte son dokunulan düğme turuncu kalmasın: üzerine gelme yalnızca fareli cihazlarda */
+  @media (hover: hover) {
+    .dugme:hover {
+      border-color: var(--uc-turuncu);
+    }
   }
   .dugme[aria-pressed='true'],
   .dugme[aria-expanded='true'] {
@@ -219,6 +230,14 @@ const ada = pcbVerisiKur(site, m);
     color: var(--uc-turuncu);
   }
   .dugme[hidden] {
+    display: none;
+  }
+  /* Masaüstünde menü kutusu yokmuş gibi: düğmeleri doğrudan sıradadır; "⋯" ve kısa etiketler gizli */
+  .menu {
+    display: contents;
+  }
+  .daha,
+  .kisa {
     display: none;
   }
   .ust,
@@ -695,29 +714,63 @@ const ada = pcbVerisiKur(site, m);
   }
 
   @media (max-width: 600px) {
-    /* beş düğme tek satıra sığar (390 px'te ≈ 355 px), konum hapı altında */
+    /* Telefon: tek satır (Burak, 2026-12-03). Solda dil (EN), "←", konum; sağda Kuş bakışı ve "⋯" menüsü.
+       Dokunma hedefleri en az 40 px. Rehber / Terminal / Mühendis / Fener menüde alt alta. */
     .ust {
       right: 8px;
-      left: 8px;
       flex-wrap: nowrap;
-      justify-content: space-between;
       gap: 4px;
     }
-    .ust .dugme {
-      min-height: 38px;
-      padding: 0 8px;
+    .ust .dugme,
+    .konum .dugme,
+    .yer {
+      min-height: 40px;
+      padding: 0 10px;
       font-size: 12px;
       white-space: nowrap;
     }
-    .konum {
-      top: calc(clamp(46px, 6vh, 64px) + 46px);
-      left: 8px;
+    .daha {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 40px;
+      padding: 0;
+      font-size: 18px;
+      line-height: 1;
     }
-    .konum .dugme,
-    .yer {
-      min-height: 38px;
-      padding: 0 10px;
-      font-size: 12px;
+    .menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 160px;
+      padding: 8px;
+      border: 1px solid var(--uc-cizgi);
+      border-radius: 14px;
+      background: var(--uc-yuzey-koyu);
+    }
+    .menu[data-acik] {
+      display: flex;
+    }
+    .menu .dugme {
+      justify-content: flex-start;
+      text-align: left;
+    }
+    .konum {
+      left: 8px;
+      gap: 4px;
+    }
+    .konum .dugme {
+      min-width: 40px;
+      padding: 0 8px;
+    }
+    .konum .uzun {
+      display: none;
+    }
+    .konum .kisa {
+      display: inline;
     }
     .yer {
       display: inline-flex;

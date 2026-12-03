@@ -56,6 +56,7 @@ import { hedefPoz, KAMERA_ORAN, pozFarki, sisAraligi, yaklas } from '../kamera';
 import { dokunmaAdimi, klavyeEylemi, tekerlekAdimi } from '../kaydirma';
 import { RENK_3D as R } from '../renkler';
 import type { TerminalEylemi } from '../terminal';
+import { kesisir, panoYeriSec, type EkranKutusu } from '../pano';
 import type { PcbVerisi } from '../veri';
 import { canliKur } from './canli';
 import { etiketlerKur, type Hedef } from './etiketler';
@@ -157,10 +158,23 @@ export async function kur({ tuval, veri, kok, kayboldu, semayaGec }: KurSecenekl
     renderer.setSize(W, H, false);
     kamera.aspect = W / H;
     kamera.fov = dikeyFov(W / H);
-    etiketler.panoyuYerlestir(W / H);
     kamera.updateProjectionMatrix();
+    const sinir = arayuzSinirlari();
+    // Hakkımda panosu: ekrana sığan, hiçbir etiketi örtmeyen yer (src/pcb/pano.ts)
+    etiketler.panoyuYerlestir(
+      panoYeriSec({ W, H, etiketler: etiketler.etiket3d(), ustSinir: sinir.ust, altSinir: sinir.alt, taban: { x: duzen.ozel.hakkimdaPano.x, z: duzen.ozel.hakkimdaPano.z } }),
+    );
+    // Telefonda tavan rayı üst çubuğun altına iner (kol düğmelerin üstüne binmesin); masaüstünde ekranın üstünde
+    kol.rayY = W <= 600 ? sinir.ustCubuk + 22 : 34;
     kol.boyut(W, H, window.devicePixelRatio || 1);
   };
+  /** Arayüz şeritlerinin sınırları (piksel): üst düğmelerin alt kenarı, alttaki ipucu / şema düğmesinin üst kenarı */
+  function arayuzSinirlari() {
+    const kutu = (sec: string) => kok.querySelector<HTMLElement>(sec)?.getBoundingClientRect();
+    const ustCubuk = Math.max(...['.ust', '.konum'].map((x) => kutu(x)?.bottom ?? 0), 50);
+    const alt = Math.min(...['.ipucu', '.sema-dugmesi'].map((x) => kutu(x)?.top ?? H), H - 40);
+    return { ustCubuk, ust: ustCubuk + 10, alt: alt - 10 };
+  }
 
   // ── Durum ──
   const bolumIdleri = site.bolumler.map((b) => b.id);
@@ -495,8 +509,35 @@ export async function kur({ tuval, veri, kok, kayboldu, semayaGec }: KurSecenekl
     tmp.copy(s.position).project(kamera);
     return tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1 ? u : null;
   };
+  /** Ekranda görünen etiketlerin kutuları (panonun arkasında kalıp kalmadıklarını ölçmek için) */
+  const etiketKutulari: EkranKutusu[] = [];
+  /** Kameraya dönük bir sprite'ın ekran kutusu (piksel) ve kameraya uzaklığı */
+  const spriteKutusu = (sp: Sprite): EkranKutusu | null => {
+    const m0 = tmp.copy(sp.position).project(kamera);
+    if (m0.z > 1) return null;
+    const cx = ((m0.x + 1) / 2) * W;
+    const cy = ((1 - m0.y) / 2) * H;
+    const u = tmp2.copy(sp.position).addScaledVector(yukari, sp.scale.y / 2).project(kamera);
+    const yh = Math.abs(((u.y - m0.y) / 2) * H);
+    const yw = (yh * sp.scale.x) / sp.scale.y;
+    return { x0: cx - yw, x1: cx + yw, y0: cy - yh, y1: cy + yh, derinlik: sp.position.distanceTo(kamera.position) };
+  };
+  /** Pano bir etiketin önüne düşerse (arkasında etiket kalırsa) soluklaşır: hedef opaklık */
+  let panoHedefOpaklik = 1;
+  let panoOpaklik = 1;
+  const panoyuDenetle = () => {
+    const pk = spriteKutusu(etiketler.hakkimdaPano);
+    panoHedefOpaklik = pk && etiketKutulari.some((e) => e.derinlik > pk.derinlik && kesisir(pk, e)) ? 0.12 : 1;
+  };
   const hedefleriKonumla = () => {
     yukari.set(0, 1, 0).applyQuaternion(kamera.quaternion);
+    etiketKutulari.length = 0;
+    for (const sp of [...etiketler.hedefler.map((h) => h.sprite)]) {
+      if (!sp.visible) continue;
+      const kk = spriteKutusu(sp);
+      if (kk && kk.x1 > 0 && kk.x0 < W && kk.y1 > 0 && kk.y0 < H) etiketKutulari.push(kk);
+    }
+    panoyuDenetle();
     etiketler.hedefler.forEach((h, k) => {
       const b = dugmeler[k]!;
       if (!h.sprite.visible || acilis.surer) {
@@ -537,7 +578,7 @@ export async function kur({ tuval, veri, kok, kayboldu, semayaGec }: KurSecenekl
     const sp0 = duzen.sapaklar[0];
     switch (i) {
       case 0:
-        return ekranda(tmp2.set(duzen.ozel.hakkimdaPano.x, 2.8, duzen.ozel.hakkimdaPano.z));
+        return ekranda(tmp2.copy(etiketler.hakkimdaPano.position));
       case 1:
         return ekranda(tmp2.set(0, 0, sY + 8));
       case 2:
@@ -646,6 +687,10 @@ export async function kur({ tuval, veri, kok, kayboldu, semayaGec }: KurSecenekl
       gunes.intensity = ISIK.gunes * isikOrani;
     }
 
+    if (Math.abs(panoOpaklik - panoHedefOpaklik) > 0.003) {
+      panoOpaklik += (panoHedefOpaklik - panoOpaklik) * Math.min(1, azHareket ? 1 : dt * 8);
+      etiketler.panoOpakligi(panoOpaklik);
+    }
     canli.guncelle(dt, simdi, { cephe, vurgu, ledler: ledler && (!acilis.surer || acilis.t > ACILIS.led), hazir: !acilis.surer });
     etiketler.ekranlariGuncelle(simdi / 1000, ekranUzakligi, ilkEkranlar);
     ilkEkranlar = false;
@@ -735,6 +780,7 @@ export async function kur({ tuval, veri, kok, kayboldu, semayaGec }: KurSecenekl
     yaz('cizim', String(renderer.info.render.calls));
     yaz('ucgen', String(renderer.info.render.triangles));
     yaz('acikKart', acikOge ?? '');
+    yaz('panoOpaklik', panoOpaklik.toFixed(2));
     if (acilis.surer) yaz('acilisT', acilis.t.toFixed(1));
     kok.dataset.kareJs = (performance.now() - jsBas).toFixed(2);
   };
@@ -768,7 +814,7 @@ export async function kur({ tuval, veri, kok, kayboldu, semayaGec }: KurSecenekl
       ortam.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
-      for (const ad of ['kademe', 's', 'mod', 'cizim', 'ucgen', 'acikKart', 'acilis', 'acilisT', 'kareJs', 'duzOner']) delete kok.dataset[ad];
+      for (const ad of ['kademe', 's', 'mod', 'cizim', 'ucgen', 'acikKart', 'acilis', 'acilisT', 'kareJs', 'duzOner', 'panoOpaklik']) delete kok.dataset[ad];
     },
   };
 }
