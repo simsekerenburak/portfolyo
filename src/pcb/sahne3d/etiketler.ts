@@ -216,14 +216,14 @@ export function etiketlerKur(d: Duzen, site: SiteVerisi, m: Malzemeler, t: Etike
             x.fillStyle = R.ekranZemin;
             x.fill();
             for (let k = 0; k < 3; k++) {
-              yuvarlakYol(x, 92 + k * 88, 176, 72, 24, 6);
+              yuvarlakYol(x, 92 + k * 66, 176, 54, 24, 6);
               x.fillStyle = k < seviye ? R.turuncu : '#2A2F2A';
               x.fill();
             }
             x.fillStyle = R.krem;
             x.textAlign = 'left';
-            sigdir(x, sevAd, '600', 30, FONT.baslik, 80);
-            x.fillText(sevAd, 362, 202);
+            sigdir(x, sevAd, '600', 30, FONT.baslik, 136);
+            x.fillText(sevAd, 300, 202);
             x.fillStyle = R.soluk;
             x.font = `400 18px ${FONT.mono}`;
             x.fillText(sevUst, 92, 232);

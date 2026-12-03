@@ -3,6 +3,7 @@
 Bu dosya, bu repodaki her Claude Code oturumunun ana talimatıdır. Projenin tüm kararları, mimarisi, tasarım sistemi, algoritmaları, içerikleri ve yol haritası burada. Bir karar burada yazıyorsa tartışılmış ve verilmiştir; değiştirmeden önce Burak'a sor.
 
 **Konsept 2026-11-23'te değişti: PCB üzerinde gezinti (§1).** Aynı gün akşam (Burak): kamera **eğik, yukarıdan** (drone gibi; eski "yere yakın, düz bakar, lens kaydırma" iptal), 3D'deki bütün yazılar **dik ve kameraya dönük**, **Kuş bakışı** düğmesi, kart yanları dolu (dekor). Referans prototip: `C:\Users\asus\Projects\_gorseller\prototip-pcb.html` (three r128, Burak'ın onayladığı hareket ve görünüş; mimariye uyarlanır, kopyalanmaz). Prototip ölçüleri §3.1'de (Burak, 2026-11-23; başlangıç noktası, birebir değil). Plan aynı gün onaylandı.
+**M3 (2026-11-30, Burak onayladı): prototip asıl siteye taşındı.** Prototipin son hâli (`prototip-pcb.html`, 30 Kasım) görünüş, davranış ve içerik için kaynaktır; mimariye uyarlandı (saf modüller + testler, three 0.187, JS bütçesi). Bu turun kararları aşağıdaki bölümlere işlendi; özet ve açık sorular `C:\Users\asus\Projects\_gorseller\ozet-m3.md`.
 Eski taslak (pafta konsepti; renk sistemi, tipografi ve robot kol görünüşü için hâlâ geçerli): https://claude.ai/artifact/CpnHDC12EXRFrqReVNZnbM
 İlgili paftalar: `E · Premium: Hakkımda`, `Projeler`, `Stajlar`, `Yetkinlikler`, `Belgeler`, `Renk sistemi`. A–D satırları eski, kullanılmayacak yönlerdir.
 
@@ -30,12 +31,12 @@ Burak 4. sınıf bilgisayar mühendisliği öğrencisi. Kodu **anlamak** istiyor
 - **Ne:** Burak'ın kendini, projelerini, stajlarını, yetkinliklerini ve belgelerini anlatan kişisel portfolyo sitesi.
 - **Kimin için:** Genel portfolyo (işverenler, staj/burs başvuruları, LinkedIn ziyaretçileri).
 - **Fikir (konsept 2026-11-23'te değişti):** Site koyu yeşil bir **devre kartıdır (PCB)** ve kartın üstünden, **eğik bir kamerayla** (drone gibi, §5.8) gezilir. Ziyaretçi, bakır bir yolda (**ana hat**) ilerleyen bir sinyaldir: kaydırdıkça (tekerlek, dokunma, klavye) kamera ana hat boyunca ilerler.
-  - Ana hattın başında **Hakkımda**: isim, kısa tanıtım, iletişim (HTML panel + yanında dik duran pano, §3.3).
+  - Ana hattın başında **Hakkımda**: yolun sağında dik duran, kameraya dönük pano (isim, unvan, üç satır tanıtım, iletişim; §3.3). M3'ten beri HTML panel yok.
   - Ana hattan sırayla **sapaklar** ayrılır: Projeler (sol), Stajlar (sağ), Yetkinlikler (sol), Belgeler (sağ). Her sapağın başında turuncu bir **tabela** durur. Tabelaya tıklayınca kamera o yöne döner ve sapağa girer; "Ana hatta dön" ile geri gelir.
   - Sapakta her öğe (proje, staj, yetkinlik alanı, belge) sapaktan ayrılan küçük bir yolun ucundaki **küçük bir çiptir**. Sapakta da kaydırarak ilerlenir.
-  - Sağ üstte **Kuş bakışı** düğmesi: kamera yükselip bütün kartı harita gibi gösterir; bir tabelaya/çipe tıklayınca oraya iner (§3.2).
+  - Sağ üstte sırayla **Rehber** (tanıtım turu), **Terminal**, **Mühendis**, **Fener**, **Kuş bakışı** (§3.5). Sol altta **Şema görünümü** (tek sayfa, CV indir; §3.4). Açılışta **"Kartı çalıştır"** hareketi (§5.9).
   - Ekranın üstündeki tavan rayına asılı **gantry robot kol** imleci izler. Bir çipe tıklayınca kartı çekip ekranın ortasına getirir (**detay kartı**); tekrar tıklayınca ya da ← → ile kartı yerine bırakıp diğerini alır; boştayken katlanır. Kol, Burak'ın bitirme projesinin (uç değiştirebilen robot kol) dijital ikizidir.
-- **İptal edilen konsept:** "üst üste pafta destesi + yürüyen bant" (M1–M2'de yapıldı). Bant ve kart destesi bileşenleri yalnızca **yedek sayfada** yaşar (§3.4).
+- **İptal edilen konsept:** "üst üste pafta destesi + yürüyen bant" (M1–M2'de yapıldı). M3'te yedek sayfadaki deste, bant ve özet menüsü de kaldırıldı; yedek sayfa artık **şema görünümü** (§3.4).
 - **Diller:** Türkçe (varsayılan) ve İngilizce.
 - **Barındırma:** Cloudflare Pages, ücretsiz; `wrangler` ile doğrudan yükleme. Proje adı `burakerensimsek` → `burakerensimsek.pages.dev`. Kalıcı adres ücretsiz is-a.dev alt alan adı: `burakerensimsek.is-a.dev` (M7). GitHub yalnızca kod yedeği.
 
@@ -50,7 +51,8 @@ Burak 4. sınıf bilgisayar mühendisliği öğrencisi. Kodu **anlamak** istiyor
 | 3D | **Three.js**, yalnızca `WebGLRenderer` (WebGL2). Tam sürüm sabit (`npm install -E`, en az ~1 haftalık sürüm). Model ya da doku dosyası indirilmez: geometri ve yazı dokuları kodla üretilir. Yalnızca `src/pcb/sahne3d/` Three.js içe aktarır |
 | Stil | Saf CSS + CSS değişkenleri (tasarım token'ları). Tailwind yok |
 | İçerik | Astro **content collections** + Zod şeması |
-| Test | **Vitest** (algoritmalar ve durum makinesi için birim testleri) |
+| Test | **Vitest** (algoritmalar ve durum makinesi için birim testleri); uçtan uca **Playwright** (`playwright-core`, sistemdeki Chrome; tarayıcı indirmez) |
+| CV | Tarayıcıda üretilir: PDF **pdfmake 0.2.23** (kendi Roboto'su, Türkçe harfler tam), Word **docx 9.16.0**; ikisi de yalnızca tıklanınca `import()` (§3.6) |
 | Yayın | `npm run yayinla` → Cloudflare Pages (`wrangler pages deploy`, bkz. §2.1). GitHub Actions **yok** |
 | Repo | `simsekerenburak/portfolyo`: yalnızca kod yedeği, barındırma Cloudflare'de. Yerel klasör şimdilik eski adıyla (`simsekerenburak.github.io`) kalıyor, değiştirilmedi |
 | Alan adı | Kalıcı: `https://burakerensimsek.is-a.dev` (`site` değeri). M7'ye kadar: `https://burakerensimsek.pages.dev` |
@@ -103,6 +105,8 @@ Site Burak'ın bilgisayarında üretilir ve `wrangler` ile Cloudflare Pages'e do
 
 **Ölçüm (M2 6. adım, 2026-11-23; `npm run uctan-uca`, headless Chrome, Intel UHD / D3D11, 1440×900, Yüksek kademe):** hemen inen JS 4,1 KB gz · 3D parçası 139,8 KB gz · 3D hazır ~1,0 sn (ortam ışığının üretimi ~0,8 sn'sini alıyor) · CLS 0 · LCP 184 ms (yerel, kısıtlamasız) · kare ortalama 9,3 ms, en kötü %1 9,8 ms (headless rAF 60 Hz'e kilitli değil) · kare başına JS ortalama 0,5 ms, en çok 3 ms · 49 çizim çağrısı, ~49 bin üçgen · GPU doku belleği tahmini 23,6 MB (ilk hâli 58 MB: bölüm çipi yazı dokuları 1024 px genişlikteydi, gölge haritası 2048²; 512/256 px ve 1024² ile düştü). Telefon ve gerçek tarayıcı ölçümü M5'te. Lighthouse çalıştırılmadı (çevrimdışı ortam).
 
+**Ölçüm (M3, 2026-11-30; `npm run uctan-uca`, başsız Chrome, Intel UHD / D3D11, 1440×900):** hemen inen JS 6,5 KB gz (şema betiği + giriş betiği) · 3D parçası ≈ 156 KB gz · isteğe bağlı CV parçası ≈ 1 070 KB gz (pdfmake + Roboto; yalnızca "PDF/Word indir"de iner, `kontrol.mjs` ayrı ölçer, sınır 1 500 KB) · ana hatta ilerlerken kare ortalama 14,5 ms, %90'lık 18,4 ms (Yüksek kademe, gölgeli) · kare başına JS ortalama 2,8 ms, en çok ~7 ms · ~57 çizim çağrısı, ~50 bin üçgen. Bloom (son işlem) kullanılmaz: vinyet CSS radyal gradyanı, parıltılar toplamalı nokta sprite'ları (telefonda ucuz, bütçe küçük).
+
 | Ölçüt | Hedef | Sınır |
 |---|---|---|
 | Yedek sayfanın JS'si (tema, dil, kart destesi, giriş betiği) | ≤ 15 KB gz | 25 KB gz |
@@ -129,91 +133,84 @@ Site Burak'ın bilgisayarında üretilir ve `wrangler` ile Cloudflare Pages'e do
 
 | Sıra | Durak | Adres | Yeri |
 |---|---|---|---|
-| 01 | Hakkımda çipi | `/` (ya da `#hakkimda`) | Ana hattın başı |
-| 02 | Projeler | `#projeler` | 1. sapak, **sol** |
+| 01 | Hakkımda (BES-MCU çipi + dik pano) | `/` | Ana hattın başı (z = 10) |
+| 02 | Projeler | `#projeler` | 1. sapak, **sol** (+x) |
 | 03 | Stajlar | `#stajlar` | 2. sapak, **sağ** |
 | 04 | Yetkinlikler | `#yetkinlikler` | 3. sapak, **sol** |
 | 05 | Belgeler | `#belgeler` | 4. sapak, **sağ** |
-| 06 | Konnektör çipi: İletişim (M6'da CV de) | `#iletisim` | Ana hattın sonu; hat orada biter |
+| 06 | İletişim (konnektör çipi + dik pano) | — | Ana hattın sonu |
 
-- Öğe çiplerinin adresi `#<sapak>-<öğe>` (ör. `#projeler-simsek`, `#stajlar-dogaka`): M1'deki kimliklerin aynısı. Yedek sayfa ve 3D aynı adresleri anlar; paylaşılan bir link iki görünümde de aynı yeri açar.
-- **Yerleşim içerikten hesaplanır** (`src/pcb/duzen.ts`, saf): sapak uzunluğu öğe sayısına, öğe çiplerinin yeri sıraya göre. Yollar gerçek PCB gibi yalnızca 0° / 45° / 90° açılarla döner, köşeler pahlıdır. Kurallar (test): çipler, tabelalar ve yollar çakışmaz; yollar arasında en az boşluk var; sapaklar sol/sağ dönüşümlü; aynı içerik → aynı yerleşim (deterministik).
-- Proje detay sayfaları ayrıca: `/projeler/[slug]` ve `/en/projeler/[slug]` (tam sayfa, link paylaşılabilir; M6).
+- Öğe çiplerinin adresi `#<sapak>-<öğe>` (ör. `#projeler-yildiz-takip`, `#stajlar-dogaka`). Şema görünümündeki `<article id>` aynı (kontrol.mjs denetler); paylaşılan link iki görünümde de aynı yeri açar.
+- **Yerleşim içerikten hesaplanır** (`src/pcb/duzen.ts`, saf, testli): prototipin ölçüleri, öğe sayısına göre uzar. Yollar yalnızca 0° / 45° / 90°. Kurallar (test): sapaklar sol/sağ dönüşümlü; çipler, tabelalar ve yollar çakışmaz; farklı sapakların yolları kesişmez; tahta bütün yerleşimi kapsar; aynı girdi → aynı yerleşim.
 
-**Prototip ölçüleri** (Burak, 2026-11-23). Birim: metre benzeri dünya birimi. Birebir değil, başlangıç noktası; `src/pcb/duzen.ts` bunları sabit olarak taşır, ana hat +z yönünde ilerler:
-- **Kamera (2026-11-23 akşam, Burak: eğik):** ana hatta yolun s noktasının 9 birim gerisinde, 6,2 yukarıda; yolun 12 birim ilerisindeki zemin noktasına bakar (aşağı eğim ≈ 16°); dikey görüş açısı 48° (prototip). ~~Yükseklik 1,6, düz bakar, eğim yok, lens kaydırma~~ **iptal** (§5.8). Kuş bakışında kart tepeden, çok dik açıyla (§3.2).
-- **Ana hat:** bakır yol genişliği 0,9; iki yanında 0,35 genişliğinde daha koyu paralel yollar (merkezleri ±0,9).
-- **Hakkımda:** z = 10. Yerdeki çipin üstüne yatık yazı **yok**; ana yolun kenarında (sağda, x < 0) **dik duran büyük pano** (çip estetiği: siyah gövde, bakır çerçeve, kenarda bacaklar), yüzü kameraya dönük. Panodaki yazı (ad, unvan) yalnızca HTML panel tamamen söndükten sonra belirir; ikisi asla aynı anda görünmez (§3.3).
-- **Kavşaklar:** z = 26 / 44 / 62 / 80 (her 18 birimde bir), sırayla sol / sağ. Kavşakta turuncu bir via noktası.
-- **Sapak:** kavşaktan 45° ile 3 birim çapraz, sonra 90° düz ~11 birim; sonunda bölüm çipi (yarı genişlik 3,2).
-- **Tabela:** kavşağın ~3 birim yanında, direk üstünde turuncu çerçeveli yuvarlak yeşil levha; üstünde bölüm adı ve büyük sayı ("5 proje"). Levha **her zaman kameraya döner** (billboard; eğik ve kuş bakışı görünümde okunur).
-- **Sapak içi (B seçeneği):** öğeler sapak boyunca her 6 birimde bir, sırayla iki yana kısa bir yolla bağlı küçük çipler (yarı genişlik 1,4). Çip gövdesi yerde; adı çipin **üstünde havada duran, her zaman kameraya bakan** (billboard) küçük krem etikette. Bölüm çipinin adı da aynı biçimde. Kuş bakışında etiketler büyür (okunur kalsın).
-- **Yazı kuralı (Burak, 2026-11-23 akşam):** 3D sahnedeki anlam taşıyan bütün yazılar dik ve kameraya dönüktür; yere yatık serigrafi yazı yalnızca süs (dekor referans etiketleri, aşağıda).
-- **İletişim:** hattın sonunda dik duran pano (konnektör estetiği).
-- **Zemin:** ince serigrafi ızgarası (5 birim) ve dağınık via noktaları.
-- **Kart dekoru (Burak, 2026-11-23, "yanlar çok boş"):** gerçek kart gibi yoğun ama dikkat dağıtmayan ayrıntı: ana hat ve sapakların çevresinde ikincil bakır yollar (45°/90° kırılımlı, paralel veri yolu demetleri), SMD direnç ve kondansatörler, elektrolitik kondansatörler, birkaç büyük QFP/BGA, kristal osilatör, test noktaları, montaj delikleri, kart kenarında pin header ve USB-C, serigrafi referans etiketleri (R12, C7, U3…, kart adı "BES-PCB rev 1.0"; süs olduğu için yere yatık). Yerleşim deterministik (`src/pcb/dekor.ts`, saf, testli), ana yollarla, tıklanabilir öğelerle ve kamera yoluyla çakışmaz; instancing ile çizilir. Kuş bakışında da kart dolu görünür.
-- **Ufkun üstü** (Burak, 2026-11-23): uzakta, hafif sis içinde kartın diğer parçalarının **silüetleri**: elektrolitik kondansatörler, büyük QFP çipler, bir USB-C ve bir pin header konnektörü, birkaç direnç. Yakına gelmezler (kamera ilerledikçe onlar da ufukta kalır), yalnızca derinlik verirler; koyu yeşil/bakır tonlar, mavi yok. Tavan rayı ve kol bu şeridin üstüne oturur.
-- Sapak uzunluğu öğe sayısına göre uzar (6 birim × öğe); kavşak aralığı 18 birim buna yetmezse yerleşim aralığı açar (test).
-- **Yerleşim ayrıntıları** (M2 2. adım, 2026-11-23; `src/pcb/duzen.ts`, testli): öğe i, düz kısmın başından `6 + 6·i` uzakta, ilk öğe gidiş yönünün solunda, sonra dönüşümlü; öğe çipi merkezi sapak ekseninden 3,05 yanda, 0,35'lik kısa bağla. Düz kısım `max(11, son öğe + 3)`; bölüm çipi ucun 0,6 üstüne biner (yol çipin altına girer). Sapakta kamera bölüm çipine 6 kala durur; son öğe o noktadan ≥ 3 birim önde kalır. Sapağın çıktığı tarafta koyu yan yol kavşakta **kesilir** (gerçek kartta kesişen yol kısa devre olur); kavşak via'sı 0,55 (prototipte 0,62; yan yolla arasında boşluk kalsın). Kasıtlı değmeyen her parça arasında en az 0,15 boşluk (test). Dağınık via'lar deterministik (mulberry32, tohum 42).
+**Ölçüler (M3, prototip; birim ≈ metre, ana hat +z yönünde, kamera +z'ye bakarken ekranın solu +x):**
+- **Ana hat:** x = 0, z = −9 … zSon, genişlik 1,1; iki yanında x = ±1,2'de 0,35'lik koyu yollar. zSon = Z0 + 20·(sapak sayısı) + 16 (4 sapakta 106). Başta (z = −10,2) güç konnektörü, BES-MCU çipi z = 10'da (yarı en 1,6); yanında PWR/HB/CLK LED'leri ve 16 MHz kristal.
+- **Hakkımda panosu:** x = −6,4, y = 2,8, z = 10; 9 × 4,9 kameraya dönük pano (dikey ekranda x = −3,4 ve %68 boy, §8).
+- **Kavşaklar:** zb = Z0 + 20·(k + 1) − 4 → **26 / 46 / 66 / 86**; kavşakta 0,7'lik via.
+- **Sapak k:** K = (0, zb) → 45° ile D = (±3, zb + 3) → düz E = (±uz, zb + 3), **uz = 7 + 6·n + 3** (n öğe; 8 projede 58). Ucunda bölüm çipi (yarı en 2,6), adı yukarıda kameraya dönük etikette.
+- **Öğe i:** x = ±(7 + 6·i), z = zl ∓ 3,4 (sırayla iki yanda), kısa bağ yolu (0,55) + via (0,38) + pad + küçük çip (yarı en 0,85). Etiket çipin üstünde havada: projede **canlı mini ekran** (3,4 × 2,26), yetkinlikte seviye LED'li krem etiket, diğerlerinde krem etiket.
+- **Tabela:** kavşağın 3,4 yanında, 2 gerisinde; 1,5'lik direk üstünde 3,4'lük yuvarlak levha (bölüm adı, büyük sayı, birim); her zaman kameraya döner.
+- **İletişim:** zSon + 3'te konnektör çipi (yarı en 3) ve üstünde 8 × 3,3 pano (e-posta, GitHub).
+- **Tahta:** en az 104 birim (prototip), yerleşim taşarsa simetrik büyür (8 projede ≈ 142); z = −19 … zSon + 14. 5 birimlik serigrafi ızgarası.
+- **Kart dekoru** (`src/pcb/dekor.ts`, saf, deterministik: mulberry32, tohum 20261123; çakışma denetimi ızgara dizinli): 10 büyük QFP (model adlı), 12 elektrolitik kondansatör, 34 ikincil bakır yol (düz → 45° → düz), ~600 SMD direnç/kondansatör, 2 pin header (2 × 20), USB-C, serigrafi referans etiketleri (U3, C12, R47, "BES-PCB rev 1.0"; yere yatık süs), tahtanın iki yanında sisin içinde 14 silüet. Hepsi InstancedMesh; yazılar tek atlas dokusu. Dekor alanı tahtanın içinde (prototipte kenardan taşıyordu).
+- **Yazı kuralı:** anlam taşıyan bütün yazılar dik ve kameraya dönük (Sprite + canvas dokusu); yere yatık yazı yalnızca süs.
 
 ### 3.2 Gezinme
 
-- **Ana hatta:** kaydırma (tekerlek, dikey dokunma sürüklemesi, klavye) yol üzerindeki ilerlemeyi değiştirir; kamera onu yayla izler (§5.8). Kavşakların önünden kaydırarak **geçilir**; sapağa yalnızca **tabelayla** (tıklama, dokunma, Enter) girilir.
-- **Sapağa giriş** (prototip): kavşağa ilerle → 90° dön → sapağa gir; her parça ~0,7 sn, ease-in-out (toplam ~2,1 sn). Kamera sapakta bölüm çipine ~6 birim kala durur. Giriş/dönüş sırasında kaydırma ve tıklama yok sayılır.
-- **Sapakta:** kaydırma sapak boyunca ilerletir, sapağın sonunda durur. "Ana hatta dön" düğmesi (ve Esc) aynı üç parçayı tersinden oynatır (kavşağa geri → 90° dön → ana hat yönü); ana hatta aynı noktadan devam edilir.
-- **Detay kartı:** çipe tıklayınca kol kartı ekranın ortasına getirir (§5.4); ← → komşu öğenin kartına geçer; tekrar tıklama, Esc ya da "Yerine bırak" kartı çipine geri koyar. Kart açıkken kaydırılırsa kol önce kartı bırakır, sonra kamera ilerler.
-- **Adres:** ana hatta `/` (parçasız), sapakta `#<sapak>`, kart açıkken `#<sapak>-<öğe>`. `history.replaceState` ile yazılır, geçmişe kayıt eklenmez (Burak'ın kararı, 2026-11-23: Geri siteden çıkar). `hashchange` dinlenir. Derin link açılışta kamerayı doğrudan oraya koyar (ilk kare animasyonsuz); kart adresinde kart açık gelir.
-- **Ana hattın sonu:** konnektör çipi, İletişim (Burak, 2026-11-23; M6'da CV de). Hat orada biter; End tuşu oraya götürür.
-- **Kuş bakışı (Burak, 2026-11-23):** sağ üstteki "Kuş bakışı" düğmesi kamerayı yumuşakça yükseltir; bütün kart tepeden (çok dik açıyla) harita gibi görünür: ana hat, sapaklar, çipler ve kameraya bakan etiketler okunur (etiketler bu görünümde büyür). Kuş bakışında bir tabelaya/çipe tıklayınca (ya da odaklanıp Enter) kamera oraya alçalıp normal eğik görünüme döner ve oradan devam edilir. Esc ya da düğmeye tekrar basmak kuş bakışından çıkarır (girilmeden önceki yere). Geçiş sırasında girdi yok sayılır. Saf durum makinesi `src/pcb/kusBakisi.ts` (testli).
-- **Reduced-motion + "3D'yi yine de aç":** bütün geçişler animasyonsuz kesmedir (kamera yeni yere anında konur, kol anında yerine geçer).
+Saf durum makinesi `src/pcb/gezinti.ts` (testli): **ana hat / sapak / kuş bakışı**.
+- **Kaydırma yönü (Burak, 2026-11-30): tekerlek YUKARI = İLERİ** (ters kaydırma; bir çentik ≈ 2,5 birim). Dokunmada parmağı aşağı çekmek ileri. Klavye: ↑ / PageUp / Space ileri, ↓ / PageDown / Shift+Space geri (adım 6).
+- **Ana hatta:** kaydırma s'yi değiştirir (s ∈ [−2, zSon − 4]); kavşakların önünden geçilir. Sapağa **tabelayla** girilir (tıklama, dokunma, Enter). Tabela ya da bölüm üstüne gelince o sapağın yolu turuncu yanar ve sinyaller akar.
+- **Sapakta:** kaydırma u'yu değiştirir (u ∈ [0, uz − 2]). **Sapağın başında (u = 0) geri kaydırmaya devam edince (≥ 4 birim) ana hatta dönülür** (kavşağın 6 gerisine). "← Ana hatta dön" düğmesi ve Esc de aynı yere götürür. Sapaktayken o sapağın tabelası gizlenir (gizli nesne tıklanmaz).
+- **Çipe tıklama:** kol kartı getirir (§5.4). Başka sapaktaki ya da ana hattan görülen çipe tıklanınca önce o sapağa girilir, 0,9 sn sonra kol alır.
+- **Kart açıkken ya da imleç kartın / terminalin üstündeyken** tekerlek ve dokunma sahneyi oynatmaz (kartın kendisi kayar). ✕, Esc ya da boş sahneye tıklama kartı yerine bırakır; ← → komşu karta geçer (kol önce bırakır, sonra komşuyu alır).
+- **Kamera hareketi:** hedef poz durumdan hesaplanır (`src/pcb/kamera.ts`), kamera ona **üstel yaklaşır** (oran 3,5/s; kuş bakışı 2,2; açılış 1,4; kare hızından bağımsız). Prototipteki gibi ana hattan sapağa kendiliğinden kavisle döner. (Eski plandaki "üç parçalı 2,1 sn'lik geçiş" yerine onaylanan prototip hareketi.)
+- **Kuş bakışı:** düğme "Kuş bakışı" ↔ "↓ Yola dön". Kartın sınır kutusu kadraja sığar (dar ekranda daha yüksek). Etiketler büyür. Tabelaya / çipe tıklayınca oraya inilir; düğme ya da Esc girilmeden önceki yere döndürür (sapak dahil; prototipte hep ana hat).
+- **Adres:** ana hatta `/`, sapakta `#<sapak>`, kart açıkken `#<sapak>-<öğe>`; `history.replaceState` (Geri siteden çıkar). `hashchange` dinlenir. **Derin link** açılış hareketi olmadan doğrudan oraya konur; öğe adresinde kart açılır.
+- **Hareket azaltma + "3D'yi yine de aç":** kamera geçişleri anında, açılış hareketi yok.
 
 ### 3.3 Hakkımda ve detay kartı
 
-- **Hakkımda:** isim (h1), unvan, tanıtım, "İletişime geç" ve iletişim satırı bir **HTML paneldir** (WebGL yazısı değil); kamera ilerledikçe söner. Yedek sayfadaki Hakkımda'yla aynı düzendedir: 3D yüklenince panel yerinde kalır, arkasında devre kartı belirir. 3D'de yolun kenarında **dik bir pano** durur; panodaki ad/unvan yazısı **yalnızca HTML panel tamamen söndükten sonra** belirir (sıralı, üst üste binmez; Burak, 2026-11-23: iki yazının karışması kesinlikle olmasın).
-- **Detay kartı:** HTML'dir (okunur, seçilebilir, ekran okuyucu okur). İçerik eski kartla aynı: üst satır (mono, önünde turuncu nokta), varsa etiket hapı, başlık 27px, alt satır, açıklama, teknoloji hapları, bağlantılar, "i / n" sayacı, ← → düğmeleri ve "Yerine bırak" düğmesi.
-- **Tek kaynak:** content collections → `src/pafta/*.ts` dönüşümleri (`PaftaOgesi`, `Ozet`) → hem yedek sayfa hem 3D. 3D katmanı kart içeriğini yedek sayfadaki ilgili `<article>`'dan alır. Yerleşim için gereken kısa veriyi (kimlik, kısa ad, sapak, özet sayısı) sayfadaki bir JSON adasından (`<script type="application/json">`) okur. Metin kopyalanmaz.
-- **Uygulama (M2 4. adım, 2026-11-23):** panel, yedek sayfadaki `#hakkimda` bölümünün kendisidir: 3D'de kutuları aynı kalır (CLS 0), yalnızca boyası değişir: pafta yüzeyi saydam, durağan kol gizli, metin sütununun arkasında `--cam-panel` (rgba(11,36,27,0,8)) "cam"; cam, kenar payını yayılan `box-shadow` ile boyar (yerleşim değişmez). Kontrast en açık sahne renkleri (krem, bakır, turuncu, kalay) arkaya düşse bile ölçülür (`tests/renk.test.ts`). Yedek sayfanın geri kalanı `inert` (ata değil, tek tek parçalar: panel tıklanabilir kalsın). Panel kamera s = 1,5 → 7 arasında söner; görünmezken `inert`. Serigrafi metinleri (ad, unvan, "İletişim") JSON adasının `metinler` alanından gelir. Ufuk silüetleri ton eşlemesiz (`toneMapped: false`): PBR Neutral çok koyu renkleri camgöbeğine kaydırıyordu.
-- **Özet:** tabelada büyük sayı ("4 proje"); açılır `<details>` özet menüsü yalnızca yedek sayfada (Burak, 2026-11-23).
-- Çip ve tabela üstündeki yazılar (serigrafi) WebGL'de **canvas dokusu** olarak çizilir: aynı self-host fontlar, `document.fonts.load` sonrası. Süs sayılır; anlamı DOM'dadır (§3.5).
+- **Hakkımda (M3):** 3D'de yalnızca yolun sağındaki dik pano (canvas dokulu sprite: "Hakkımda", ad, unvan, üç satır, iletişim satırı). M2'deki sönen HTML panel ve "panel söner, pano belirir" sırası kaldırıldı (iki yazı hiçbir zaman üst üste binmez: tek yazı var). Ekran okuyucu için 3D katmanında görünmez bir `<h1>` var; asıl metin şema görünümünde.
+- **Detay kartı:** HTML (`<section>`, okunur, seçilebilir). Üst satır (turuncu, "Bölüm · üst satır"), başlık, açıklama, varsa seviye hapı ("İleri ●●●"), etiket hapları, varsa eylem düğmesi, ipucu satırı ("← → diğer kart · Esc ya da ✕ kapat"). Kolun tutucusunun altında durur, ekrana sığar (en çok 62vh, kendi içinde kayar).
+- **Eylem düğmeleri:** Yıldız Takip → "Simülasyonu aç ↗" (https://claude.ai/artifact/EwRFr91qokqkKHa9dAEY6E, yeni sekme); Robot Kol → "Kolu sen yönet" (deneme alanı, §5.10); Özgeçmiş → "Özgeçmişi aç" (şema görünümü).
+- **Tek kaynak (M3):** content collections → `src/icerik/site.ts` (`SiteVerisi`) → hem şema görünümü (HTML) hem 3D'nin JSON adası (`src/pcb/veri.ts`, `<script type="application/json" id="pcb-veri">`) hem CV (`src/cv/veri.ts`). 3D kart metnini adadan alır (eski "metni `<article>`'dan oku" kuralının yerine); `kontrol.mjs` adadaki her kimliğin şemada `<article id>` karşılığını denetler.
+- Çip, tabela ve pano yazıları canvas dokusu: sitenin fontları (`document.fonts.load` sonrası).
 
-### 3.4 Yedek sayfa (aşamalı geliştirme)
+### 3.4 Şema görünümü (yedek sayfa, aşamalı geliştirme)
 
-- **Her zaman** HTML olarak üretilir ve sayfada durur (M1'in düz sayfası): üstte bölüm linkleri + dil/tema düğmeleri; Hakkımda + dört bölüm alt alta; bölümlerde kartlar (JS varken kart destesi + bant), `<details>` özet menüsü. Ortak `Pafta` şablonu burada yaşar (§3.6).
-- **Gösterildiği durumlar:** JS kapalı; `prefers-reduced-motion: reduce` (varsayılan; yedek sayfada "3D'yi yine de aç" düğmesi var, seçim localStorage'da); WebGL2 yok ya da bağlam kurulamadı/kaybedildi; 3D parçası inemedi; ziyaretçi "Düz görünüm"ü seçti (üst şeritte düğme; seçim localStorage'da). Arama motorları tam içeriği bu HTML'den okur.
-- 3D etkinken yedek içerik **görsel olarak** gizlenir ama DOM'da kalır (detay kartının içeriği oradan gelir). Klavye ve ekran okuyucu için 3D katmanın kendi düğmeleri vardır (§3.5); iki görünüm aynı anda gezilebilir olmaz (çift okuma olmasın).
-- Eski M2'nin **pafta destesi** (beş paftayı üst üste dizen sahne, ilk kare betiği, pafta göstergesi, önceki/sonraki linkleri) yeni M2'de **kaldırılır**. JS varken yedek sayfada yalnızca kart destesi + bant ve klavye kuralı kalır (odak destedeyse ← → kartı çevirir; `src/sahne/klavye.ts`).
+- **Her zaman** HTML olarak üretilir (`src/components/SemaGorunumu.astro`): prototipin **açık kâğıt teması** (krem `#F6F0E4` zemin + ince ızgara, sıcak beyaz kartlar, koyu yeşil başlık, bakır vurgular). Yapışkan üst şerit (ad, bölüm linkleri, CV: TR | EN + "PDF indir" + "Word indir", "PCB görünümü", dil); Hakkımda (h1, unvan, tanıtım, sayılar: 8 proje · 3 staj · 4 sertifika · 1 hackathon, düğmeler, çip çizimi); Projeler (mini ekranlı kartlar), Stajlar (zaman çizelgesi, devam eden parlar), Yetkinlikler (3 LED'lik seviye + kanıt), Belgeler (rozet + doğrulama no + Kopyala), İletişim kutusu. Bölümler arasında bakır ayraçlar.
+- **Gösterildiği durumlar:** JS kapalı; `prefers-reduced-motion` (üst şeritte "3D'yi yine de aç", seçim localStorage'da); WebGL2 yok / bağlam kaybı; 3D parçası inemedi; veri tasarrufu; ziyaretçi 3D'de sol alttaki **"Şema görünümü"**ne bastı. Arama motorları tam içeriği buradan okur.
+- **3D ↔ şema (M3):** "Şema görünümü" 3D'yi **duraklatır** (bellekte kalır), şemayı açar; "PCB görünümü" (dar ekranda "PCB") kaldığı yerden döner. Seçim kaydedilmez (prototip): sonraki ziyarette yine 3D açılır. 3D açıkken şema `inert` ve görünmez (çift okuma yok).
+- JS yokken CV düğmeleri ve Kopyala gizli; mini ekranlar boş; içerik eksiksiz. JS varken mini ekranlar canlı (hareket azaltmada tek kare), ekranın altındaki bölümler kaydırınca belirir.
+- Tema düğmesi **kaldırıldı** (M3): şema hep açık, 3D hep koyu.
 
-### 3.5 Klavye ve erişilebilirlik (3D görünüm)
+### 3.5 Arayüz, klavye ve erişilebilirlik (3D görünüm)
 
-- `<canvas>` `aria-hidden`. Her **tabela** ve **çip** için şeffaf bir DOM düğmesi (`<button>`) vardır; her karede o nesnenin ekran izdüşümüne taşınır. Fare, dokunma, klavye ve ekran okuyucu **aynı düğmeleri** kullanır (tek yol, ayrı ışın izleme yok). Erişilebilir adlar: "Projeler sapağı, 4 proje", "Şimşek, 2026 · tek kişilik".
-- Tab sırası yol sırasıdır; odak ekran dışındaki bir nesneye giderse kamera onu görüş alanına getirir. Odak halkası her zaman görünür (`--turuncu-cizgi`, 3:1).
-- Detay kartı açılınca odak kartın başlığına, kapanınca çipine döner. Önemli değişiklikler `aria-live` ile duyurulur ("Stajlar sapağı, 3 staj", "Şimşek, 2 / 4").
-- Üst şeritte her zaman: dil, **"Kuş bakışı"**, mühendis modu (M4). Tema düğmesi 3D'de gizli (3D her zaman koyu, §4.2). **"Düz görünüm"** (yedek sayfa) kaldırılmadı: sayfanın en altında küçük bir bağlantıdır, klavye ve ekran okuyucuyla erişilir (Burak, 2026-11-23).
-- Kuş bakışında her tabela ve çip için `<button>` (§3.5'in ilk maddesi) etkindir: Tab ile gezilir, Enter oraya indirir. Normal görünümde aynı düğmeler M3'te etkinleşir.
+- **Üst düğmeler (sırayla, Burak 2026-11-30):** Rehber · Terminal · Mühendis · Fener · Kuş bakışı. Sol üstte dil bağlantısı, "← Ana hatta dön" (sapakta), konum hapı (Ana hat / bölüm / Kuş bakışı). Altta ipucu satırı; sol altta "Şema görünümü · Tek sayfa · CV indir".
+- **Rehber:** ilk ziyarette açılıştan 0,6 sn sonra kendiliğinden açılan 5 adımlık tur (localStorage `pcbTur`); kol her adımda hedefi gösterir (Hakkımda panosu, yol, ilk tabela, ilk çip, Kuş bakışı düğmesi), hedefte nabız halkası. Atla / Geri / İleri, Esc, → ve Enter.
+- **Terminal:** ~ ya da ` (Türkçe Q klavyede " tuşu) ya da düğme. Komutlar (Türkçe + İngilizce takma adlar, Türkçe harfler sadeleşir): help, hakkimda, projeler, stajlar, yetkinlikler, belgeler, `ac <bölüm> [no]` (kamera oraya gider, kol kartı getirir), `demo kol | yildiz`, muhendis, kus, sema (cv, duz, klasik takma adları), iletisim, clear, exit, sudo (şaka). ↑ ↓ geçmiş. Dar ekranda (< 620 px) kısa yardım. Açıkken sahne tuş ve tekerlek almaz. Saf çözücü `src/pcb/terminal.ts` (testli).
+- **Mühendis:** kolun üstüne erişim yayı (L1 + L2), hedef artısı, θ1/θ2 yayları ve değerleri; sol altta panel: kol durumu, θ1, θ2, direk boyu, taşıyıcı x, erişim, kamera modu, konum, aktif sinyal, FPS, çizim çağrısı, üçgen.
+- **Fener:** imlecin altındaki zemine sıcak nokta ışığı, ortam kararır.
+- **Tıklanabilir nesneler DOM düğmesidir:** her tabela, bölüm etiketi ve öğe için şeffaf `<button>` (erişilebilir ad: "Projeler: 8 proje", "Otonom Yıldız Takip Sistemi, 2026 · takım projesi"), kamera değişince nesnenin izdüşümüne taşınır. Fare, dokunma, klavye ve ekran okuyucu aynı düğmeyi kullanır (ışın izleme yok). Gizli nesnenin düğmesi gizli; ekran dışındaki düğme odaklanınca kamera oraya gider. Üst üste binince tabela > bölüm > öğe. Sapağa girişte `aria-live` duyurusu; kart klavyeyle açılınca odak kart başlığına.
 
 | Tuş | Ana hatta | Sapakta | Kart açıkken |
 |---|---|---|---|
-| ↓ / PageDown / Space | ileri | ileri | kartı bırakır, sonra ileri |
-| ↑ / PageUp / Shift+Space | geri | geri | kartı bırakır, sonra geri |
-| Home / End | ana hattın başı (Hakkımda) / sonu (konnektör) | sapağın başı / sonu | — |
-| ← / → | önceki / sonraki kavşak | önceki / sonraki çip | önceki / sonraki kart (kol değiştirir) |
-| Tab / Shift+Tab | sıradaki / önceki tabela | sıradaki / önceki çip, "Ana hatta dön" | kartın içindeki linkler ve düğmeler |
-| Enter (odak tabela/çipte) | sapağa gir | kartı getir | — |
-| Esc | — | ana hatta dön | kartı yerine bırak |
+| ↑ / PageUp / Space | ileri | ileri | kartı bırakır, ileri |
+| ↓ / PageDown / Shift+Space | geri | geri (başta devam → ana hat) | kartı bırakır, geri |
+| Home / End | ana hattın başı / sonu | sapağın başı / sonu | — |
+| ← / → | önceki / sonraki kavşak | önceki / sonraki çip | önceki / sonraki kart |
+| Tab / Enter | tabela ve çip düğmeleri | aynı | kartın içindeki düğmeler |
+| Esc | — | ana hatta dön | kartı bırak |
+| ~ / ` | terminal | terminal | terminal |
 
-Alt/Ctrl/Meta'lı basışlar ve yazı alanları tarayıcıya bırakılır (`klavyeEylemi` ilkesi). Basılı tutunca ilerleme sürer, kavşak/çip atlaması tekrarlanmaz.
+Alt/Ctrl/Meta'lı basışlar ve yazı alanları tarayıcıya bırakılır (`klavyeEylemi`). Açılış sürerken herhangi bir tuş, tıklama ya da kaydırma açılışı atlatır.
 
-### 3.6 Ortak `Pafta` şablonu (yalnızca yedek sayfa)
+### 3.6 CV indirme (M3, Burak 2026-11-30)
 
-Projeler, Stajlar, Yetkinlikler ve Belgeler **aynı bileşenden**, sadece farklı veriyle üretilir:
-
-- Sol üst: başlık (52px) + tek cümle giriş.
-- Orta-sol: **Deste**: en fazla 3 kart görünür. Öndeki kart tam içerik (üst satır mono yazı + varsa etiket hapı, başlık 27px, alt satır, açıklama, teknoloji hapları, "i / n" sayacı, ← → düğmeleri). Arkadaki iki kartın yalnızca üst şeridi görünür ve üzerinde `ad · üst satır` yazar.
-- Alt: **Bant**: öğeler krem renkli kutular hâlinde; öndeki kartın kutusu turuncu çerçeveli. Kutuya tıklamak o öğeyi öne getirir.
-- Sağ: **Özet açılır menüsü**: büyük turuncu sayı + etiket (ör. "3 staj"), açılınca alt açılır menüler (ör. "2 şehir", "1 devam eden"), onlar da açılınca satırlar. **`<details>/<summary>` ile** (JS olmadan da çalışır, erişilebilir).
-- JS yokken kartlar düz liste, kutular karta atlayan linkler.
-
----
+- Şema görünümünün üst şeridinde **TR | EN** seçici + **"PDF indir"** + **"Word indir"**. CV sitedeki içerikten üretilir (`src/cv/veri.ts`, saf, testli): build'de `/cv/tr.json` ve `/cv/en.json` statik uç noktaları yazılır; tarayıcı tıklanınca seçilen dilin verisini alır, PDF'i **pdfmake** (Roboto), Word'ü **docx** ile üretir. Kütüphaneler ve üreticiler yalnızca tıklanınca `import()` ile iner (ilk yüke girmez).
+- Dosya adları: `Burak-Eren-Simsek-CV.pdf/.docx`, İngilizce `Burak-Eren-Simsek-CV-EN.pdf/.docx`.
+- İçerik: başlık (ad, unvan, e-posta, GitHub, LinkedIn, "Hatay · Sivas"), Profil, Eğitim (**"4. sınıf · devam ediyor"**, mezuniyet yılı yok), Deneyim (stajlar; devam eden **"– devam" / "– present"**, ok işareti yok), Projeler (8), Yetkinlikler (seviye + araçlar + kanıt), Sertifikalar ve etkinlikler (Özgeçmiş kartı hariç). İki sayfaya sığdırma zorlaması yok. Renkler sıcak (nötr griler sıcak grilerle değişti).
+- `public/cv/` PDF'leri artık gerekmiyor (eski "Yakında" mantığı kaldırıldı).
 
 ## 4. Tasarım sistemi
 
@@ -261,7 +258,9 @@ Kural: Yeşil = zemin/kartlar. Turuncu = etkileşim (kolun metali, ana düğme, 
 
 **3D sahne renkleri (2026-11-23):** lehim maskesi = zemin yeşilleri (`#0B241B` … `#18503C`); bakır yollar `#D9893F` civarı (ton ~29°); tabela ve vurgu `--turuncu` `#FF7A1A`, tabela yazısı `--turuncu-ustu`; serigrafi krem `#F3EBDD`; çip gövdeleri sıcak grafit (R > B); pad'ler bakır/altın. Değerler `src/pcb/renkler.ts`'te tek yerde; `tests/renk.test.ts` "mavi yok" kuralını onlara da uygular. Işıklar da sıcak renkli (soğuk/mavi ortam ışığı yok). **Bakır yollar mat** (Burak, 2026-11-23: kameraya yakın yerde beyaza dönmesin): `metalness ≈ 0,35`, `roughness ≈ 0,7`, `envMapIntensity ≈ 0,6`; ton eşleme **`NeutralToneMapping`** (Khronos PBR Neutral: marka renklerini korur). Prototipte ölçüldü: ACES + parlak metalde ana yol ekranda açıklık %69–86 (beyaza yakın); Neutral + mat bakırda ton 28–29°, açıklık %47–52 (hedef `#D9893F`: 29°, %55). Uçtan uca denemede ana yolun ekran rengi ölçülür: ton 29° ± 6°, açıklık %40–62. Işık, speküler parlama ve ton eşleme (tone mapping) rengi kaydırabilir; bu yüzden uçtan uca denemede 3D ekran görüntüsünün pikselleri sayılır: kroma ≥ 5 olan piksellerin en fazla %0,1'i 170°–270° bandında olabilir. **3D her zaman koyu** (Burak, 2026-11-23): açık tema yalnızca yedek sayfada. 3D etkinken tema düğmesi gizlenir ve 3D kabı `color-scheme: dark` zorlar; böylece `light-dark()` token'ları DOM katmanlarında (Hakkımda paneli, detay kartı) koyu değerleri verir.
 
-Tema: varsayılan cihaz ayarı (`prefers-color-scheme`), üstteki düğmeyle değiştirilir, seçim `localStorage`'da (try/catch ile) saklanır. `<html data-theme="koyu|acik">`. Uygulama: her renk `light-dark(AÇIK, KOYU)` ile tek satırda; `:root { color-scheme: light dark }` cihaza uyar, `[data-theme]` `color-scheme`'i zorlar (JS kapalıyken de cihaz ayarı çalışır). **Yapıldı (2026-11-22):** mantık `src/tema/tema.ts` (anahtar `tema`); kayıtlı seçim `<head>`'deki satır içi `ILK_BETIK` ile ilk boyamadan önce uygulanır (meta `color-scheme` de güncellenir), kayıt yoksa `data-theme` konmaz; `TemaDugmesi.astro` JS'siz gizli (`hidden`), simge hedef temayı gösterir (koyuda güneş, açıkta ay).
+**M3 (2026-11-30):** tablo ve token'lar yeniden düzenlendi: `tokens.css` artık iki küme taşır, **şema görünümü (açık kâğıt)** ve **3D arayüzü (koyu)**; `light-dark()` ve tema düğmesi kaldırıldı. Prototipin küçük yazıda WCAG'yi geçmeyen tonları koyulaştırıldı: ana düğme `#D9601A` → `--turuncu-dolgu #C24E12` (beyaz yazıyla 4,8:1), mono gri `#7A857E` → `--metin-3 #5F6B63`, turuncu metin `--bakir #A8420F`, kart üst satırı (3D) `#FF9A4A` → `--uc-turuncu-yazi #FFB27A`, kart ipucu `#8FA898` → `--uc-metin-3 #B5C7B6`. "Beyaz" kart `#FFFDF9` (saf beyaz nötr gri sayılır). `tests/renk.test.ts` kontrast tablosunu yeni kullanımlara göre ölçer ve **bütün kaynak dosyalardaki** (`src/**/*.{ts,astro,css}`) her renk değişmezine (#hex, rgb(), 0x…) "mavi yok" kuralını uygular. 3D sahne paleti prototipinki (`renkler.ts`: tahta `#1A5A3C`, arka plan/sis `#1B3D2E`, bakır `#C77A36`; mavimsi koyu griler sıcaklarıyla değişti). **Renk yönetimi kapalı + doğrusal çıkış** (prototipin r128 davranışı: hex ekranda aynen); ışıklar prototipin değerleri (gök 0,62, güneş 1,25) × 2, ortam yansıması 0,45: prototip ekran görüntüsüyle aynı noktalarda piksel ölçülerek seçildi (tahta (47,105,73) ↔ (46,109,74)). Bakır `envMapIntensity` 0,1 (beyaza kaçmasın). Vinyet koyuluğu 0,85 (CSS).
+
+Tema (M1–M2, M3'te kaldırıldı): varsayılan cihaz ayarı (`prefers-color-scheme`), üstteki düğmeyle değiştirilir, seçim `localStorage`'da (try/catch ile) saklanır. `<html data-theme="koyu|acik">`. Uygulama: her renk `light-dark(AÇIK, KOYU)` ile tek satırda; `:root { color-scheme: light dark }` cihaza uyar, `[data-theme]` `color-scheme`'i zorlar (JS kapalıyken de cihaz ayarı çalışır). **Yapıldı (2026-11-22):** mantık `src/tema/tema.ts` (anahtar `tema`); kayıtlı seçim `<head>`'deki satır içi `ILK_BETIK` ile ilk boyamadan önce uygulanır (meta `color-scheme` de güncellenir), kayıt yoksa `data-theme` konmaz; `TemaDugmesi.astro` JS'siz gizli (`hidden`), simge hedef temayı gösterir (koyuda güneş, açıkta ay).
 
 ### 4.3 Tipografi
 - Başlıklar: **Inter Tight** 600, `letter-spacing: -0.02em`. İsim 76px, pafta başlığı 52px, kart başlığı 27px. Hakkımda unvanı 24px / 500 (`--turuncu-yazi`, bkz. §4.2).
@@ -277,6 +276,7 @@ Tema: varsayılan cihaz ayarı (`prefers-color-scheme`), üstteki düğmeyle de�
 - Eklemler: turuncu radyal gradyan, ortada sıcak beyaz LED (`#FFF1D6`) + hafif bulanık hale.
 - Gripper: koyu gövde + iki metalik parmak; açıklık 0..1 arasında animasyonlu.
 - Zemine yumuşak eliptik gölge.
+- **M3:** prototipteki sade çizim uygulandı (`src/kol/kol.ts`, 2D canvas): yeşil-gri ray ve taşıyıcı, turuncu iki bağlantı (`#FF7A1A`, `#F09A55`), krem eklemler, krem iki parmaklı tutucu; taşınan çip tutucunun altında. Gradyanlı eloksal ve LED hâlesi (yukarıdaki maddeler) ileride.
 
 ---
 
@@ -328,25 +328,24 @@ export function yay(x, v, hedef, k, dt) {
 Sertlikler: taşıyıcı `k=18` (en ağır, en yavaş), direk `k=30`, uç nokta `k=70`, gripper `k=40`. `dt` en fazla 0,033 s ile sınırlanır.
 Dosya `src/hareket/yay.ts`: kol ve kamera aynı yayı kullanır. Kamera sertlikleri M2'de denenip buraya yazılacak (başlangıç: ilerleme `k=12`, bakış yönü `k=20`).
 
-### 5.4 Kol durum makinesi
-Açık bir durum makinesi olarak yaz (if-else yığını değil). Durumlar ve geçişler:
+### 5.4 Kol durum makinesi (M3: prototipin taşıma evreleri)
 
-| Durum | Ne olur | Geçiş |
+Saf modül `src/kol/durum.ts` (testli). Taşıma dört evreden geçer; taşıma yokken kol imleci izler.
+
+| Evre / durum | Ne olur | Geçiş |
 |---|---|---|
-| `BOSTA` | Kol katlanmış, gripper kapalı | İmleç hareket → `TAKIP` |
-| `TAKIP` | Kol imleci izler, gripper açık | 1,2 sn hareketsizlik veya imleç dışarı → `KATLANIYOR`; bir çipin üstü → `HEDEFTE` |
-| `KATLANIYOR` | Direk kısalır, kol **olduğu yerde** katlanır | Bitti → `BOSTA`; hareket → `TAKIP` |
-| `HEDEFTE` | Çip vurgulanır, gripper açılır | Tıklama → `KAVRAMA`; uzaklaşma → `TAKIP` |
-| `KAVRAMA` | Gripper kapanır, kart çipten ayrılır | → `TASIMA` |
-| `TASIMA` | Kart çipten ekranın ortasına taşınır (yumuşatılmış yol) | → `GOSTERIM` |
-| `GOSTERIM` | Kol kartı ortada tutar, kamera durur | Tıklama / Esc / "Yerine bırak" / kaydırma → `GERI_TASIMA`; ← → → `GERI_TASIMA` (hedef: komşu çip) |
-| `GERI_TASIMA` | Kart çipine geri taşınır | → `BIRAKMA` |
-| `BIRAKMA` | Gripper açılır, kart çipe oturur | Komşu hedef varsa → `KAVRAMA` (komşu çipte); yoksa → `TAKIP` |
+| `TAKIP` | Kol imleci izler, tutucu açık | 1,3 sn hareketsizlik → `KATLANIYOR`; çipe tıklama → `git` |
+| `KATLANIYOR` | Direk kısalır, kol olduğu yerde katlanır, nefes alır gibi hafif oynar | hareket → `TAKIP` |
+| `git` (KAVRAMAYA_GIT) | Açık tutucuyla çipe uzanır | uç çipe < 12 px → `kaldir` |
+| `kaldir` (TASIMA) | Tutucu kapanır, çip ekranın ortasına (W/2, 0,38·H) taşınır | uç ortaya < 10 px → `tut`, kart görünür |
+| `tut` (GOSTERIM) | Kart tutucunun altında | ✕ / Esc / sahneye tıklama → `don`; ← → → `don` (sonra komşu) |
+| `don` (GERI_TASIMA) | Kart çipine geri taşınır | çipe < 12 px → biter; komşu seçildiyse onu almaya `git` |
+| `ACILIS` / `TANITIM` | Açılışta raydan iner / rehberde hedefi gösterir | — |
 
-Kurallar: `KAVRAMA`, `TASIMA`, `GERI_TASIMA`, `BIRAKMA` sırasında gelen tıklama ve ← → kuyruğa alınmaz, yok sayılır. Kamera geçiş durumlarındayken (§5.7) çip seçilemez. Katlanma gecikmesi 1,2 sn.
+Geçiş evrelerinde (`git`, `kaldir`, `don`) ← → yok sayılır (kuyruk yok). Kart alınmadan bırakılırsa taşıma iptal.
 
 ### 5.5 Kolun sayfayla etkileşimi
-- **Kol 2D katmandır** *(Burak onayladı, 2026-11-23)*: SVG, 3D sahnenin üstünde, ekran koordinatlarında, `pointer-events: none`. Gerekçe: (1) ray "ekranın üstünde" sabittir, dünyayla birlikte hareket etmez; (2) IK ve yay ekran pikseliyle çalışır, §4.4 görünüşü ve testler aynen kalır; (3) taşınan detay kartı HTML'dir, kol onu ekran düzleminde tutar; (4) 3D kol modeli, ışığı ve perspektifli IK işi ve bütçeyi büyütür.
+- **Kol 2D katmandır** *(Burak onayladı, 2026-11-23; M3: SVG yerine 2D canvas, prototip)*: 3D sahnenin üstünde, ekran koordinatlarında, `pointer-events: none`. Gerekçe: (1) ray "ekranın üstünde" sabittir, dünyayla birlikte hareket etmez; (2) IK ve yay ekran pikseliyle çalışır, §4.4 görünüşü ve testler aynen kalır; (3) taşınan detay kartı HTML'dir, kol onu ekran düzleminde tutar; (4) 3D kol modeli, ışığı ve perspektifli IK işi ve bütçeyi büyütür.
 - Bağlantı: çipin 3D konumu her karede ekrana izdüşürülür (`Vector3.project`) ve kolun hedefi olur. Derinlik hissi için gripper'ın altına, PCB düzleminde yumuşak bir gölge lekesi düşer (ekran noktasından tahta düzlemine ışın).
 - Kol bir metnin ya da kartın üstünden geçerken yarı saydam olur (`opacity ≈ 0.85`). *(Açık karar 1.)*
 - Telefonda: dokunulan noktaya uzanır, parmak kalkınca katlanır (kart açık değilse).
@@ -355,139 +354,95 @@ Kurallar: `KAVRAMA`, `TASIMA`, `GERI_TASIMA`, `BIRAKMA` sırasında gelen tıkla
 - Küçük telemetri hapı: `durum · θ₁ · θ₂ · x` (JetBrains Mono, canlı); kamera için `s` ve bulunulan yer (ana hat / sapak).
 - **Mühendis modu** düğmesi: kolun üstüne L₁/L₂ ölçü çizgileri, θ açı yayları, erişim sınırı (`r = L1+L2`) ve rahat mesafe (`d*`) çemberleri; 3D'de kamera yolu ve ileri bakış noktası çizilir.
 
-### 5.7 Kamera durum makinesi
+### 5.7 Kamera
 
-| Durum | Ne olur | Geçiş |
-|---|---|---|
-| `ANA_HAT` | Kamera ana hatta `s` noktasında; kaydırma `s`'yi değiştirir | Tabela → `SAPAGA_GIRIS(sapak)` |
-| `SAPAGA_GIRIS` | Üç parça: kavşağa ilerle → 90° dön → sapağa gir (her biri ~0,7 sn, ease-in-out); kamera bölüm çipine ~6 birim kala durur | Bitti → `SAPAKTA` |
-| `SAPAKTA` | Kamera sapakta `s` noktasında; kaydırma ilerletir | "Ana hatta dön" / Esc → `ANA_HATTA_DONUS` |
-| `ANA_HATTA_DONUS` | Aynı üç parça tersinden (~2,1 sn) | Bitti → `ANA_HAT` (kavşak noktasında) |
+- Durum `src/pcb/gezinti.ts`'te (§3.2), hedef poz ve yaklaşma `src/pcb/kamera.ts`'te (testli): ana hatta s'nin 9 gerisi, 6,2 yukarısı, 12 ilerisine bakış; sapakta eksende xc = ±(4 + u), 10 geri, 8 ileri; kuş bakışında `kusPozu` (kutu kadraja sığar). s ve u önce kendi hedeflerine (oran 5/s), kamera hedef poza (oran 3,5/s) üstel yaklaşır; yuvarlanma ve sallanma yok.
+- Sis kamera yüksekliğiyle uzar (yakın 30 + y, uzak 110 + 1,6·y). Güneş kamerayı izler (hedefin 22 solunda, 30 yukarısında, kameranın 26 gerisinde), gölge kutusu ±28.
+- Kol taşırken kamera durmaz ama tekerlek ve dokunma sahneyi oynatmaz (§3.2).
 
-| `KUSA_CIKIS` / `KUS` / `KUSTAN_INIS` | Kuş bakışı (§3.2): ~1,2 sn ease-in-out yükseliş, tepeden görünüm, seçilen yere iniş | Düğme / Esc → geri iniş (önceki yer); tabela/çip seçimi → oraya iniş → `ANA_HAT` (M3'te sapak seçilirse `SAPAKTA`) |
+### 5.8 Kaydırma
 
-Kurallar: geçiş durumlarında kaydırma, tabela ve çip tıklamaları yok sayılır (kuyruk yok). Kol `GOSTERIM`'deyken kamera hareket etmez; kaydırma önce kartı bıraktırır. Adres ↔ (durum, `s`) eşlemesi saf fonksiyondur; derin link ilk karede animasyonsuz uygulanır. Geçişler süreli ve ease-in-out'tur (yay değil): başı ve sonu belli, kesilmez; reduced-motion + "3D'yi yine de aç" → süre 0.
+- `src/pcb/kaydirma.ts` (saf, testli): tekerlekte `deltaMode` (piksel / satır / sayfa) piksele çevrilir, tek olay en çok ±240 px (ışınlanma yok), **dy = −deltaY · 0,025** (yukarı = ileri). Dokunma: dy = Δy · 0,06 (aşağı çekmek ileri). Klavye adımı 6.
+- Sayfanın kendisi kaymaz (3D'de `overflow: hidden`, `touch-action: none`); tekerlek olayı yalnızca 3D etkinken `preventDefault` edilir, kartın ve terminalin üstünde hiç edilmez (onlar kendi içinde kayar).
+- (M2'deki atalet ve "hedef kameranın en çok 12 önünde" sınırı prototip davranışıyla değişti: kamera üstel yaklaşma sayesinde yumuşak.)
 
-### 5.8 Kaydırma ve kamera yolu
-- **Yol:** ana hat ve sapaklar, yay uzunluğuyla (arc length) parametrelenmiş kırık çizgilerdir; köşeler kamera için yumuşatılır (pah → dairesel yay). `noktaAl(yol, s)` → konum + birim teğet; `s ∈ [0, L]` sıkıştırılır.
-- **Kamera (2026-11-23 akşam, Burak: eğik, drone gibi):** yolun `s` noktasının 9 birim gerisinde ve 6,2 yukarısında; yolun 12 birim ilerisindeki zemin noktasına bakar (aşağı eğim ≈ 16°), dikey görüş açısı 48°; değerler `src/pcb/bakis.ts`'te (saf, testli). Sapaklar ve çipler kadrajda net görünür; dik panolar ve kameraya dönük etiketler okunur. ~~Tahtanın 1,6 üstünde, düz bakar, eğim yok, lens kaydırma (`setViewOffset`)~~ **iptal**. Bakış yönü yolun teğetidir. **Yuvarlanma (roll) ve sallanma (bob) yok**; dönüşte açısal hız sınırlı (baş dönmesine karşı). Sis kamera yüksekliğiyle uzar (kuş bakışında kart sise gömülmesin).
-- **Kuş bakışı kamerası:** kartın sınır kutusunun tamamı kadraja sığacak yükseklik ekranın en-boy oranından hesaplanır (dar telefon ekranında daha yüksek), tepeden ~12° eğik bakar (`bakis.ts`, testli: kutunun köşeleri kadrajın içinde).
-- **Girdi:** tekerlekte `deltaMode` (piksel / satır / sayfa) piksele çevrilir, hedef `s += c·Δ`. Dokunmada dikey sürükleme hedef `s`'yi değiştirir; parmak kalkınca son hızla atalet (`hedef += v·τ`). Klavye §3.5. Kamera hedef `s`'yi kritik sönümlü yayla izler (§5.3).
-- Sayfanın kendisi kaymaz (sahne tam ekran, `overscroll-behavior: none`); tekerlek olayı yalnızca 3D etkinken `preventDefault` edilir.
+### 5.9 Açılış hareketi "Kartı çalıştır" (M3'te yapıldı)
 
----
+Saf zaman çizelgesi `src/pcb/acilis.ts` (testli): 0–0,5 sn karanlık + "BES-PCB rev 1.0 · güç veriliyor…"; 0,4 sn'den itibaren konnektörden giren turuncu sinyal bakır yolları sırayla yakar (cephe 70 birim/s; parça parlaklığı max(0, 3,2 − (cephe − d0)/9)); 0,5–1 sn perde açılır; 0,7–2,3 sn ışıklar ve arka plan yükselir; 1,4 sn'de kol raydan belirir; 2,4 sn'de LED'ler yanar; 3,2 sn'de biter. Kamera bu sürede kuş bakışından Hakkımda'nın önüne iner (oran 1,4). Tıklama / tuş / kaydırma hemen atlatır; hareket azaltmada ve derin linkte yok; aynı oturumda ikinci açılışta 2 kat hızlı (sessionStorage `pcbGiris`).
 
-## 6. Dosya yapısı (hedef)
+### 5.10 Robot kol deneme alanı ("Kolu sen yönet")
+
+Robot Kol kartındaki düğme ya da terminalde `demo kol`. Tam ekran tuval (`src/kol/demo.ts`): fare/parmakla hedef, kol ters kinematikle uzanır; Tutucu / Kalem ucu, Dirsek yukarı / aşağı (IK'nın iki çözümü), L1 / L2 kaydırıcıları, üç kutu taşıma, kalemle çizim, Temizle, Esc / Kapat. Canlı bilgi: θ1, θ2, mesafe, erişim, uç. Açıkken 3D döngüsü çizmez.
+
+## 6. Dosya yapısı (M3 sonu)
 
 ```
 /
-├─ CLAUDE.md
-├─ astro.config.mjs
-├─ package.json
-├─ public/
-│  ├─ cv/ (burak-eren-simsek-cv-tr.pdf, ...-en.pdf)   ← Burak ekleyecek
-│  └─ favicon.svg
+├─ CLAUDE.md, astro.config.mjs, package.json
+├─ public/favicon.svg
 ├─ scripts/
-│  ├─ kontrol.mjs                   (build sonrası dist/ denetimi: TR/EN eşleşmesi, kırık link, 404.html, fontlar, JS bütçesi)
-│  └─ uctan-uca.mjs                 (M2: headless Chrome + CDP; yedek/3D seçimi, gezinme, kare süresi, mavi piksel sayımı)
+│  ├─ kontrol.mjs        (dist denetimi: TR/EN, kırık link, 404, fontlar, JS bütçesi: hemen / 3D / isteğe bağlı CV, ada ↔ <article id>)
+│  └─ uctan-uca.mjs      (Playwright: masaüstü + telefon, görüntüler, CV indirme, yedeğe düşme, mavi piksel, konsol)
 ├─ src/
-│  ├─ content.config.ts             (koleksiyon tanımları; şemalar icerik/sema.ts'te)
-│  ├─ icerik/sema.ts                (Zod şemaları, yalnızca astro/zod'a bağlı → Vitest'te test edilir)
-│  ├─ icerik/koleksiyonlar.ts       (astro:content okuması: sayfaVerisi(dil) = bütün koleksiyonlar + sayfa taslak bayrağı; publicDosyasiVar)
-│  ├─ pafta/tipler.ts               (ortak veri sözleşmesi: PaftaOgesi, Ozet; yedek sayfa ve 3D aynı veriyi kullanır)
-│  ├─ pafta/deste.ts                (yedek sayfanın kart destesi, saf: dongu, sonraki/onceki, konumAdi)
-│  ├─ pafta/{projeler,stajlar,yetkinlikler,belgeler}.ts  (koleksiyon → kartlar + özet, saf)
-│  ├─ pafta/bicim.ts                (ay adları/tarih aralığı "Ağu – Eyl 2026", tekil/çoğul)
-│  ├─ sahne/klavye.ts               (yedek sayfada ← → kuralı: odak destedeyse kart)
-│  ├─ hareket/yay.ts                (kritik sönümlü yay: kol ve kamera ortak)
-│  ├─ pcb/
-│  │  ├─ duzen.ts       (içerikten PCB yerleşimi: ana hat, kavşaklar, sapaklar, öğe çipleri, tabelalar; saf)
-│  │  ├─ yol.ts         (yay uzunluğu parametrelemesi, noktaAl, köşe yumuşatma; saf)
-│  │  ├─ kamera.ts      (kamera durum makinesi + adres ↔ konum; saf)
-│  │  ├─ kaydirma.ts    (tekerlek / dokunma / klavye → hedef s, atalet; saf)
-│  │  ├─ renkler.ts     (3D palet; renk testi denetler)
-│  │  ├─ giris.ts       (koşul denetimi + dinamik import; yedek sayfaya giden tek 3D betiği)
-│  │  └─ sahne3d/       (Three.js yalnızca burada: kur.ts, tahta.ts, yollar.ts, cipler.ts, yazi.ts (canvas dokusu), isik.ts, kalite.ts, dongu.ts, etkilesim.ts (DOM düğmelerini izdüşüme taşır))
-│  ├─ kol/
-│  │  ├─ kinematik.ts  (ik2, gantry çözümü)
-│  │  ├─ durum.ts      (kol durum makinesi, §5.4)
-│  │  ├─ ciz.ts        (SVG güncelleme)
-│  │  └─ kol.ts        (giriş noktası; döngüyü 3D ile paylaşır)
-│  ├─ content/
-│  │  ├─ projeler/{tr,en}/*.md       (frontmatter = kart; gövde = M6 detay sayfasının uzun metni)
-│  │  ├─ stajlar/{tr,en}.json        (dil başına tek dosya: { taslak, stajlar: [...] }; dizideki sıra = sapaktaki sıra)
-│  │  ├─ yetkinlikler/{tr,en}.json   (kullanım = referans: "proje:<slug>", "staj:<id>", "egitim")
-│  │  └─ belgeler/{tr,en}.json       (cv | sertifika; CV PDF yoksa kart "Yakında")
-│  ├─ i18n/{tr,en}.json, i18n/index.ts, i18n/adres.ts
-│  ├─ kisi.ts                       (çevrilmeyen bilgiler: ad, GitHub, LinkedIn, e-posta)
-│  ├─ styles/tokens.css             (§4 token'ları, iki tema)
-│  ├─ tema/tema.ts                  (tema seçimi mantığı + <head> ILK_BETIK)
-│  ├─ components/
-│  │  ├─ YedekSayfa.astro  (bölüm linkleri + dil/tema + Hakkımda + 4 bölüm; eski Sahne'nin düz hâli)
-│  │  ├─ Pcb.astro         (canvas + etkileşim düğmeleri + detay kartı + kol katmanı + JSON adası + giriş betiği)
-│  │  ├─ DetayKarti.astro, HakkimdaPaneli.astro (3D'de Hakkımda; yedek sayfadakiyle aynı düzen)
-│  │  ├─ Pafta.astro, Deste.astro, Bant.astro, OzetMenu.astro  (yalnızca yedek sayfa, §3.6)
-│  │  ├─ Projeler.astro, Stajlar.astro, Yetkinlikler.astro, Belgeler.astro, Hakkimda.astro
-│  │  ├─ PaftaCercevesi.astro, KolStatik.astro (yedek sayfada durağan kol çizimi)
-│  │  ├─ Sekmeler.astro (yedek sayfanın bölüm linkleri)
-│  │  └─ TemaDugmesi.astro, DilDugmesi.astro, DuzGorunumDugmesi.astro
-│  └─ pages/
-│     ├─ index.astro, en/index.astro
-│     ├─ 404.astro      (iki dilli; Cloudflare Pages için zorunlu, bkz. §2.1)
-│     └─ projeler/[slug].astro, en/projeler/[slug].astro
-└─ tests/ (var olan: renk, fontlar, yedek-font, kontrol, i18n, tema, icerik, deste, projeler, bicim, stajlar, yetkinlikler, belgeler, klavye, adres;
-           yeni: duzen, yol, kaydirma, kamera, yay (M2–M3); kinematik, durum (M4))
+│  ├─ content.config.ts, content/{projeler/{tr,en}/*.md, stajlar, yetkinlikler, belgeler}/{tr,en}.json
+│  ├─ icerik/  sema.ts (Zod) · site.ts (SiteVerisi: tek veri yapısı) · koleksiyonlar.ts · bicim.ts (staj tarihi) · kalip.ts
+│  ├─ cv/      veri.ts (saf) · indir.ts · pdf.ts (pdfmake) · word.ts (docx) · kutuphaneler.d.ts
+│  ├─ pages/   index.astro, en/index.astro, 404.astro, cv/[dil].json.ts
+│  ├─ components/ SemaGorunumu.astro (yedek sayfa) · Pcb.astro (3D kabuğu) · DilDugmesi.astro
+│  ├─ sema/sema.ts         (şema betiği: mini ekranlar, kopyala, CV, belirme)
+│  ├─ hareket/yay.ts       (kritik sönümlü yay)
+│  ├─ kol/     kinematik.ts · durum.ts (saf) · kol.ts (2D canvas) · demo.ts (deneme alanı)
+│  ├─ pcb/     duzen.ts · dekor.ts · gezinti.ts · kamera.ts · bakis.ts · kaydirma.ts · acilis.ts · terminal.ts · veri.ts ·
+│  │           kalite.ts · geometri.ts · renkler.ts · ekranlar.ts (canlı ekran çizimleri) (saf, testli) ·
+│  │           giris.ts (koşullar + dinamik import + şema ↔ PCB) · arayuz.ts (3D'nin DOM arayüzü)
+│  │  └─ sahne3d/ (Three.js yalnızca burada) kur.ts · kart.ts · etiketler.ts · canli.ts · malzeme.ts · yazi.ts
+│  ├─ i18n/{tr,en}.json, index.ts, adres.ts · kisi.ts · layouts/Duzen.astro · styles/{tokens,temel,fontlar}.css
+└─ tests/ adres, bakis, duzen (+dekor), fontlar, gezinti (+kamera, kaydırma, açılış), giris, i18n, icerik, kalite,
+          kol (kinematik + durum), kontrol, renk, site (+CV), terminal (+ada), yay, yedek-font
 ```
 
-Eski pafta destesi **silindi** (M2 1. adım, 2026-11-23): `src/sahne/sahne.ts`, `src/sahne/ilkBetik.ts`, `tests/sahne.test.ts`, `PaftaGostergesi.astro`, `--gosterge` token'ı, `PaftaCercevesi.astro`'daki konum/kayma CSS'i. `Sahne.astro` → `YedekSayfa.astro` (düz sayfa); `parcaKimligi` → `src/i18n/adres.ts`.
+M3'te silinenler: `src/pafta/*`, `src/sahne/klavye.ts`, `src/tema/tema.ts`, eski yedek sayfa bileşenleri (Pafta, Deste, Bant, OzetMenu, Hakkimda, Projeler…, TemaDugmesi, YedekSayfa), `src/pcb/{yol,hakkimda}.ts`, M2 sahne3d modülleri (tahta, yollar, cipler, panolar, tabelalar, siluetler, isik, leke, dongu).
 
----
+## 7. İçerik (M3: prototipin D verisi + CV_EN; EN M6'ya kadar `taslak`)
 
-## 7. İçerik (TR — EN çevirisi M6'da)
+Metinler prototipten aynen (kesme işareti tipografik ’). Kaynak dosyalar `src/content/**`, arayüz metinleri `src/i18n/{tr,en}.json`.
 
 ### Hakkımda
-- Ad: **Burak Eren Şimşek**
-- Unvan: **Bilgisayar Mühendisliği Öğrencisi**
-- Tanıtım (Burak 2026-11-22'de olduğu gibi onayladı; metin `src/i18n/tr.json`'da): "Sivas Cumhuriyet Üniversitesi'nde 4. sınıftayım. STM32 ve ESP32 ile gömülü sistemler geliştiriyor, bunları yapay zekâyla buluşturan projeler üzerinde çalışıyorum. Şu an Kapsam Elektromekanik'te stajyerim."
-- Düğmeler: "İletişime geç" (çerçeveli, `mailto:`). **"CV'yi indir" (turuncu, ana) M6'da** PDF'ler gelince, "İletişime geç"in soluna eklenir; o zamana kadar hiç görünmez ("Yakında" da yazmaz).
-- İletişim: GitHub `github.com/simsekerenburak` · LinkedIn `linkedin.com/in/burak-eren-şimşek-` · `burakerensimsek59@gmail.com`
+- Ad **Burak Eren Şimşek**, unvan **Bilgisayar Mühendisliği Öğrencisi**.
+- Pano satırları: "Sivas Cumhuriyet Üniversitesi, 4. sınıf." / "STM32 ve ESP32 ile gömülü sistemler," / "yapay zekâyla buluşan projeler." Şemada + "Şu an Kapsam Elektromekanik’te uzun dönem stajdayım."
+- İletişim: GitHub `github.com/simsekerenburak` · LinkedIn `linkedin.com/in/burak-eren-şimşek-` · `burakerensimsek59@gmail.com`. Şema sonu: "Birlikte çalışalım".
 
-### Projeler — "5 proje" (4 tamamlanan, 1 yapım aşamasında)
-Giriş cümlesi: "Beş proje var, biri hâlâ yapım aşamasında." (2026-11-23 akşam: İK Personel Veritabanı eklendi; Burak başka projeler de gönderecek.) Önceki hâli: "Dört proje var…" (taslaktaki "Kol bir kutuyu bantten alıp desteye koyar." cümlesi bant konsepti iptal olduğu için gelmeyecek). Kartta kısa açıklama, uzun metin md gövdesinde. MediTrack ve Robot Kol tek kişilik (Burak, 2026-11-22).
-1. **Otonom Yıldız Takip Sistemi** · 2026 · takım projesi · Gömülü Sistemler dersi final projesi — STM32 ile hem otonom hem manuel çalışan teleskop takip sistemi; yıldız haritası çıkarıp seçilen hedefe (GOTO) kilitlenir. Yatay eksende step, dikey eksende servo motor. Yer kontrol istasyonu Python/PyQt6, UART. **Rolüm: sensör verilerinin hesaplanması.** · STM32F401RE, MPU6050, GY-271, C, PyQt6
-2. **Şimşek** · 2026 · tek kişilik · Kişisel yapay zekâ asistanı — iPhone, web ve bilgisayarı tek bir bulut beyne bağlayan asistan: kalıcı hafıza, dosya arama, görevler ve sesli komut. · React Native (Expo), Cloudflare Workers, D1, R2, Workers AI, Whisper
-3. **MediTrack** · 2026 · tek kişilik · IoT ilaç takip sistemi — Arduino tabanlı fiziksel hatırlatıcı (LCD + buzzer), Python/customtkinter masaüstü uygulaması, FastAPI backend (Render), Firebase/Firestore veri katmanı, iPhone ana ekrana eklenen PWA ve gerçek zamanlı push bildirim. Kod GitHub'da (simsekerenburak). · Arduino, Python, FastAPI, Firebase, PWA
-4. **İK Personel Veritabanı** · Ağu – Eyl 2026 · tek kişilik (staj projesi, DOĞAKA) — Kurumda gerçekten kullanılmak üzere IT ekibine teslim edilen personel yönetim web uygulaması: Node.js + ilişkisel SQLite (`node:sqlite`), rol tabanlı yetkilendirme (RBAC), denetim kayıtları, soft delete + geri dönüşüm kutusu, salt'lı scrypt parola saklama, brute-force kilidi, çalışan self-servis değişiklik talepleri + İK onay akışı, Excel içe aktarma, PDF/DOCX raporlama, KVKK odaklı güvenlik raporu. · Node.js, SQLite, RBAC, KVKK
-5. **Robot Kol** · Bahar 2027 teslim · tek kişilik · **Yapım aşamasında** · Bitirme projesi — Ucu değiştirilebilen robotik kol: nesne taşıma, 3D baskı ve çizim. Gövdesi kendi 3D baskı tasarımı. · 3D baskı, Ters kinematik, Değiştirilebilir uç
+### Projeler — 8 (bu sırayla; şema: proje = başlık, kısa ad, üst satır, açıklama, etiketler, ekran, demo, sıra)
+1. **Otonom Yıldız Takip Sistemi** (Yıldız Takip) · 2026 · takım projesi · ekran `yildiz` · "Simülasyonu aç ↗"
+2. **Şimşek** · 2026 · tek kişilik · `ses`
+3. **MediTrack** · tek kişilik · `lcd`
+4. **Robot Kol** · Bahar 2027 · yapım aşamasında · `kol` · "Kolu sen yönet"
+5. **MAMA Streetfood Hall** (MAMA) · 2026 · takım projesi · web · `menu` (**rol bilgisi yok**, uydurulmaz)
+6. **Green Whisper** · takım projesi · rolüm: mobil uygulama · `bitki`
+7. **Müşteri Ayrılma Tahmini** (Ayrılma Tahmini) · Türkiye Yapay Zeka Akademisi · ML bitirme ödevi · `grafik`
+8. **İK Personel Veritabanı** (İK Veritabanı) · DOĞAKA stajı · Ağu–Eyl 2026 · `tablo`
 
-### Stajlar — "3 staj" → "2 şehir" (Sivas: Kapsam · Antakya: DOĞAKA, Demircan), "1 devam eden" (Kapsam)
-Burak 2026-11-22: şehirler **Sivas ve Antakya** (DOĞAKA'nın şehri de Antakya). Kapsam kartında yalnızca "Sivas · uzun dönem staj" + "Gömülü sistemler", "Mobil" hapları; açıklama YOK (`tests/stajlar.test.ts` kaydın tam içeriğini sabitler).
-1. **Kapsam Elektromekanik** · Eylül 2026 → · *Devam ediyor* · Sivas · uzun dönem staj — Gömülü sistemler ve mobil uygulama geliştirme. *(Başka detay yok.)*
-2. **DOĞAKA (Doğu Akdeniz Kalkınma Ajansı)** · Ağu – Eyl 2026 · Antakya — İnsan kaynakları birimi için gerçekten kullanılacak bir personel veritabanı web uygulaması geliştirdim.
-3. **Demircan İnşaat Elektrik** · Tem – Ağu 2026 · Antakya · elektrik taahhüt — Trafo ve kısa devre hesaplarını otomatikleştiren bir Python aracı geliştirdim.
+### Stajlar — 3 (üst satır tarihten: "Eylül 2026 → · Sivas"; CV'de "– devam")
+1. **Kapsam Elektromekanik** · Eylül 2026 → · Sivas — "Uzun dönem staj: gömülü sistemler ve mobil." (**başka ayrıntı yok**, `tests/site.test.ts` sabitler)
+2. **DOĞAKA** · Ağu–Eyl 2026 · **Hatay** (prototip; M2'de "Antakya" yazıyordu) — "İK için personel veritabanı web uygulaması." (EN: "DOĞAKA (Eastern Mediterranean Development Agency)")
+3. **Demircan İnşaat Elektrik** · Tem–Ağu 2026 · Antakya — "Trafo ve kısa devre hesaplarını otomatikleştiren Python aracı."
 
-### Yetkinlikler — "5 alan" → "21 araç", "3 proje"
-Her alan bir kart; üst satırda nerede kullanıldığı yazar. Yüzdelik çubuk **kullanma**. Kullanım yerleri JSON'da referanstır, adlar projeler/stajlar verisinden gelir; "21 araç" ve "3 proje" hesaplanır, kırık referans build'i durdurur.
-1. **Gömülü sistemler** (Yıldız Takip · MediTrack) — STM32, ESP32, Arduino, C, I2C, UART
-2. **Yazılım** (Demircan · Yıldız Takip) — Python, Java, Dart, PyQt6
-3. **Backend ve bulut** (MediTrack · Şimşek) — FastAPI, Firebase, Cloudflare Workers, D1, R2
-4. **Mobil** (Şimşek · Kapsam) — React Native, Expo, Flutter
-5. **Yapay zekâ** (Şimşek · eğitimler) — LLM entegrasyonu, Whisper, Workers AI
+### Yetkinlikler — 5 (seviye 1 Temel · 2 Orta · 3 İleri + kanıt; yüzdelik çubuk yok)
+Gömülü sistemler (İleri) · Yazılım (Orta) · Backend ve bulut (Orta) · Mobil (Temel) · Yapay zekâ (Temel); kanıt metinleri prototipteki SEV.
 
-### Belgeler — "5 belge" → "4 sertifika", "2 dilde CV"
-1. **Özgeçmiş** — Türkçe / İngilizce PDF *(dosyalar henüz yok. Build `public/cv/burak-eren-simsek-cv-{tr,en}.pdf` var mı diye bakar: yoksa kart "Yakında" etiketiyle çıkar ve link basılmaz; M6'da PDF'ler konunca "Türkçe PDF / İngilizce PDF" linkleri kendiliğinden gelir — sahte PDF ile denendi, `kontrol` linkleri geçerli buldu)*
-2. **Yapay Zekaya İlk Adım** · AI Business School · Eylül 2026 · Yeterlilik no: CERT-094BCBC0
-3. **Data Science and Machine Learning Bootcamp** · Huawei · Ağustos 2026 · Katılım belgesi
-4. **Flutter & Dart: Sıfırdan Mobil App Geliştiriciliğine** · Udemy · Temmuz 2026 · Doğrulanabilir sertifika · doğrulama no UC-593389b9-5056-430c-9ac2-48217381e84d (25,5 saatlik eğitim)
-5. **NASA Space Apps Challenge 2026 – Sivas** · 14–15 Kasım 2026 · Sivas Cumhuriyet Üniversitesi (Mühendislik Fakültesi koordinasyonunda; Sivas'ta ilk kez; ~300 katılımcı, 60 takım, ~30 saatlik hackathon) · sertifikadaki unvan aynen **"Galactic Team Member"** (2026 NASA Space Apps Challenge; imza Dr. Marc Kuchner, Program Scientist) · **rol: teknik ekip (görevli öğrenci), yarışmacılara teknik destek** (yarışmacı DEĞİL; sertifikada yazmayan unvan uydurulmaz) · Hackathon, Teknik destek, Organizasyon
-
----
+### Belgeler — 5 (bu sırayla)
+1. **NASA Space Apps Challenge 2026** · Sivas · teknik ekip · 14–15 Kasım 2026 — "Yarışmacılara teknik destek verdim. Sertifika: Galactic Team Member." (yarışmacı DEĞİL; sertifikadaki unvan aynen)
+2. **Özgeçmiş** · PDF · Word — sitedeki bilgilerden üretilir (§3.6)
+3. **Yapay Zekaya İlk Adım** · AI Business School · Eyl 2026 · doğrulama CERT-094BCBC0
+4. **Data Science & ML Bootcamp** · Huawei · Ağu 2026 · katılım belgesi
+5. **Flutter & Dart** · Udemy · Tem 2026 · 25,5 saatlik eğitim · doğrulama UC-593389b9-5056-430c-9ac2-48217381e84d
 
 ## 8. Telefon görünümü (390px)
 - **Önce tam hâl** (aynı 3D sahne) gerçek iPhone'da denenir, ölçülür, sonra sadeleştirilir (Burak'ın kararı, 2026-11-23). Ölçülenler: 3D'nin hazır olma süresi, ortalama ve en kötü %1 kare süresi, 2 dakikada ısınma/kısılma, bellek.
 - **Kalite kademeleri** (`src/pcb/sahne3d/kalite.ts`): Yüksek (gölge haritası, pixelRatio ≤ 2) · Orta (gölge haritası yok → hazır yumuşak lekeler, pixelRatio 1,5) · Düşük (pixelRatio 1, daha az ayrıntı). Başlangıç kademesi ekran boyutundan tahmin edilir, ilk 2 sn'nin kare sürelerine göre ayarlanır. Düşük kademede de sürekli < 24 fps → "Düz görünüm" önerilir.
 - **Uygulama (M2 5. adım, 2026-11-23):** karar saf `src/pcb/kalite.ts` (testli), uygulama `src/pcb/sahne3d/` (`isik.ts`, `leke.ts`). Başlangıç: dokunmatik (`pointer: coarse`) → Orta; çizilecek piksel (en·boy·min(dpr,2)²) > 5,5 M → Orta; diğer → Yüksek. Ölçüm yalnızca kamera hareket ederken çizilen karelerden: 60 karede %90'lık kare süresi > 22 ms → bir kademe düş (yükseltme yok, gidip gelmesin); Düşük'te ortalama > 41,7 ms (24 fps) → `data-duz-oner` işareti (öneri arayüzü M5). Düşük kademe ızgarayı, dağınık via'ları ve ufuk silüetlerini çizmez. Güneş kamerayı izler (odak noktasının 9 solunda, 17 yukarıda, 15 arkasında): kameraya dönük çip yüzleri aydınlık, gölgeler ileri düşer. Masaüstü ölçümü: 49 çizim çağrısı, ~49 bin üçgen.
-- **Dokunma:** dikey sürükleme = ilerleme (ataletli); tabela/çipe dokunma = tıklama; kol dokunulan noktaya uzanır, parmak kalkınca katlanır.
+- **M3:** dikey ekranda görüş açısı genişler (`dikeyFov`: 48° + 45·(1 − en/boy), en çok 72°), Hakkımda panosu yola yaklaşır ve küçülür; üst beş düğme tek satır (390 px'te), konum hapı altında; deneme alanında bilgi kutusu akışta. Uçtan uca telefon denemesi 390 × 844'te (dokunma, kart sığması, kısa yardım, yatay kayma yok).
+- **Dokunma:** dikey sürükleme = ilerleme (M3: ataletsiz, parmak aşağı = ileri); tabela/çipe dokunma = tıklama; kol dokunulan noktaya uzanır, parmak kalkınca katlanır.
 - Detay kartı tam genişlik; Hakkımda paneli ekranın alt yarısında; dokunma hedefleri en az 44px; yatay sayfa kayması yok.
 - Sadeleştirme adayları (ölçüme göre karar): gölge haritası, ileri bakış mesafesi, aynı anda çizilen sapak sayısı, serigrafi doku çözünürlüğü, kol ayrıntısı.
 
@@ -503,39 +458,23 @@ Her milestone sonunda site canlıya çıkabilir durumda olmalı (3D hazır deği
 | ~~M2 Deste ve bant~~ ✅ 2026-11-23, **iptal** | Pafta destesi + sekmeler + hash + klavye yapıldı ve yayınlandı; konsept PCB'ye dönünce iptal edildi | Kart destesi + bant yedek sayfada kalır, pafta destesi yeni M2'de silinir |
 | **M2 PCB sahnesi + kaydırma** | 0) boş Three.js sahnesinin boyutunu ölç, §2.2 bütçesini kesinleştir · 1) eski pafta destesini kaldır, yedek sayfayı sadeleştir · 2) saf modüller: `duzen.ts`, `yol.ts`, `kaydirma.ts`, `hareket/yay.ts` · 3) giriş betiği, dinamik import, yedeğe düşme, "Düz görünüm" düğmesi · 4) tahta, ana hat, Hakkımda çipi + HTML paneli, sapaklar ve tabelalar (henüz girilemez), serigrafi · 5) ışık, bakır malzeme, gölge, kalite iskeleti · 6) ölç ve yayınla | duzen/yol/kaydirma/yay testleri yeşil; masaüstünde 60 fps; 3D parçası bütçe içinde (`kontrol.mjs`); JS kapalı / reduced-motion / WebGL yok → yedek sayfa; 3D ekran görüntüsünde mavi piksel yok; CLS ≤ 0,05 |
 | **M2 ek (2026-11-23 akşam, Burak)** | Eğik kamera (`bakis.ts`), dik Hakkımda/İletişim panoları, kameraya dönük etiketler, Kuş bakışı + "Düz görünüm" en alta, kart dekoru (`dekor.ts`), yeni içerik (İK Personel Veritabanı, NASA Space Apps) | bakis/kusBakisi/dekor testleri yeşil; uçtan uca: kuş bakışına çık/in, etiketler okunur, yazı çakışması yok, bütçe içinde |
-| **M3 Sapaklar + kamera geçişleri** | Kamera durum makinesi (§5.7), tabela → dönüş ve giriş, sapakta kaydırma, öğe çipleri (B seçeneği, §3.1), konnektör çipi, "Ana hatta dön", etkileşim düğmeleri (fare/klavye/ekran okuyucu), adres ↔ konum, odak yönetimi, `aria-live` | kamera.test her geçiş; tüm içerik yalnızca klavyeyle gezilebiliyor; `/#stajlar` ve `/#stajlar-dogaka` doğrudan açılıyor |
-| **M4 Kol + kart taşıma** | `kinematik.ts`, kol SVG katmanı, imleç takibi, katlanma, kol durum makinesi (§5.4), detay kartı (HTML, içerik yedek sayfadan), ← → ile değiştirme, telemetri, mühendis modu · **son iş: açılış hareketi "Kartı çalıştır"** (Burak, 2026-11-23; kol ve sapaklar hazır olunca): ekran karanlık; kart kenarındaki konnektörden giren parlak turuncu sinyal bakır yolları sırayla yakar (ana hat → sapaklar), LED'ler yanar, robot kol raydan açılır, kamera kuş bakışına yakın yüksekten Hakkımda'nın önündeki eğik görünüme iner. En fazla ~3 sn; tıklama/tuş/kaydırma hemen atlatır; `prefers-reduced-motion`'da yok; aynı oturumda ikinci açılışta kısaltılmış (`sessionStorage`, try/catch). Saf zaman çizelgesi (`src/pcb/acilis.ts`, testli) | kinematik/yay/durum testleri (§10); kol + sahne 60 fps; kart içeriği yedek sayfayla aynı (tek kaynak) |
+| **M3 Prototipi siteye taşı** ✅ 2026-11-30 | İçerik (8 proje, TR+EN, Zod), şema görünümü (açık kâğıt) + CV (PDF/Word), 3D sahne (eğik kamera, sapaklar, dekor, canlı ekranlar, açılış), robot kol + kart taşıma, Rehber / Terminal / Mühendis / Fener / Kuş bakışı, deneme alanı, Playwright uçtan uca | Birim testleri + uçtan uca yeşil; 3D parçası ≈ 156 KB gz; konsolda hata yok; yayında |
+| ~~M3 Sapaklar + kamera geçişleri~~ (M3 içinde yapıldı) | Kamera durum makinesi (§5.7), tabela → dönüş ve giriş, sapakta kaydırma, öğe çipleri (B seçeneği, §3.1), konnektör çipi, "Ana hatta dön", etkileşim düğmeleri (fare/klavye/ekran okuyucu), adres ↔ konum, odak yönetimi, `aria-live` | kamera.test her geçiş; tüm içerik yalnızca klavyeyle gezilebiliyor; `/#stajlar` ve `/#stajlar-dogaka` doğrudan açılıyor |
+| **M4 Kol cilası** (kalan) — kolun gradyanlı eloksal görünüşü ve LED hâlesi (§4.4), ses efektleri (açık karar 2), telemetri hapı. *(Kol, kart taşıma ve açılış M3'te yapıldı.)* Eski satır: **M4 Kol + kart taşıma** | `kinematik.ts`, kol SVG katmanı, imleç takibi, katlanma, kol durum makinesi (§5.4), detay kartı (HTML, içerik yedek sayfadan), ← → ile değiştirme, telemetri, mühendis modu · **son iş: açılış hareketi "Kartı çalıştır"** (Burak, 2026-11-23; kol ve sapaklar hazır olunca): ekran karanlık; kart kenarındaki konnektörden giren parlak turuncu sinyal bakır yolları sırayla yakar (ana hat → sapaklar), LED'ler yanar, robot kol raydan açılır, kamera kuş bakışına yakın yüksekten Hakkımda'nın önündeki eğik görünüme iner. En fazla ~3 sn; tıklama/tuş/kaydırma hemen atlatır; `prefers-reduced-motion`'da yok; aynı oturumda ikinci açılışta kısaltılmış (`sessionStorage`, try/catch). Saf zaman çizelgesi (`src/pcb/acilis.ts`, testli) | kinematik/yay/durum testleri (§10); kol + sahne 60 fps; kart içeriği yedek sayfayla aynı (tek kaynak) |
 | **M5 Telefon + erişilebilirlik** | Gerçek iPhone'da ölçüm, kalite kademeleri, dokunma, sadeleştirme (§8); ekran okuyucu turu (NVDA + VoiceOver), odak sırası | Lighthouse erişilebilirlik ≥ 95 (iki görünümde); iPhone'da ≥ 30 fps (hedef 60) ya da kendiliğinden yedek sayfa |
-| **M6 İçerik + EN + CV** | Proje detay sayfaları, İngilizce çeviriler, CV PDF'leri + Hakkımda'ya "CV'yi indir", görseller, `kontrol.mjs`'te `TASLAK_HATA = true` | TR/EN eşleşme kontrolü yeşil |
+| **M6 İçerik + EN** | Proje detay sayfaları (md gövdeleri hazır), İngilizce çevirilerin Burak tarafından onayı (`taslak` kalkar), görseller, `kontrol.mjs`'te `TASLAK_HATA = true`. *(CV M3'te tarayıcıda üretiliyor, §3.6.)* | TR/EN eşleşme kontrolü yeşil |
 | **M7 Alan adı** *(is-a.dev PR #62488 Burak tarafından açıldı, 2026-11-23, incelemede; onaylanınca Cloudflare'e özel alan adı bağlanacak, o zamana kadar beklenir)* | is-a.dev'e `domains/burakerensimsek.json` (CNAME → `burakerensimsek.pages.dev`) başvurusu + Cloudflare Pages'e özel alan adı | `https://burakerensimsek.is-a.dev` açılıyor, HTTPS geçerli; Türkiye bağlantısından ECH'siz `curl` ile açılıyor |
 
-**Durum (2026-11-23 gece):** M2'nin 0–6. adımları bitti (yayın yapılmadı: canlı site Burak görene kadar eski hâlde). Ardından "M2 ek" satırı (eğik kamera, dik yazılar, Kuş bakışı, dekor, yeni içerik). Ayrıntı ve açık sorular: `C:\Users\asus\Projects\_gorseller\ozet-m2.md`.
+**Durum (2026-11-30):** M3 bitti ve yayınlandı (ayrıntı ve açık sorular: `C:\Users\asus\Projects\_gorseller\ozet-m3.md`). Sırada: Burak'ın geri bildirimi, M5 (gerçek iPhone ölçümü, ekran okuyucu turu), M6 (EN çeviri onayı, proje detay sayfaları), M7 (is-a.dev).
 
 ---
 
 ## 10. Test ve doğrulama
-- `duzen.test.ts`: sapak sırası ve yönü (sol/sağ dönüşümlü); öğe sayısı içerikle aynı; çip, tabela ve yol çakışması yok; yollar arası en az boşluk; yalnızca 0° / 45° / 90° açılar; aynı girdi → aynı yerleşim.
-- `yol.test.ts`: bilinen şekillerde yay uzunluğu doğru; `noktaAl` uçlarda sıkıştırır ve NaN üretmez; teğet birim uzunlukta ve köşelerde sürekli; konum `s`'ye göre sürekli.
-- `kaydirma.test.ts`: `deltaMode` dönüşümü; sınırlarda sıkıştırma; atalet sönüyor; büyük tek bir tekerlek olayı kamerayı ışınlamıyor (adım sınırı).
-- `kamera.test.ts`: §5.7'deki her geçiş; geçiş durumlarında olaylar yok sayılıyor; adres → (durum, s) → adres gidiş-dönüşü.
-- `yay.test.ts`: kritik sönümde salınım yok (hedefi aşmıyor), 2 sn içinde hedefe %1 yakınsıyor.
-- `bakis.test.ts`: eğik kamera yolun gerisinde ve yukarısında, ileri ve aşağı bakıyor; kuş bakışında kartın sınır kutusu her en-boy oranında kadraja sığıyor.
-- `kusBakisi.test.ts`: düğme / Esc / seçim geçişleri; geçişte girdiler yok sayılıyor; çıkışta önceki yere dönülüyor, seçimde seçilen yere iniliyor.
-- `dekor.test.ts`: dekor parçaları ana yollarla, çiplerle, tabelalarla ve birbirleriyle çakışmıyor; ikincil yollar 0°/45°/90°; deterministik.
-- `kinematik.test.ts`: bilinen bir hedefte θ₁/θ₂ doğru; uç nokta hedefle çakışıyor (tolerans 1e-6); erişim dışı hedefte kol tam uzanıyor ve NaN üretmiyor; `|L1−L2|`'den yakın hedefte patlamıyor.
-- `durum.test.ts`: §5.4'teki her geçiş; geçersiz olaylar durumu değiştirmiyor; taşıma sırasında tıklama ve ← → yok sayılıyor.
-- `renk.test.ts`: `tokens.css` + `src/pcb/renkler.ts` (mavi yok, kontrast).
-- `kontrol.mjs` (build sonrası `dist/` üzerinde; kuralları `tests/kontrol.test.ts` sınar, her kural için "tek bozma → tek hata"):
-  - `404.html` var; içindeki linkler `/` ile başlar (404 her adreste sunulur).
-  - İç linkler (`href`, `src`, `poster`, `srcset`, CSS `url()`, sitenin kendi tam adresi dahil) kırık değil; sayfa linkleri `/` ile biter, `.html` ile bitmez; `#parça` hedef sayfada `id` olarak var.
-  - Font CSS'e gömülü değil (`data:`); preload edilen her font bir `@font-face`'te kullanılıyor ve `crossorigin` taşıyor.
-  - Her TR sayfanın EN karşılığı var ve tersi; `<html lang>` doğru.
-  - `<html data-taslak>`: M1–M5 uyarı, M6'dan itibaren hata (`TASLAK_HATA` sabiti).
-  - **Yeni:** JS bütçesi (yedek sayfa ve 3D parçası gz boyutu, §2.2); JSON adasındaki her kimliğin yedek sayfada bir `<article>` karşılığı var.
-- **Uçtan uca** (`scripts/uctan-uca.mjs`, headless Chrome + CDP; yerel ve canlı): yedek/3D seçimi (JS yok, reduced-motion, WebGL yok); kaydırma → `s`; tabela → sapak; derin link; klavye turu; kare süresi ölçümü (`requestAnimationFrame` aralıkları); 3D ekran görüntüsünde mavi piksel sayımı (§4.2).
-- Elle: Windows laptop (Chrome, Firefox) + gerçek iPhone (Safari); koyu/açık; JS kapalı; reduced-motion; NVDA + VoiceOver turu (M5).
 
----
+- **Birim (Vitest, `npm test`):** `icerik` (şemalar: tek bozma → tek hata; dosyalar şemadan geçer; TR/EN eşleşmesi; 8 proje sırası, ekranlar, demolar, MAMA'da rol yok, belgeler, tipografik kesme) · `site` (SiteVerisi, staj tarihi, Kapsam gizliliği, yetkinlik ve belge metinleri, CV: dosya adları, mezuniyet yılı yok, "→" yok) · `duzen` (prototip ölçüleri, açılar, çakışmazlık, determinizm; dekor: dolu kart, çakışmazlık, 0/45/90, tahtanın içinde) · `gezinti` (ana hat, sapak, başta geri → ana hat, kuş bakışı ve dönüş, adres ↔ durum, kamera pozları, kuş bakışı her en-boyda sığar, üstel yaklaşma kare hızından bağımsız, kaydırma yönü ve sınırları, açılış çizelgesi) · `kol` (IK: uç hedefte 1e-6, bilinen açı, erişim dışı ve tabana yakın hedefte NaN yok; taşıma evreleri, ← →, iptal) · `terminal` (komutlar, takma adlar, Türkçe harfler, geçmiş; JSON adası gidiş-dönüş ve bozuk ada) · `renk` (token kontrastı + bütün kaynaklarda mavi yok) · `kontrol` (dist kuralları, bütçe: 3D / isteğe bağlı ayrımı, ada ↔ `<article id>`) · `bakis`, `giris`, `i18n`, `kalite`, `yay`, `fontlar`, `yedek-font`, `adres`.
+- **Build sonrası (`npm run kontrol`):** 404, kırık link, TR/EN eşleşmesi, fontlar, JS bütçesi (hemen ≤ 15 KB hedef; 3D ≤ 170 hedef / 200 sınır; CV parçası ≤ 1 500 KB), ada ↔ şema eşleşmesi.
+- **Uçtan uca (`npm run uctan-uca -- <site> [görüntü klasörü]`, Playwright + sistem Chrome):** masaüstü 1440×900 ve telefon 390×844 (yukarıdaki §3.2 davranışlarının hepsi, CV indirme, yedeğe düşme durumları, derin link); 3D ekran görüntüsünde mavi piksel ≤ %0,1; konsolda hata/uyarı yok.
+- Elle (M5): gerçek iPhone (Safari), Firefox, NVDA + VoiceOver turu.
 
 ## 11. Açık kararlar (Burak'a sorulacak)
 1. Kol yazının ya da kartın üstünden geçerken yarı saydam mı olsun, içeriğin arkasında mı kalsın? (Varsayılan: yarı saydam.)
@@ -543,5 +482,9 @@ Her milestone sonunda site canlıya çıkabilir durumda olmalı (3D hazır deği
 3. Bitirme kolunun gerçek link oranları (L1/L2).
 4. İleride: IK ve durum makinelerini C ile yazıp WebAssembly'ye derleme fikri (gömülü vurgusu için): ilk sürümden sonra.
 5. Siteden sonra LinkedIn yetenek listesini §7 Yetkinlikler ile eşitlemek.
+
+6. (M3) DOĞAKA'nın şehri: prototipte "Hatay", M2'de "Antakya" (Burak 2026-11-22). Şimdi prototipteki gibi Hatay.
+7. (M3) Şema görünümüne geçiş kaydedilmiyor (prototip): ziyaretçi şemayı seçip sayfayı yenilerse yine 3D açılır. Kalıcı tercih istenir mi?
+8. (M3) Telefonda kalite: başsız Chrome'da masaüstü ölçüldü; gerçek iPhone ölçümü M5'te.
 
 PCB konsepti soruları 2026-11-23'te cevaplandı (prototip ölçüleri §3.1, M7 §9, 3D koyu §4.2, konnektör §3.2, kart açıkken kaydırma §3.2, özet §3.3, kol 2D §5.5, reduced-motion §3.4).
