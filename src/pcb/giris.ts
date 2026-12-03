@@ -77,6 +77,10 @@ export function secimYaz(depo: () => Pick<Storage, 'setItem' | 'removeItem'>, se
 /** 3D parçasının dışa açtığı arayüz (sahne3d/kur.ts). */
 export interface Sahne3d {
   yokEt(): void;
+  /** şema görünümü açılınca: döngü durur, sahne bellekte kalır */
+  duraklat(): void;
+  /** "PCB görünümü": kaldığı yerden devam */
+  devam(): void;
 }
 
 /** WebGL2 bağlamı kurulabiliyor mu? Yazılım çizicisine (çok yavaş) düşecekse hayır. Deneme bağlamı hemen bırakılır. */
@@ -98,9 +102,9 @@ const bosta = (is: () => void) =>
 export function girisiCalistir(): void {
   const kok = document.documentElement;
   const pcb = document.querySelector<HTMLElement>('[data-pcb]');
-  const ilkTuval = pcb?.querySelector<HTMLCanvasElement>('canvas');
+  const ilkTuval = pcb?.querySelector<HTMLCanvasElement>('[data-tuval]');
   const yedek = document.querySelector<HTMLElement>('[data-yedek]');
-  const duzDugmesi = pcb?.querySelector<HTMLButtonElement>('[data-duz-gorunum]');
+  const semaDugmesi = pcb?.querySelector<HTMLButtonElement>('[data-sema-ac]');
   const ucDugmesi = document.querySelector<HTMLButtonElement>('[data-3d-ac]');
   if (!pcb || !ilkTuval || !yedek) return;
   /** o anki <canvas> (her açma denemesinde yenisiyle değişir) */
@@ -113,16 +117,20 @@ export function girisiCalistir(): void {
   /** her açma denemesinin numarası: eski bir deneme geç biterse (ziyaretçi bu arada "Düz görünüm"e bastı) yok sayılır */
   let deneme = 0;
 
-  /** Hakkımda paneli: 3D'de yerinde kalır (§3.3), yedek sayfanın geri kalanı gezilemez olur. */
-  const panel = document.getElementById('hakkimda');
   /**
-   * 3D açıkken yedek sayfanın üst düzey parçaları inert olur (çift okuma olmasın, §3.4), Hakkımda'yı içeren hariç:
-   * paneldeki "İletişime geç" ve linkler 3D'de de çalışır. inert bir atanın altındaki öğe kurtarılamadığı için
-   * <main>'in kendisi değil, tek tek çocukları kilitlenir.
+   * 3D açıkken şema görünümünün parçaları inert olur (çift okuma olmasın, §3.4): gezilemez, ekran okuyucu okumaz.
+   * DOM'da kalır (arama motorları ve JS'siz ziyaretçi için asıl içerik o).
    */
   const yedegiKilitle = (kilit: boolean) => {
-    const parcalar = yedek.querySelectorAll<HTMLElement>(':scope > * > *');
-    for (const p of parcalar) p.inert = kilit && !(panel && p.contains(panel));
+    yedek.inert = kilit;
+  };
+
+  /** "PCB görünümü" düğmesini göster: hareket azaltmada "3D'yi yine de aç" der */
+  const ucDugmesiGoster = (neden: Neden) => {
+    if (!ucDugmesi) return;
+    ucDugmesi.hidden = !geriAcilabilir(neden);
+    const metin = ucDugmesi.querySelector<HTMLElement>('[data-3d-metin]');
+    if (neden === 'hareket-azalt' && metin) metin.textContent = ucDugmesi.dataset.metinHareket ?? '';
   };
 
   const yedegeDus = (neden: Neden) => {
@@ -132,12 +140,7 @@ export function girisiCalistir(): void {
     kok.dataset.gorunum = 'yedek';
     yedegiKilitle(false);
     pcb.hidden = true;
-    if (ucDugmesi) {
-      ucDugmesi.hidden = !geriAcilabilir(neden);
-      // Hareket azaltmada düğme "3D'yi yine de aç" der; aksi hâlde şemadaki "PCB görünümü" işareti kalır
-      const metin = ucDugmesi.querySelector<HTMLElement>('[data-3d-metin]');
-      if (neden === 'hareket-azalt' && metin) metin.textContent = ucDugmesi.dataset.metinHareket ?? '';
-    }
+    ucDugmesiGoster(neden);
   };
 
   const ac = (veri: PcbVerisi, hemen: boolean) => {
@@ -153,13 +156,13 @@ export function girisiCalistir(): void {
       try {
         const { kur } = await import('./sahne3d/kur');
         if (bu !== deneme) return;
-        const s = await kur({ tuval: yeni, veri, panel, kok: pcb, kayboldu: () => yedegeDus('hata') });
+        const s = await kur({ tuval: yeni, veri, kok: pcb, kayboldu: () => yedegeDus('hata'), semayaGec });
         if (bu !== deneme) return void s.yokEt();
         sahne = s;
-        // 3D'de sayfa kaymaz; Hakkımda paneli ekrandaki yerine (sayfanın başı) dönsün
+        // 3D'de sayfa kaymaz
         window.scrollTo(0, 0);
         kok.dataset.gorunum = '3d';
-        // Yedek içerik DOM'da kalır (detay kartı metni oradan gelir) ama gezilemez: çift okuma olmasın (§3.4).
+        // Şema görünümü DOM'da kalır ama gezilemez: çift okuma olmasın (§3.4).
         yedegiKilitle(true);
       } catch (hata) {
         if (bu !== deneme) return;
@@ -183,13 +186,34 @@ export function girisiCalistir(): void {
     else if (!karar.ac) yedegeDus(karar.neden);
   };
 
-  duzDugmesi?.addEventListener('click', () => {
-    secimYaz(depo, 'duz');
-    yedegeDus('duz-secildi');
-    ucDugmesi?.focus();
-  });
+  /**
+   * 3D'den şema görünümüne (sol alttaki düğme, terminaldeki "sema", Özgeçmiş kartı): sahne duraklar ama bellekte
+   * kalır; "PCB görünümü" ona kaldığı yerden döner. Seçim kaydedilmez (prototip): sonraki ziyarette yine 3D açılır.
+   */
+  function semayaGec() {
+    if (!sahne) return;
+    sahne.duraklat();
+    kok.dataset.gorunum = 'yedek';
+    yedegiKilitle(false);
+    pcb!.hidden = true;
+    ucDugmesiGoster('duz-secildi');
+    window.scrollTo(0, 0);
+    ucDugmesi?.focus({ preventScroll: true });
+  }
+
+  semaDugmesi?.addEventListener('click', semayaGec);
   ucDugmesi?.addEventListener('click', () => {
-    // Hareket azaltma açıksa "yine de aç" seçimi kaydedilir; değilse yalnızca "düz" seçimi silinir.
+    if (sahne) {
+      // Duraklatılmış sahne: hemen geri
+      kok.dataset.gorunum = '3d';
+      pcb.hidden = false;
+      ucDugmesi.hidden = true;
+      window.scrollTo(0, 0);
+      yedegiKilitle(true);
+      sahne.devam();
+      return;
+    }
+    // Hareket azaltma açıksa "yine de aç" seçimi kaydedilir; değilse yalnızca eski "düz" seçimi silinir.
     secimYaz(depo, hareketSorgusu.matches ? '3d' : null);
     dene(true);
   });

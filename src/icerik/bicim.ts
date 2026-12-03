@@ -35,7 +35,4 @@ export function stajTarihi(baslangic: string, bitis: string | undefined, dil: Di
   return `${ayAdi(a.ay, dil, 'kisa')} ${a.yil}–${ayAdi(b.ay, dil, 'kisa')} ${b.yil}`;
 }
 
-/** "{ad} sapağı, {sayi} {birim}" gibi kalıpları doldurur. Bilinmeyen anahtar olduğu gibi kalır. */
-export function doldur(kalip: string, degerler: Record<string, string | number>): string {
-  return kalip.replace(/\{(\w+)\}/g, (tum, ad: string) => (ad in degerler ? String(degerler[ad]) : tum));
-}
+export { doldur } from './kalip';

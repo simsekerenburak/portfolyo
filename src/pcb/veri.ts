@@ -8,7 +8,7 @@ import type { SiteVerisi } from '../icerik/site';
 import type { Metinler } from '../i18n';
 
 /** 3D arayüzünün metinleri (i18n'in alt kümesi). */
-export type UcMetinleri = Pick<Metinler, 'pcb' | 'tur' | 'terminal' | 'muhendis' | 'demo'> & { sema: { ad: string; aciklama: string; etiket: string } };
+export type UcMetinleri = Pick<Metinler, 'pcb' | 'tur' | 'terminal' | 'muhendis' | 'demo'> & { sema: { ad: string; aciklama: string; etiket: string; iletisim: string } };
 
 export interface PcbVerisi {
   /** biçim sürümü: ada değişirse eski önbellekteki betik yanlış okumasın */
@@ -29,7 +29,7 @@ export function pcbVerisiKur(site: SiteVerisi, m: Metinler): PcbVerisi {
       terminal: m.terminal,
       muhendis: m.muhendis,
       demo: m.demo,
-      sema: { ad: m.sema.ad, aciklama: m.sema.aciklama, etiket: m.sema.etiket },
+      sema: { ad: m.sema.ad, aciklama: m.sema.aciklama, etiket: m.sema.etiket, iletisim: m.sema.iletisim },
     },
   };
 }

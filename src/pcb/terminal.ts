@@ -6,7 +6,7 @@
 // kus/bird, sema/cv/duz/klasik/schematic, iletisim/contact, clear, exit, sudo (şaka).
 // Türkçe harfler sadeleştirilir: "açık" ile "acik", "kuş" ile "kus" aynıdır.
 import type { SiteVerisi } from '../icerik/site';
-import { doldur } from '../icerik/bicim';
+import { doldur } from '../icerik/kalip';
 
 export interface TerminalMetinleri {
   yardim: string;

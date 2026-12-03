@@ -1,12 +1,13 @@
 ---
-// 3D katmanının HTML kabuğu (CLAUDE.md §2.2, §3.3–3.5): canvas, 3D üst şeridi (dil + "Düz görünüm"), yükleniyor
-// çizgisi, JSON adası ve giriş betiği. Sayfa ilk açıldığında bu katman GİZLİDİR (hidden): görünen sayfa yedek sayfadır.
-// Giriş betiği (src/pcb/giris.ts) koşullar tutarsa <html data-gorunum> ile katmanı açar:
-//   "yukleniyor" → yalnızca ince turuncu çizgi; yedek sayfa kullanılabilir (katman tıklamaları geçirir)
-//   "3d"         → canvas yumuşakça belirir, yedek sayfa görsel olarak gizlenir (inert, DOM'da kalır)
-//   "yedek"      → katman gizli; gerekirse yedek sayfada "3D görünüm" düğmesi çıkar
-// JS kapalıyken data-gorunum hiç konmaz: katman gizli kalır, yedek sayfa tam görünür.
-// Çip, tabela düğmeleri ve detay kartı M3–M4'te buraya eklenecek.
+// 3D katmanının HTML kabuğu (CLAUDE.md §2.2, §3.3–3.5; M3: prototip-pcb.html'in arayüzü).
+// Sayfa ilk açıldığında bu katman GİZLİDİR (hidden): görünen sayfa şema görünümüdür. Giriş betiği (src/pcb/giris.ts)
+// koşullar tutarsa <html data-gorunum> ile katmanı açar:
+//   "yukleniyor" → yalnızca ince turuncu çizgi; şema görünümü kullanılabilir (katman tıklamaları geçirir)
+//   "3d"         → sahne yumuşakça belirir, şema görsel olarak gizlenir (inert, DOM'da kalır)
+//   "yedek"      → katman gizli; "PCB görünümü" düğmesi 3D'ye döner (sahne bellekte duraklatılmışsa hemen)
+// İçindekiler: canvas (3D), vinyet, robot kol katmanı, tıklanabilir nesnelerin DOM düğmeleri (etkilesim; JS üretir),
+// üst düğmeler (Rehber, Terminal, Mühendis, Fener, Kuş bakışı), konum, ipucu, sol altta "Şema görünümü", detay kartı,
+// mühendis paneli, terminal, robot kol deneme alanı, rehber (tanıtım turu), açılış perdesi ve JSON adası.
 import { METINLER } from '../i18n';
 import type { SiteVerisi } from '../icerik/site';
 import { PCB_VERI_KIMLIGI, adaMetni, pcbVerisiKur } from '../pcb/veri';
@@ -23,12 +24,94 @@ const ada = pcbVerisiKur(site, m);
 ---
 
 <div class="pcb" data-pcb hidden>
-  <canvas class="tuval" aria-hidden="true"></canvas>
-  <div class="ust" role="group" aria-label={m.pcb.ustEtiketi}>
+  <h1 class="ekran-okuyucu">{m.pcb.baslik}</h1>
+  <canvas class="tuval" data-tuval aria-hidden="true"></canvas>
+  <div class="vinyet" aria-hidden="true"></div>
+  <div class="hedefler" data-hedefler></div>
+  <canvas class="kol" data-kol aria-hidden="true"></canvas>
+
+  <div class="konum">
     <DilDugmesi lang={lang} />
-    <button type="button" class="dugme" data-duz-gorunum>{m.sema.ad}</button>
+    <button type="button" class="dugme" data-geri hidden>{m.pcb.geri}</button>
+    <span class="yer" data-yer>{m.pcb.anaHat}</span>
   </div>
+  <div class="ust" role="group" aria-label={m.pcb.ustEtiketi}>
+    <button type="button" class="dugme" data-rehber aria-label={m.pcb.rehberEtiket}>{m.pcb.rehber}</button>
+    <button type="button" class="dugme" data-terminal-ac aria-expanded="false">{m.pcb.terminal}</button>
+    <button type="button" class="dugme" data-muhendis aria-pressed="false">{m.pcb.muhendis}</button>
+    <button type="button" class="dugme" data-fener aria-pressed="false">{m.pcb.fener}</button>
+    <button type="button" class="dugme" data-kus aria-pressed="false">{m.pcb.kus}</button>
+  </div>
+  <p class="ipucu" data-ipucu>{m.pcb.ipucuAna}</p>
+
+  <button type="button" class="sema-dugmesi" data-sema-ac aria-label={m.sema.etiket}>
+    <svg viewBox="0 0 28 22" width="26" height="20" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1 6h5l1.5-3 3 6 3-6 3 6 1.5-3H27" stroke="#FF9A4A" stroke-width="1.8"></path>
+      <path d="M1 16h9M14 12v8M17 12v8M17 16h10" stroke="#F4EBDD" stroke-width="1.8"></path>
+      <circle cx="1.5" cy="6" r="1.5" fill="#F4EBDD"></circle>
+      <circle cx="26.5" cy="16" r="1.5" fill="#F4EBDD"></circle>
+    </svg>
+    <span><b>{m.sema.ad}</b><small>{m.sema.aciklama}</small></span>
+  </button>
+
+  <section class="kart" data-kart hidden aria-labelledby="kart-baslik">
+    <button type="button" class="kart-kapat" data-kart-kapat aria-label={m.pcb.kartKapat}>✕</button>
+    <div class="kart-ust" data-kart-ust></div>
+    <h2 id="kart-baslik" tabindex="-1" data-kart-baslik></h2>
+    <p data-kart-metin></p>
+    <div class="kart-haplar" data-kart-haplar></div>
+    <div data-kart-demo></div>
+    <div class="kart-ipucu" data-kart-ipucu></div>
+  </section>
+
+  <pre class="muh" data-muh hidden></pre>
+
+  <div class="terminal" data-terminal role="dialog" aria-label={m.terminal.etiket} hidden>
+    <div class="cikti" data-terminal-cikti></div>
+    <div class="satir">
+      <span>{m.terminal.istem}</span>
+      <input data-terminal-girdi autocomplete="off" autocapitalize="off" spellcheck="false" aria-label={m.terminal.komutEtiketi} />
+    </div>
+  </div>
+
+  <div class="demo" data-demo role="dialog" aria-label={m.demo.etiket} hidden>
+    <div class="demo-ust">
+      <b>{m.demo.baslik}</b>
+      <span class="seg" data-seg="uc" role="group" aria-label={m.demo.uc}>
+        <button type="button" data-v="tutucu" aria-pressed="true">{m.demo.tutucu}</button>
+        <button type="button" data-v="kalem" aria-pressed="false">{m.demo.kalem}</button>
+      </span>
+      <span class="seg" data-seg="dirsek" role="group" aria-label={m.demo.dirsek}>
+        <button type="button" data-v="-1" aria-pressed="true">{m.demo.dirsekYukari}</button>
+        <button type="button" data-v="1" aria-pressed="false">{m.demo.dirsekAsagi}</button>
+      </span>
+      <label>L1 <input type="range" data-demo-l1 min="50" max="260" value="180" step="1" /></label>
+      <label>L2 <input type="range" data-demo-l2 min="50" max="260" value="160" step="1" /></label>
+      <button type="button" class="dugme" data-demo-temizle>{m.demo.temizle}</button>
+      <button type="button" class="dugme" data-demo-kapat>{m.demo.kapat}</button>
+    </div>
+    <canvas class="demo-tuval" data-demo-tuval></canvas>
+    <pre class="demo-bilgi" data-demo-bilgi></pre>
+    <p class="demo-not">{m.demo.not}</p>
+  </div>
+
+  <div class="tur" data-tur role="dialog" aria-live="polite" aria-label={m.tur.etiket} hidden>
+    <div class="adim" data-tur-adim></div>
+    <h2 data-tur-baslik></h2>
+    <p data-tur-metin></p>
+    <div class="alt">
+      <div class="noktalar" data-tur-noktalar></div>
+      <button type="button" class="dugme" data-tur-atla>{m.tur.atla}</button>
+      <button type="button" class="dugme" data-tur-geri>{m.tur.geri}</button>
+      <button type="button" class="dugme ana" data-tur-ileri>{m.tur.ileri}</button>
+    </div>
+  </div>
+  <div class="isaret" data-isaret hidden></div>
+
+  <div class="perde" data-perde hidden><span>{m.pcb.boot}</span></div>
+  <div class="atla" data-atla hidden>{m.pcb.atla}</div>
   <div class="yukleniyor" role="status"><span class="ekran-okuyucu">{m.pcb.yukleniyor}</span></div>
+  <div class="ekran-okuyucu" aria-live="polite" data-duyuru></div>
 </div>
 
 <script type="application/json" id={PCB_VERI_KIMLIGI} set:html={adaMetni(ada)} />
@@ -40,51 +123,536 @@ const ada = pcbVerisiKur(site, m);
 </script>
 
 <style>
-  /* Katman bütün ekranı kaplar; açılırken (yükleniyor) tıklamaları alttaki yedek sayfaya geçirir. 3D her zaman koyu. */
+  /* Katman bütün ekranı kaplar; açılırken (yükleniyor) tıklamaları alttaki şema görünümüne geçirir. 3D her zaman koyu. */
   .pcb {
     position: fixed;
     inset: 0;
     z-index: 10;
     color-scheme: dark;
+    color: var(--uc-metin);
+    font: 16px/1.55 var(--font-govde);
     pointer-events: none;
+    touch-action: none;
   }
   .pcb[hidden] {
     display: none;
   }
-
-  .tuval {
+  .tuval,
+  .kol {
     position: absolute;
     inset: 0;
     display: block;
     width: 100%;
     height: 100%;
+  }
+  .tuval {
     opacity: 0;
     transition: opacity 0.6s ease;
   }
-
-  /* 3D üst şeridi: dil + "Düz görünüm" (M4'te mühendis modu). Yedek sayfanın üst şeridiyle aynı hizada. */
-  .ust {
+  .kol {
+    z-index: 3;
+    pointer-events: none;
+  }
+  /* Vinyet (prototip: VignetteShader, koyuluk 0,85): kenarlara doğru karesel koyulaşma, sıcak gri */
+  .vinyet {
     position: absolute;
-    top: clamp(16px, 4vw, 48px);
-    right: clamp(16px, 4vw, 48px);
-    display: flex;
-    gap: 8px;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse farthest-corner at 50% 50%,
+      rgba(38, 36, 32, 0) 0%,
+      rgba(38, 36, 32, 0.034) 25%,
+      rgba(38, 36, 32, 0.14) 50%,
+      rgba(38, 36, 32, 0.31) 75%,
+      rgba(38, 36, 32, 0.55) 100%
+    );
     visibility: hidden;
   }
-  .dugme {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px; /* dokunma hedefi (§8) */
-    padding: 0 16px;
-    border: 1px solid var(--dugme-cizgi);
-    border-radius: 999px;
+
+  /* Tıklanabilir nesnelerin düğmeleri: her karede nesnenin izdüşümüne taşınır (etkileşim, klavye, ekran okuyucu) */
+  .hedefler {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .hedefler :global(button) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
     background: transparent;
-    color: var(--hap-metin);
-    font: 500 13px/1 var(--font-govde);
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .hedefler :global(button:focus-visible) {
+    outline: 3px solid var(--uc-turuncu);
+    outline-offset: 2px;
+  }
+  .hedefler :global(button.disi) {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .dugme {
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid var(--uc-cizgi);
+    border-radius: 999px;
+    background: var(--uc-yuzey);
+    color: var(--uc-metin);
+    font: 500 14px var(--font-govde);
     cursor: pointer;
   }
-  .dugme:hover {
-    background: var(--hap-zemin);
+  .dugme:hover,
+  .dugme:focus-visible {
+    border-color: var(--uc-turuncu);
+    outline: none;
+  }
+  .dugme[aria-pressed='true'],
+  .dugme[aria-expanded='true'] {
+    border-color: var(--uc-turuncu);
+    color: var(--uc-turuncu);
+  }
+  .dugme[hidden] {
+    display: none;
+  }
+  .ust,
+  .konum,
+  .ipucu,
+  .sema-dugmesi {
+    position: absolute;
+    z-index: 4;
+    visibility: hidden;
+  }
+  .ust {
+    top: clamp(46px, 6vh, 64px);
+    right: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .konum {
+    top: clamp(46px, 6vh, 64px);
+    left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .yer {
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: var(--uc-yuzey);
+    color: var(--uc-metin-2);
+    font: 500 13px var(--font-govde);
+  }
+  .ipucu {
+    bottom: 14px;
+    left: 50%;
+    margin: 0;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--uc-yuzey);
+    color: var(--uc-metin-2);
+    font-size: 13px;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+  .sema-dugmesi {
+    bottom: 14px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 16px 8px 10px;
+    border: 1px solid var(--uc-cizgi);
+    border-radius: 14px;
+    background: var(--uc-yuzey);
+    color: var(--uc-metin);
+    text-align: left;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition:
+      transform 0.2s,
+      border-color 0.2s;
+  }
+  .sema-dugmesi:hover,
+  .sema-dugmesi:focus-visible {
+    border-color: var(--uc-turuncu);
+    outline: none;
+    transform: translateY(-2px);
+  }
+  .sema-dugmesi span {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+  .sema-dugmesi b {
+    font: 600 14px var(--font-govde);
+  }
+  .sema-dugmesi small {
+    margin-top: 2px;
+    color: var(--uc-metin-2);
+    font-size: 11px;
+  }
+
+  /* Detay kartı: kolun tutucusunun altında, ekrana sığar, kendi içinde kayar */
+  .kart {
+    position: absolute;
+    z-index: 5;
+    width: min(380px, 90vw);
+    max-height: min(62vh, 520px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 16px 18px;
+    border: 1px solid var(--uc-turuncu);
+    border-radius: 14px;
+    background: var(--uc-kart);
+    pointer-events: auto;
+    touch-action: pan-y;
+  }
+  .kart[hidden] {
+    display: none;
+  }
+  .kart-kapat {
+    position: sticky;
+    top: 0;
+    float: right;
+    width: 36px;
+    height: 36px;
+    margin: -6px -8px 0 8px;
+    border: 1px solid var(--uc-cizgi);
+    border-radius: 50%;
+    background: var(--uc-panel);
+    color: var(--uc-metin);
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .kart-ust {
+    color: var(--uc-turuncu-yazi);
+    font: 500 12px var(--font-govde);
+  }
+  .kart h2 {
+    margin: 4px 0 6px;
+    font: 600 22px/1.15 var(--font-baslik);
+    outline: none;
+  }
+  .kart p {
+    margin: 0 0 10px;
+    color: var(--uc-metin-2);
+    font-size: 14px;
+  }
+  .kart p:empty {
+    display: none;
+  }
+  .kart-haplar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .kart-haplar :global(span) {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--uc-kart-hap);
+    font-size: 12px;
+  }
+  .kart-haplar :global(span.seviye) {
+    background: var(--uc-turuncu);
+    color: var(--uc-turuncu-ustu);
+  }
+  .kart :global(.demo) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--uc-turuncu);
+    color: var(--uc-turuncu-ustu);
+    font: 500 14px var(--font-govde);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .kart-ipucu {
+    margin-top: 10px;
+    color: var(--uc-metin-3);
+    font-size: 12px;
+  }
+
+  .muh {
+    position: absolute;
+    bottom: 64px;
+    left: 16px;
+    z-index: 4;
+    min-width: 240px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--uc-cizgi);
+    border-radius: 12px;
+    background: var(--uc-yuzey-koyu);
+    color: var(--uc-metin-2);
+    font: 400 12px/1.6 var(--font-mono);
+    white-space: pre;
+    pointer-events: none;
+  }
+  .muh[hidden] {
+    display: none;
+  }
+  .muh :global(b) {
+    color: var(--uc-turuncu);
+    font-weight: 400;
+  }
+
+  .terminal {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 8;
+    display: flex;
+    flex-direction: column;
+    height: min(46vh, 380px);
+    border-top: 1px solid var(--uc-turuncu);
+    background: var(--uc-terminal);
+    color: var(--uc-metin-2);
+    font: 400 14px/1.55 var(--font-mono);
+    pointer-events: auto;
+    touch-action: auto;
+  }
+  .terminal[hidden] {
+    display: none;
+  }
+  .cikti {
+    flex: 1;
+    overflow: auto;
+    padding: 12px 16px;
+    white-space: pre-wrap;
+  }
+  .cikti :global(.k) {
+    color: var(--uc-turuncu);
+  }
+  .cikti :global(.y) {
+    color: var(--uc-terminal-yesil);
+  }
+  .cikti :global(.s) {
+    color: var(--uc-terminal-soluk);
+  }
+  .satir {
+    display: flex;
+    gap: 8px;
+    padding: 8px 16px 14px;
+    border-top: 1px solid #1F4E39;
+  }
+  .satir span {
+    color: var(--uc-terminal-yesil);
+  }
+  .satir input {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--uc-metin);
+    font: inherit;
+    outline: none;
+  }
+
+  .demo {
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    display: flex;
+    flex-direction: column;
+    background: var(--uc-zemin);
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .demo[hidden] {
+    display: none;
+  }
+  .demo-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #1F4E39;
+  }
+  .demo-ust b {
+    margin-right: auto;
+    font: 600 18px var(--font-baslik);
+  }
+  .demo-ust label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--uc-metin-2);
+    font-size: 13px;
+  }
+  .demo-ust input[type='range'] {
+    width: 110px;
+    accent-color: #FF7A1A;
+  }
+  .seg {
+    display: inline-flex;
+    overflow: hidden;
+    border: 1px solid var(--uc-cizgi);
+    border-radius: 999px;
+  }
+  .seg button {
+    min-height: 36px;
+    padding: 8px 12px;
+    border: 0;
+    background: transparent;
+    color: var(--uc-metin-2);
+    font: 500 13px var(--font-govde);
+    cursor: pointer;
+  }
+  .seg button[aria-pressed='true'] {
+    background: var(--uc-turuncu);
+    color: var(--uc-turuncu-ustu);
+  }
+  .demo-tuval {
+    display: block;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .demo-bilgi,
+  .demo-not {
+    position: absolute;
+    bottom: 16px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--uc-cizgi);
+    border-radius: 10px;
+    background: var(--uc-yuzey-koyu);
+    color: var(--uc-metin-2);
+    font-size: 13px;
+    pointer-events: none;
+  }
+  .demo-bilgi {
+    left: 16px;
+    font: 400 13px/1.6 var(--font-mono);
+    white-space: pre;
+  }
+  .demo-not {
+    right: 16px;
+    max-width: 300px;
+  }
+
+  .tur {
+    position: absolute;
+    bottom: 64px;
+    left: 50%;
+    z-index: 7;
+    width: min(460px, 92vw);
+    padding: 16px 18px;
+    border: 1px solid var(--uc-turuncu);
+    border-radius: 16px;
+    background: var(--uc-panel);
+    transform: translateX(-50%);
+    pointer-events: auto;
+  }
+  .tur[hidden],
+  .isaret[hidden],
+  .perde[hidden],
+  .atla[hidden] {
+    display: none;
+  }
+  .adim {
+    color: var(--uc-terminal-soluk);
+    font: 400 12px var(--font-mono);
+  }
+  .tur h2 {
+    margin: 4px 0 6px;
+    font: 600 20px/1.2 var(--font-baslik);
+  }
+  .tur p {
+    margin: 0 0 14px;
+    color: var(--uc-metin-2);
+    font-size: 14px;
+  }
+  .alt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .alt .dugme {
+    min-height: 40px;
+    padding: 8px 14px;
+  }
+  .alt .dugme.ana {
+    border-color: var(--uc-turuncu);
+    background: var(--uc-turuncu);
+    color: var(--uc-turuncu-ustu);
+  }
+  .noktalar {
+    display: flex;
+    gap: 6px;
+    margin-right: auto;
+  }
+  .noktalar :global(i) {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--uc-cizgi);
+  }
+  .noktalar :global(i.on) {
+    background: var(--uc-turuncu);
+  }
+  .isaret {
+    position: absolute;
+    z-index: 6;
+    width: 56px;
+    height: 56px;
+    margin: -28px 0 0 -28px;
+    border: 3px solid var(--uc-turuncu);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: nabiz 1.4s ease-out infinite;
+  }
+  @keyframes nabiz {
+    0% {
+      opacity: 1;
+      transform: scale(0.7);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.5);
+    }
+  }
+
+  .perde {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    display: grid;
+    place-items: end center;
+    padding-bottom: 12vh;
+    background: var(--uc-perde);
+    pointer-events: none;
+  }
+  .perde span {
+    color: var(--uc-perde-yazi);
+    font: 400 13px var(--font-mono);
+    letter-spacing: 0.02em;
+  }
+  .atla {
+    position: absolute;
+    bottom: 56px;
+    left: 50%;
+    z-index: 9;
+    color: var(--uc-terminal-soluk);
+    font-size: 12px;
+    transform: translateX(-50%);
   }
 
   /* Yükleniyor: ekranın üstünde 2px'lik turuncu çizgi (süs; anlamı role=status metninde) */
@@ -100,7 +668,7 @@ const ada = pcbVerisiKur(site, m);
     position: absolute;
     inset: 0 auto 0 0;
     width: 30%;
-    background: var(--turuncu);
+    background: var(--uc-turuncu);
     animation: kosu 1.2s ease-in-out infinite;
   }
   @keyframes kosu {
@@ -119,14 +687,67 @@ const ada = pcbVerisiKur(site, m);
     opacity: 1;
     pointer-events: auto;
   }
-  :global(html[data-gorunum='3d']) .ust {
+  :global(html[data-gorunum='3d']) :is(.ust, .konum, .ipucu, .sema-dugmesi, .vinyet) {
     visibility: visible;
+  }
+  :global(html[data-gorunum='3d']) :is(.ust, .konum, .sema-dugmesi) {
     pointer-events: auto;
   }
 
+  @media (max-width: 600px) {
+    .ust {
+      right: 10px;
+      left: 10px;
+      gap: 6px;
+    }
+    .ust .dugme {
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+    .konum {
+      top: calc(clamp(46px, 6vh, 64px) + 46px);
+    }
+    .ipucu {
+      bottom: 70px;
+      width: 90vw;
+      font-size: 12px;
+      text-align: center;
+      white-space: normal;
+    }
+    .sema-dugmesi small {
+      display: none;
+    }
+    .sema-dugmesi {
+      padding: 6px 12px 6px 8px;
+    }
+    .muh {
+      bottom: 116px;
+      font-size: 11px;
+    }
+    .demo-not {
+      display: none;
+    }
+    .demo-bilgi {
+      top: 10px;
+      right: 10px;
+      bottom: auto;
+      left: auto;
+      padding: 6px 8px;
+      font-size: 11px;
+    }
+    .demo-ust label {
+      font-size: 12px;
+    }
+    .demo-ust input[type='range'] {
+      width: 90px;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .tuval {
       transition: none;
+    }
+    .isaret {
+      animation: none;
     }
     .yukleniyor::after {
       width: 100%;
