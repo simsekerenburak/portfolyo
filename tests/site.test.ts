@@ -55,8 +55,8 @@ describe('site: yardımcılar', () => {
 describe('siteVerisiKur', () => {
   it('dört bölüm sapak sırasıyla; öğe sayıları içerikle aynı', () => {
     expect(TR.bolumler.map((b) => b.id)).toEqual(['projeler', 'stajlar', 'yetkinlikler', 'belgeler']);
-    expect(TR.bolumler.map((b) => b.ogeler.length)).toEqual([8, 3, 5, 5]);
-    expect(TR.sayilar).toEqual({ proje: 8, staj: 3, sertifika: 4, hackathon: 1 });
+    expect(TR.bolumler.map((b) => b.ogeler.length)).toEqual([8, 3, 5, 7]);
+    expect(TR.sayilar).toEqual({ proje: 8, staj: 3, sertifika: 6, hackathon: 1 });
   });
 
   it('kimlikler <bölüm>-<öğe> biçiminde ve benzersiz; iki dilde aynı', () => {
@@ -100,10 +100,11 @@ describe('siteVerisiKur', () => {
 
   it('belge: açıklamaya "Doğrulama: <no>" eklenir; şema metni numarasız', () => {
     const b = bolum(TR, 'belgeler').ogeler;
-    expect(b[2]!.aciklama).toBe('Doğrulama: CERT-094BCBC0');
-    expect(b[2]!.metin).toBe('');
-    expect(b[4]!.aciklama).toBe('25,5 saatlik eğitim. Doğrulama: UC-593389b9-5056-430c-9ac2-48217381e84d');
-    expect(b.map((o) => o.rozet)).toEqual(['NASA', 'CV', 'AI', 'HW', 'U']);
+    expect(b[2]!.aciklama).toBe('Doğrulama: 912010295');
+    expect(b[4]!.aciklama).toBe('Doğrulama: CERT-094BCBC0');
+    expect(b[4]!.metin).toBe('');
+    expect(b[6]!.aciklama).toBe('25,5 saatlik eğitim. Doğrulama: UC-593389b9-5056-430c-9ac2-48217381e84d');
+    expect(b.map((o) => o.rozet)).toEqual(['NASA', 'CV', 'BTK', 'TYZA', 'AI', 'HW', 'U']);
     expect(b[1]!.demo).toEqual({ tur: 'cv', ad: 'Özgeçmişi aç' });
   });
 
@@ -141,10 +142,10 @@ describe('cvVerisiKur', () => {
     expect(CV_TR.deneyim[0]).toEqual({ baslik: 'Kapsam Elektromekanik', meta: 'Eylül 2026 – devam · Sivas', metin: 'Uzun dönem staj: gömülü sistemler ve mobil.' });
   });
 
-  it('8 proje, 5 yetkinlik, 4 belge (Özgeçmiş kartı CV’de yok); EN çevirileri', () => {
+  it('8 proje, 5 yetkinlik, 6 belge (Özgeçmiş kartı CV’de yok); EN çevirileri', () => {
     expect(CV_TR.projeler).toHaveLength(8);
     expect(CV_TR.yetkinlikler.map((y) => y.seviye)).toEqual(['İleri', 'Orta', 'Orta', 'Temel', 'Temel']);
-    expect(CV_TR.belgeler.map((b) => b.baslik)).toEqual(['NASA Space Apps Challenge 2026', 'Yapay Zekaya İlk Adım', 'Data Science & ML Bootcamp', 'Flutter & Dart']);
+    expect(CV_TR.belgeler.map((b) => b.baslik)).toEqual(['NASA Space Apps Challenge 2026', 'Yapay Zekâ ile İçerik Üretimi', 'Yapay Zeka için Python', 'Yapay Zekaya İlk Adım', 'Data Science & ML Bootcamp', 'Flutter & Dart']);
     expect(CV_EN.projeler[0]!.baslik).toBe('Autonomous Star Tracking System');
     expect(CV_EN.basliklar.belge).toBe('Certificates & events');
   });

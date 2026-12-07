@@ -555,7 +555,9 @@ export async function kur({ tuval, veri, kok, kayboldu, semayaGec }: KurSecenekl
       const yh = Math.max(10, Math.abs(((u.y - m0.y) / 2) * H));
       const yw = Math.max(10, (yh * h.sprite.scale.x) / h.sprite.scale.y);
       // Kameranın dibindeki etiket (ör. sapaktan dönünce tabela) ekranı kapatmasın: boyu ekranın %30'unu aşınca söner.
-      const yakinOpaklik = arkada ? 0 : Math.min(1, Math.max(0, 1 - ((2 * yh) / H - 0.3) / 0.12));
+      // Ekranın altından taşan (kameranın hemen önündeki) etiket de söner: alt düğmelerin üstüne binmesin.
+      const altTasma = Math.max(0, (cy + yh - H * 0.86) / (H * 0.06));
+      const yakinOpaklik = arkada ? 0 : Math.min(1, Math.max(0, 1 - ((2 * yh) / H - 0.3) / 0.12), Math.max(0, 1 - altTasma));
       const mat = h.sprite.material as SpriteMaterial;
       if (Math.abs(mat.opacity - yakinOpaklik) > 0.01) mat.opacity += (yakinOpaklik - mat.opacity) * 0.35;
       b.hidden = yakinOpaklik < 0.3;

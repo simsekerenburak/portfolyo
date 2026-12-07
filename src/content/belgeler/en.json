@@ -32,6 +32,32 @@
       }
     },
     {
+      "id": "btk-yz-icerik",
+      "tur": "sertifika",
+      "kisaAd": "AI Content",
+      "ad": "Content Creation with AI",
+      "ustSatir": "BTK Academy · Nov 2026",
+      "dogrulamaNo": "912010295",
+      "rozet": "BTK",
+      "etiketler": [
+        "Certificate",
+        "AI"
+      ]
+    },
+    {
+      "id": "tyza-python",
+      "tur": "sertifika",
+      "kisaAd": "AI Python",
+      "ad": "Python for AI",
+      "ustSatir": "Türkiye AI Academy · Sep 2026",
+      "dogrulamaNo": "TYZA-72DFC55BCD",
+      "rozet": "TYZA",
+      "etiketler": [
+        "Certificate",
+        "Python"
+      ]
+    },
+    {
       "id": "ai-business-school",
       "tur": "sertifika",
       "kisaAd": "First Step into AI",

@@ -178,7 +178,7 @@ Saf durum makinesi `src/pcb/gezinti.ts` (testli): **ana hat / sapak / kuş bakı
 
 ### 3.4 Şema görünümü (yedek sayfa, aşamalı geliştirme)
 
-- **Her zaman** HTML olarak üretilir (`src/components/SemaGorunumu.astro`): prototipin **açık kâğıt teması** (krem `#F6F0E4` zemin + ince ızgara, sıcak beyaz kartlar, koyu yeşil başlık, bakır vurgular). Yapışkan üst şerit (ad, bölüm linkleri, CV: TR | EN + "PDF indir" + "Word indir", "PCB görünümü", dil); Hakkımda (h1, unvan, tanıtım, sayılar: 8 proje · 3 staj · 4 sertifika · 1 hackathon, düğmeler, çip çizimi); Projeler (mini ekranlı kartlar), Stajlar (zaman çizelgesi, devam eden parlar), Yetkinlikler (3 LED'lik seviye + kanıt), Belgeler (rozet + doğrulama no + Kopyala), İletişim kutusu. Bölümler arasında bakır ayraçlar.
+- **Her zaman** HTML olarak üretilir (`src/components/SemaGorunumu.astro`): prototipin **açık kâğıt teması** (krem `#F6F0E4` zemin + ince ızgara, sıcak beyaz kartlar, koyu yeşil başlık, bakır vurgular). Yapışkan üst şerit (ad, bölüm linkleri, CV: TR | EN + "PDF indir" + "Word indir", "PCB görünümü", dil); Hakkımda (h1, unvan, tanıtım, sayılar: 8 proje · 3 staj · 6 sertifika · 1 hackathon, düğmeler, çip çizimi); Projeler (mini ekranlı kartlar), Stajlar (zaman çizelgesi, devam eden parlar), Yetkinlikler (3 LED'lik seviye + kanıt), Belgeler (rozet + doğrulama no + Kopyala), İletişim kutusu. Bölümler arasında bakır ayraçlar.
 - **Gösterildiği durumlar:** JS kapalı; `prefers-reduced-motion` (üst şeritte "3D'yi yine de aç", seçim localStorage'da); WebGL2 yok / bağlam kaybı; 3D parçası inemedi; veri tasarrufu; ziyaretçi 3D'de sol alttaki **"Şema görünümü"**ne bastı. Arama motorları tam içeriği buradan okur.
 - **3D ↔ şema (M3):** "Şema görünümü" 3D'yi **duraklatır** (bellekte kalır), şemayı açar; "PCB görünümü" (dar ekranda "PCB") kaldığı yerden döner. Seçim kaydedilmez (prototip): sonraki ziyarette yine 3D açılır. 3D açıkken şema `inert` ve görünmez (çift okuma yok).
 - JS yokken CV düğmeleri ve Kopyala gizli; mini ekranlar boş; içerik eksiksiz. JS varken mini ekranlar canlı (hareket azaltmada tek kare), ekranın altındaki bölümler kaydırınca belirir.
@@ -433,12 +433,14 @@ Metinler prototipten aynen (kesme işareti tipografik ’). Kaynak dosyalar `src
 ### Yetkinlikler — 5 (seviye 1 Temel · 2 Orta · 3 İleri + kanıt; yüzdelik çubuk yok)
 Gömülü sistemler (İleri) · Yazılım (Orta) · Backend ve bulut (Orta) · Mobil (Temel) · Yapay zekâ (Temel); kanıt metinleri prototipteki SEV.
 
-### Belgeler — 5 (bu sırayla)
+### Belgeler — 7 (bu sırayla; BTK ve TYZA 2026-12-07'de LinkedIn'den eklendi)
 1. **NASA Space Apps Challenge 2026** · Sivas · teknik ekip · 14–15 Kasım 2026 — "Yarışmacılara teknik destek verdim. Sertifika: Galactic Team Member." (yarışmacı DEĞİL; sertifikadaki unvan aynen)
 2. **Özgeçmiş** · PDF · Word — sitedeki bilgilerden üretilir (§3.6)
-3. **Yapay Zekaya İlk Adım** · AI Business School · Eyl 2026 · doğrulama CERT-094BCBC0
-4. **Data Science & ML Bootcamp** · Huawei · Ağu 2026 · katılım belgesi
-5. **Flutter & Dart** · Udemy · Tem 2026 · 25,5 saatlik eğitim · doğrulama UC-593389b9-5056-430c-9ac2-48217381e84d
+3. **Yapay Zekâ ile İçerik Üretimi** · BTK Akademi · Kas 2026 · yeterlilik kimliği 912010295
+4. **Yapay Zeka için Python** · Türkiye Yapay Zeka Akademisi · Eyl 2026 · TYZA-72DFC55BCD
+5. **Yapay Zekaya İlk Adım** · AI Business School · Eyl 2026 · doğrulama CERT-094BCBC0
+6. **Data Science & ML Bootcamp** · Huawei · Ağu 2026 · katılım belgesi
+7. **Flutter & Dart** · Udemy · Tem 2026 · 25,5 saatlik eğitim · doğrulama UC-593389b9-5056-430c-9ac2-48217381e84d
 
 ## 8. Telefon görünümü (390px)
 - **Önce tam hâl** (aynı 3D sahne) gerçek iPhone'da denenir, ölçülür, sonra sadeleştirilir (Burak'ın kararı, 2026-11-23). Ölçülenler: 3D'nin hazır olma süresi, ortalama ve en kötü %1 kare süresi, 2 dakikada ısınma/kısılma, bellek.

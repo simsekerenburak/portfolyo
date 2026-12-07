@@ -171,13 +171,15 @@ describe('içerik (prototip D verisi, 2026-11-30)', () => {
     }
   });
 
-  it('belgeler: NASA (teknik ekip, sertifikadaki unvan aynen), Özgeçmiş, YZ İlk Adım, Huawei, Flutter', () => {
+  it('belgeler: NASA (teknik ekip, sertifikadaki unvan aynen), Özgeçmiş, BTK, TYZA, YZ İlk Adım, Huawei, Flutter', () => {
     const b = belgelerDosyasiSemasi.parse(jsonIcerik('belgeler', 'tr')).belgeler;
-    expect(b.map((x) => x.id)).toEqual(['nasa-space-apps', 'ozgecmis', 'ai-business-school', 'huawei', 'udemy-flutter']);
+    expect(b.map((x) => x.id)).toEqual(['nasa-space-apps', 'ozgecmis', 'btk-yz-icerik', 'tyza-python', 'ai-business-school', 'huawei', 'udemy-flutter']);
     expect(b[0]!.ustSatir).toContain('teknik ekip');
     expect(b[0]!.aciklama).toContain('Galactic Team Member');
-    expect(b[2]!.dogrulamaNo).toBe('CERT-094BCBC0');
-    expect(b[4]!.dogrulamaNo).toBe('UC-593389b9-5056-430c-9ac2-48217381e84d');
+    expect(b[2]!.dogrulamaNo).toBe('912010295');
+    expect(b[3]!.dogrulamaNo).toBe('TYZA-72DFC55BCD');
+    expect(b[4]!.dogrulamaNo).toBe('CERT-094BCBC0');
+    expect(b[6]!.dogrulamaNo).toBe('UC-593389b9-5056-430c-9ac2-48217381e84d');
   });
 
   it('metinlerde düz kesme işareti yok (tipografik ’)', () => {

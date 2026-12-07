@@ -32,6 +32,32 @@
       }
     },
     {
+      "id": "btk-yz-icerik",
+      "tur": "sertifika",
+      "kisaAd": "YZ İçerik",
+      "ad": "Yapay Zekâ ile İçerik Üretimi",
+      "ustSatir": "BTK Akademi · Kas 2026",
+      "dogrulamaNo": "912010295",
+      "rozet": "BTK",
+      "etiketler": [
+        "Sertifika",
+        "Yapay zekâ"
+      ]
+    },
+    {
+      "id": "tyza-python",
+      "tur": "sertifika",
+      "kisaAd": "YZ Python",
+      "ad": "Yapay Zeka için Python",
+      "ustSatir": "Türkiye Yapay Zeka Akademisi · Eyl 2026",
+      "dogrulamaNo": "TYZA-72DFC55BCD",
+      "rozet": "TYZA",
+      "etiketler": [
+        "Sertifika",
+        "Python"
+      ]
+    },
+    {
       "id": "ai-business-school",
       "tur": "sertifika",
       "kisaAd": "YZ İlk Adım",
