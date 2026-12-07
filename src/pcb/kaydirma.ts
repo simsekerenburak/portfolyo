@@ -5,10 +5,10 @@
 // bu yüzden dy = −deltaY · birim. Dokunmada parmak AŞAĞI çekilince ileri gidilir (dy = Δy · birim), tekerlekle aynı his.
 
 export const KAYDIRMA = {
-  /** 1 piksellik tekerlek hareketi kaç birim: bir çentik (~100 px) → 2,5 birim */
-  tekerlekBirim: 0.025,
+  /** 1 piksellik tekerlek hareketi kaç birim: bir çentik (~100 px) → 4 birim (Burak, 2026-12-07: 2,5 yavaştı) */
+  tekerlekBirim: 0.04,
   /** 1 piksellik parmak hareketi kaç birim */
-  dokunmaBirim: 0.06,
+  dokunmaBirim: 0.09,
   /** deltaMode = 1 (satır; Firefox): bir satır kaç piksel */
   satirPx: 40,
   /** tek bir tekerlek olayının en büyük etkisi (px): dev bir olay (touchpad, sayfa modu) kamerayı ışınlamasın */

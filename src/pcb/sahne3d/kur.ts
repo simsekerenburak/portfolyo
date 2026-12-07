@@ -25,6 +25,7 @@ import {
   WebGLRenderer,
   type Material,
   type Sprite,
+  type SpriteMaterial,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { parcaKimligi } from '../../i18n/adres';
@@ -527,7 +528,9 @@ export async function kur({ tuval, veri, kok, kayboldu, semayaGec }: KurSecenekl
   let panoOpaklik = 1;
   const panoyuDenetle = () => {
     const pk = spriteKutusu(etiketler.hakkimdaPano);
-    panoHedefOpaklik = pk && etiketKutulari.some((e) => e.derinlik > pk.derinlik && kesisir(pk, e)) ? 0.12 : 1;
+    // Kamera yaklaştıkça pano büyür: ekrandan taşacak hâle gelince (kenara değer ya da ekranın yarısından büyük) söner.
+    const tasiyor = !!pk && (pk.x0 < 0 || pk.x1 > W || pk.y0 < 0 || pk.x1 - pk.x0 > W * 0.55 || pk.y1 - pk.y0 > H * 0.55);
+    panoHedefOpaklik = tasiyor ? 0 : pk && etiketKutulari.some((e) => e.derinlik > pk.derinlik && kesisir(pk, e)) ? 0.12 : 1;
   };
   const hedefleriKonumla = () => {
     yukari.set(0, 1, 0).applyQuaternion(kamera.quaternion);
@@ -544,7 +547,6 @@ export async function kur({ tuval, veri, kok, kayboldu, semayaGec }: KurSecenekl
         b.hidden = true;
         return;
       }
-      b.hidden = false;
       const m0 = tmp.copy(h.sprite.position).project(kamera);
       const cx = ((m0.x + 1) / 2) * W;
       const cy = ((1 - m0.y) / 2) * H;
@@ -552,6 +554,12 @@ export async function kur({ tuval, veri, kok, kayboldu, semayaGec }: KurSecenekl
       const u = tmp2.copy(h.sprite.position).addScaledVector(yukari, h.sprite.scale.y / 2).project(kamera);
       const yh = Math.max(10, Math.abs(((u.y - m0.y) / 2) * H));
       const yw = Math.max(10, (yh * h.sprite.scale.x) / h.sprite.scale.y);
+      // Kameranın dibindeki etiket (ör. sapaktan dönünce tabela) ekranı kapatmasın: boyu ekranın %30'unu aşınca söner.
+      const yakinOpaklik = arkada ? 0 : Math.min(1, Math.max(0, 1 - ((2 * yh) / H - 0.3) / 0.12));
+      const mat = h.sprite.material as SpriteMaterial;
+      if (Math.abs(mat.opacity - yakinOpaklik) > 0.01) mat.opacity += (yakinOpaklik - mat.opacity) * 0.35;
+      b.hidden = yakinOpaklik < 0.3;
+      if (b.hidden) return;
       let x0 = cx - yw;
       let x1 = cx + yw;
       let y0 = cy - yh;

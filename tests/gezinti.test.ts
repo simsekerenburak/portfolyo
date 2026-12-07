@@ -175,9 +175,9 @@ describe('kamera', () => {
 });
 
 describe('kaydırma girdisi', () => {
-  it('tekerlek YUKARI (deltaY < 0) = ileri; bir çentik ≈ 2,5 birim', () => {
-    expect(tekerlekAdimi(-100, 0, 900)).toBeCloseTo(2.5);
-    expect(tekerlekAdimi(100, 0, 900)).toBeCloseTo(-2.5);
+  it('tekerlek YUKARI (deltaY < 0) = ileri; bir çentik ≈ 4 birim', () => {
+    expect(tekerlekAdimi(-100, 0, 900)).toBeCloseTo(4);
+    expect(tekerlekAdimi(100, 0, 900)).toBeCloseTo(-4);
   });
 
   it('deltaMode dönüşümü ve tek olay sınırı (ışınlanma yok)', () => {
@@ -188,8 +188,8 @@ describe('kaydırma girdisi', () => {
   });
 
   it('dokunma: parmak aşağı = ileri', () => {
-    expect(dokunmaAdimi(100, 150)).toBeCloseTo(3);
-    expect(dokunmaAdimi(150, 100)).toBeCloseTo(-3);
+    expect(dokunmaAdimi(100, 150)).toBeCloseTo(4.5);
+    expect(dokunmaAdimi(150, 100)).toBeCloseTo(-4.5);
   });
 
   it('klavye: ↑ PageUp Space ileri, ↓ PageDown Shift+Space geri; Alt/Ctrl/Meta tarayıcıya', () => {

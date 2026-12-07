@@ -3,9 +3,9 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   // Sitemap, canonical link ve tam URL üretimi için sitenin KALICI kök adresi.
-  // Site Cloudflare Pages'te barınır (burakerensimsek.pages.dev); M7'de bu alan adı ona bağlanır.
+  // Site Vercel'de barınır (2026-12-04: *.pages.dev Türkiye'de erişime kapalı). Kalıcı alan adı gelince burası değişir.
   // Site alan adının kökünden yayınlandığı için `base` gerekmez.
-  site: 'https://burakerensimsek.is-a.dev',
+  site: 'https://burakerensimsek.vercel.app',
 
   // Cloudflare Pages `en/index.html` dosyasını `/en/` adresinde sunar ve
   // `/en/index.html` isteğini `/en/`'e yönlendirir. `directory` çıktısı + `always` ile:

@@ -143,6 +143,19 @@ export function girisiCalistir(): void {
     ucDugmesiGoster(neden);
   };
 
+  /**
+   * WebGL bağlamı kaybolursa (GPU sürücüsü sıfırlandı, tarayıcı bellek için bağlamı aldı) bir kez kendiliğinden
+   * yeniden kurulur; ikinci kayıpta şema görünümünde kalınır. (2026-12-07: canlıda 3D bir anda şemaya düştü.)
+   */
+  let yenidenKuruldu = false;
+  const baglamKayboldu = () => {
+    console.warn('3D: WebGL bağlamı kayboldu' + (yenidenKuruldu ? ', düz görünümde kalınıyor' : ', yeniden kuruluyor'));
+    yedegeDus('hata');
+    if (yenidenKuruldu || !veri) return;
+    yenidenKuruldu = true;
+    setTimeout(() => ac(veri, true), 1200);
+  };
+
   const ac = (veri: PcbVerisi, hemen: boolean) => {
     const bu = ++deneme;
     // Her denemede yeni bir <canvas>: önceki denemenin (bırakılmış) WebGL bağlamı yeniden kullanılmasın.
@@ -156,7 +169,7 @@ export function girisiCalistir(): void {
       try {
         const { kur } = await import('./sahne3d/kur');
         if (bu !== deneme) return;
-        const s = await kur({ tuval: yeni, veri, kok: pcb, kayboldu: () => yedegeDus('hata'), semayaGec });
+        const s = await kur({ tuval: yeni, veri, kok: pcb, kayboldu: baglamKayboldu, semayaGec });
         if (bu !== deneme) return void s.yokEt();
         sahne = s;
         // 3D'de sayfa kaymaz

@@ -38,7 +38,7 @@ Burak 4. sınıf bilgisayar mühendisliği öğrencisi. Kodu **anlamak** istiyor
   - Ekranın üstündeki tavan rayına asılı **gantry robot kol** imleci izler. Bir çipe tıklayınca kartı çekip ekranın ortasına getirir (**detay kartı**); tekrar tıklayınca ya da ← → ile kartı yerine bırakıp diğerini alır; boştayken katlanır. Kol, Burak'ın bitirme projesinin (uç değiştirebilen robot kol) dijital ikizidir.
 - **İptal edilen konsept:** "üst üste pafta destesi + yürüyen bant" (M1–M2'de yapıldı). M3'te yedek sayfadaki deste, bant ve özet menüsü de kaldırıldı; yedek sayfa artık **şema görünümü** (§3.4).
 - **Diller:** Türkçe (varsayılan) ve İngilizce.
-- **Barındırma:** Cloudflare Pages, ücretsiz; `wrangler` ile doğrudan yükleme. Proje adı `burakerensimsek` → `burakerensimsek.pages.dev`. Kalıcı adres ücretsiz is-a.dev alt alan adı: `burakerensimsek.is-a.dev` (M7). GitHub yalnızca kod yedeği.
+- **Barındırma (2026-12-04'ten beri): Vercel** (Hobby, ücretsiz) → `https://burakerensimsek.vercel.app`. Vercel GitHub'daki `main` dalını izler: **main'e her push otomatik yayına çıkar.** Bu yüzden değişiklikler önce ayrı dalda yapılır (Vercel her dal için önizleme adresi verir), kontrol edilip onaylanınca main'e alınır. Neden: `*.pages.dev` Türkiye'de TFF kararıyla erişime kapalı (Burak açamadı). Cloudflare Pages (`npm run yayinla`) artık kullanılmıyor. Kalıcı alan adı (is-a.dev ya da satın alınacak bir alan adı) Vercel'e bağlanacak.
 
 ---
 
@@ -55,7 +55,7 @@ Burak 4. sınıf bilgisayar mühendisliği öğrencisi. Kodu **anlamak** istiyor
 | CV | Tarayıcıda üretilir: PDF **pdfmake 0.2.23** (kendi Roboto'su, Türkçe harfler tam), Word **docx 9.16.0**; ikisi de yalnızca tıklanınca `import()` (§3.6) |
 | Yayın | `npm run yayinla` → Cloudflare Pages (`wrangler pages deploy`, bkz. §2.1). GitHub Actions **yok** |
 | Repo | `simsekerenburak/portfolyo`: yalnızca kod yedeği, barındırma Cloudflare'de. Yerel klasör şimdilik eski adıyla (`simsekerenburak.github.io`) kalıyor, değiştirilmedi |
-| Alan adı | Kalıcı: `https://burakerensimsek.is-a.dev` (`site` değeri). M7'ye kadar: `https://burakerensimsek.pages.dev` |
+| Alan adı | Şimdilik `https://burakerensimsek.vercel.app` (`site` değeri). Kalıcı alan adı gelince değişir |
 
 ### 2.1 Yayın (`npm run yayinla`)
 
@@ -158,7 +158,7 @@ Site Burak'ın bilgisayarında üretilir ve `wrangler` ile Cloudflare Pages'e do
 ### 3.2 Gezinme
 
 Saf durum makinesi `src/pcb/gezinti.ts` (testli): **ana hat / sapak / kuş bakışı**.
-- **Kaydırma yönü (Burak, 2026-11-30): tekerlek YUKARI = İLERİ** (ters kaydırma; bir çentik ≈ 2,5 birim). Dokunmada parmağı aşağı çekmek ileri. Klavye: ↑ / PageUp / Space ileri, ↓ / PageDown / Shift+Space geri (adım 6).
+- **Kaydırma yönü (Burak, 2026-11-30): tekerlek YUKARI = İLERİ** (ters kaydırma; bir çentik ≈ 4 birim, 2026-12-07). Dokunmada parmağı aşağı çekmek ileri. Klavye: ↑ / PageUp / Space ileri, ↓ / PageDown / Shift+Space geri (adım 6).
 - **Ana hatta:** kaydırma s'yi değiştirir (s ∈ [−2, zSon − 4]); kavşakların önünden geçilir. Sapağa **tabelayla** girilir (tıklama, dokunma, Enter). Tabela ya da bölüm üstüne gelince o sapağın yolu turuncu yanar ve sinyaller akar.
 - **Sapakta:** kaydırma u'yu değiştirir (u ∈ [0, uz − 2]). **Sapağın başında (u = 0) geri kaydırmaya devam edince (≥ 4 birim) ana hatta dönülür** (kavşağın 6 gerisine). "← Ana hatta dön" düğmesi ve Esc de aynı yere götürür. Sapaktayken o sapağın tabelası gizlenir (gizli nesne tıklanmaz).
 - **Çipe tıklama:** kol kartı getirir (§5.4). Başka sapaktaki ya da ana hattan görülen çipe tıklanınca önce o sapağa girilir, 0,9 sn sonra kol alır.
@@ -365,7 +365,7 @@ Geçiş evrelerinde (`git`, `kaldir`, `don`) ← → yok sayılır (kuyruk yok).
 
 ### 5.8 Kaydırma
 
-- `src/pcb/kaydirma.ts` (saf, testli): tekerlekte `deltaMode` (piksel / satır / sayfa) piksele çevrilir, tek olay en çok ±240 px (ışınlanma yok), **dy = −deltaY · 0,025** (yukarı = ileri). Dokunma: dy = Δy · 0,06 (aşağı çekmek ileri). Klavye adımı 6.
+- `src/pcb/kaydirma.ts` (saf, testli): tekerlekte `deltaMode` (piksel / satır / sayfa) piksele çevrilir, tek olay en çok ±240 px (ışınlanma yok), **dy = −deltaY · 0,04** (yukarı = ileri). Dokunma: dy = Δy · 0,09 (aşağı çekmek ileri). Klavye adımı 6.
 - Sayfanın kendisi kaymaz (3D'de `overflow: hidden`, `touch-action: none`); tekerlek olayı yalnızca 3D etkinken `preventDefault` edilir, kartın ve terminalin üstünde hiç edilmez (onlar kendi içinde kayar).
 - (M2'deki atalet ve "hedef kameranın en çok 12 önünde" sınırı prototip davranışıyla değişti: kamera üstel yaklaşma sayesinde yumuşak.)
 

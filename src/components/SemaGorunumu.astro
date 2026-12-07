@@ -58,6 +58,7 @@ const yeniSekme = { target: '_blank', rel: 'noopener' };
     </nav>
     <div class="araclar">
       <span class="cv-dil" role="group" aria-label={s.cvDil} data-cv-dil hidden>
+        <span class="cv-dil-ad" aria-hidden="true">{s.cvDil}</span>
         <button type="button" data-l="tr" aria-pressed={dil === 'tr' ? 'true' : 'false'}>TR</button>
         <button type="button" data-l="en" aria-pressed={dil === 'en' ? 'true' : 'false'}>EN</button>
       </span>
@@ -276,6 +277,13 @@ const yeniSekme = { target: '_blank', rel: 'noopener' };
     border: 1px solid var(--dugme-cizgi);
     border-radius: 999px;
     background: var(--kart);
+  }
+  .cv-dil-ad {
+    align-self: center;
+    padding: 0 8px 0 10px;
+    color: var(--metin-3);
+    font: 600 12px var(--font-mono);
+    white-space: nowrap;
   }
   .cv-dil[hidden],
   .dugme[hidden] {

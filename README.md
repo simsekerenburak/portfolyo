@@ -4,8 +4,8 @@ Bilgisayar mühendisliği öğrencisi Burak Eren Şimşek'in kişisel sitesi: pr
 
 Site bir **endüstriyel otomasyon hattı** gibi tasarlandı. İçerik üst üste duran paftalarda, her paftada öğeler yürüyen bant üzerinde kutu ve kart destesi olarak durur. İleride tavan rayındaki bir gantry robot kol imleci takip edip kutuları desteye taşıyacak. Bu kol, bitirme projem olan uç değiştirebilen robot kolun dijital ikizi.
 
-**Canlı:** https://burakerensimsek.pages.dev
-(Kalıcı adres yakında: `burakerensimsek.is-a.dev`. Türkiye'de bazı internet sağlayıcıları `*.pages.dev` adreslerine erişimi engelliyor.)
+**Canlı:** https://burakerensimsek.vercel.app
+(Site Vercel'de: `*.pages.dev` Türkiye'de erişime kapalı olduğu için 2026-12-04'te taşındı.)
 
 ## Teknolojiler
 
